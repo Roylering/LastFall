@@ -1,0 +1,33 @@
+extends "res://tests/animation_check.gd"
+## Records the ronin's bones for the viewer page.
+var out := {}
+var rec: Array = []
+var names: Array = []
+var tick := 0
+func _all() -> void:
+	for i in m.skeleton.get_bone_count(): names.append(m.skeleton.get_bone_name(i))
+	var L := {"At rest": [["REST", 2.2]], "Draw": [["REST", 0.05], ["IDLE", 0.85]], "Stance": [["IDLE", 2.85]], "Sheathe": [["IDLE", 0.05], ["WIN", 1.5]],
+		"Walk": [["IDLE", 1.52, Vector3(0, 0, -1) * 4.2], ["IDLE", 0.35]], "Slash": [["light1", 0.27], ["light2", 0.0], ["IDLE", 0.3]], "Combo": [["light1", 0.27], ["light2", 0.27], ["light3", 0], ["IDLE", 0.3]],
+		"Heavy cut": [["heavy_cut", 0], ["IDLE", 0.3]], "Dash strike": [["dash_strike", 0], ["IDLE", 0.3]], "Guard": [["GUARD", 1.1], ["IDLE", 0.45]], "Parry": [["GUARD", 0.25], ["PARRY", 0.35], ["IDLE", 0.35]],
+		"Dodge": [["DODGE", 0.45, Vector3(1, 0, 0) * 0.01], ["IDLE", 0.35]], "Drink": [["ITEM", 0.8], ["IDLE", 0.35]], "Hit": [["HIT", 0.4], ["IDLE", 0.35]], "Staggered": [["STAGGERED", 3.0], ["IDLE", 0.35]], "Beaten": [["KO", 3.2]]}
+	for k in L:
+		rec = []; tick = 0
+		await play(k, L[k])
+		out[k] = rec
+	var f := FileAccess.open("@OUT@", FileAccess.WRITE)
+	f.store_string(JSON.stringify({"names": names, "clips": out})); f.close()
+func _look(frame: int) -> void:
+	super(frame)
+	if tick % 4 == 0:
+		var q: Array = []
+		for i in names.size():
+			var r: Quaternion = m.skeleton.get_bone_pose_rotation(i)
+			q.append([r.x, r.y, r.z, r.w])
+		var h: Vector3 = m.skeleton.get_bone_pose_position(m.body.id.hips)
+		var T: Array = []
+		for b in ["sword", "saya", "gourd", "sode"]:
+			var o: Vector3 = m.skeleton.get_bone_pose_position(m.body.id[b])
+			T.append([o.x, o.y, o.z])
+		var hp: Vector4 = m.body.scabbard_mouth(m.now)
+		rec.append([q, [h.x, h.y, h.z], T, 1 if m.now[m.body.SHEATHED] > 0.985 else 0, 1 if hp != Vector4.ZERO else 0, 1 if m.now[m.body.GOURD] >= 0.15 else 0])
+	tick += 1

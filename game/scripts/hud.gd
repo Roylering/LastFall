@@ -193,7 +193,7 @@ func _draw_intro(size: Vector2) -> void:
 	canvas.draw_rect(box, INK, false, 4)
 	var x := box.position.x + 50
 	var y := box.position.y + 62
-	_text(Vector2(box.position.x, y), "DUEL PROTOTYPE", 38, INK, HORIZONTAL_ALIGNMENT_CENTER, 660)
+	_text(Vector2(box.position.x, y), "LAST FALL", 38, INK, HORIZONTAL_ALIGNMENT_CENTER, 660)
 	y += 50
 	for row in [["W A S D", "Move around the rival"], ["Left click", "Light attack, up to 3 in a row"],
 			["Right click", "Hold to guard. Tap just before a hit to parry"], ["Space", "Dodge"],
