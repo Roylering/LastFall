@@ -1,7 +1,10 @@
 extends "res://scripts/fighter.gd"
-## The rival's decisions. It obeys the same rules as the player and spends gauge on the same commands.
+## Ganzo's decisions. He obeys the same rules as the player, and spends gauge on his own two skills.
+
+const GanzoModel = preload("res://scripts/ganzo_model.gd")
 
 var wait := 1.5
+var last_skill := ""
 var circle := 1.0
 var circle_time := 0.0
 var guard_time := 0.0
@@ -14,18 +17,20 @@ func _ready() -> void:
 	max_hp = S.RIVAL_HP
 	walk_speed = S.RIVAL_WALK_SPEED
 	rng.randomize()
-	model = Model.new()
+	gauge_passive = S.RIVAL_GAUGE_PASSIVE
+	model = GanzoModel.new()
 	model.setup(self, Color("a8322b"), Color("3b3431"), Color("d0a03c"), true)
 	add_child(model)
 
 func reset(start: Vector3) -> void:
-	potions = S.RIVAL_POTIONS
-	wait = 1.5
+	wait = 1.8
+	last_skill = ""
 	follow_up = ""
 	guard_time = 0.0
 	hits_in_row = 0
 	seen_attacks = 0.0
 	super(start)
+	gauge = S.RIVAL_GAUGE_START
 
 func angry() -> bool:
 	return hp < max_hp * 0.5
@@ -69,7 +74,7 @@ func _break_away() -> void:
 		start_dodge(Vector2([-0.6, 0.6].pick_random(), -1.0))
 		wait = 0.3
 	else:
-		start_move("r_overhead" if rng.randf() < 0.55 else "r_sweep")
+		start_move("g_smash" if rng.randf() < 0.5 else "g_kick")
 
 func receive(attacker: Node3D, m: Dictionary) -> void:
 	var guarding := state == State.GUARD
@@ -86,35 +91,42 @@ func _position_self(dt: float) -> void:
 		circle = [-1.0, 1.0, 0.0].pick_random()
 	var d := distance()
 	var ahead := 0.0
-	if d > 3.4:
+	if d > S.RIVAL_REACH + 0.9:
 		ahead = 1.0
-	elif d < 2.0:
+	elif d < S.RIVAL_REACH - 0.7:
 		ahead = -0.7
 	move_dir = Vector2(circle * 0.55, ahead)
 
 func _choose_attack(opening: bool) -> void:
 	var d := distance()
-	var can_spend := segments() >= 1
-	if can_spend and potions > 0 and hp < max_hp * 0.35 and d > 3.0:
-		release_queue(["potion"])
-	elif can_spend and d > 3.4 and rng.randf() < 0.6:
-		release_queue(["dash_strike"])
-	elif can_spend and d < 3.2 and (opening or rng.randf() < 0.35):
-		release_queue(["heavy_cut"])
-	elif d > 3.6:
-		if d < 6.5:
-			start_move("r_thrust")
+	if segments() >= 1 and not opening and d < 7.0 and rng.randf() < 0.75:
+		_use_skill(d)
+	elif d > 4.0:
+		if d < 6.6:
+			start_move("g_ram")
+	elif opening:
+		start_move("g_smash")
 	else:
 		var roll := rng.randf()
-		if roll < 0.30:
-			start_move("r_slash")
-		elif roll < 0.60:
-			start_move("r_slash")
-			follow_up = "r_slash2"
-		elif roll < 0.82:
-			start_move("r_overhead")
+		if d < 2.3 and roll < 0.40:
+			start_move("g_kick")
+		elif roll < 0.45:
+			start_move("g_swing")
+		elif roll < 0.76:
+			start_move("g_swing")
+			follow_up = "g_back"
 		else:
-			start_move("r_sweep")
+			start_move("g_smash")
+
+## Earthbreaker closes long distances; Iron Storm needs you near. He does not repeat himself if he can help it.
+func _use_skill(d: float) -> void:
+	var id: String = "g_storm1" if last_skill == "g_quake" else "g_quake"
+	if d > 4.6:
+		id = "g_quake"
+	elif last_skill == "":
+		id = ["g_quake", "g_storm1"].pick_random()
+	last_skill = id
+	release_queue([id])
 
 func on_opponent_attack(id: String) -> void:
 	if state != State.IDLE or distance() > 4.5:

@@ -23,6 +23,8 @@ var state_length := 0.0       # for HIT, PARRIED and STAGGERED
 var move_id := ""
 var move := {}
 var hit_done := false
+var landed := false            # the blow has reached the end of its swing (starts a shockwave)
+var gauge_passive := S.GAUGE_PASSIVE
 var queue: Array = []
 var running_queue := false
 var guard_held := false
@@ -101,7 +103,7 @@ func tick(dt: float) -> void:
 	pressure_age += dt
 	riposte = maxf(riposte - dt, 0.0)
 	if state != State.KO:
-		add_gauge(S.GAUGE_PASSIVE * dt)
+		add_gauge(gauge_passive * dt)
 	if pressure_age > S.STAGGER_DECAY_DELAY and state != State.STAGGERED:
 		stagger = maxf(stagger - S.STAGGER_DECAY * dt, 0.0)
 	think(dt)
@@ -139,6 +141,7 @@ func start_move(id: String) -> void:
 	move_id = id
 	move = S.MOVES[id]
 	hit_done = false
+	landed = false
 	if move.has("item"):
 		set_state(State.ITEM)
 	else:
@@ -151,13 +154,20 @@ func _tick_attack(dt: float) -> void:
 	if t < windup - 0.12:
 		face_opponent(dt * 10.0)
 	# Step forward just before the hit, without running through the opponent.
-	var lunge_time := minf(0.22, windup)
-	if t > windup - lunge_time and t <= windup and distance() > 1.5:
+	var lunge_time: float = minf(move.get("lunge_time", 0.22), windup)
+	if t > windup - lunge_time and t <= windup and distance() > float(move.get("stop", 1.5)):
 		position += forward() * float(move.lunge) / lunge_time * dt
 	if not hit_done and t >= windup and t < windup + move.active:
 		_try_hit()
+	if state == State.ATTACK and not landed and t >= windup:
+		landed = true
+		if move.has("wave"):
+			duel.start_wave(self, move.wave)
 	if state == State.ATTACK and t >= windup + move.active + move.recover:
-		finish_action()
+		if move.has("chain"):
+			start_move(move.chain)
+		else:
+			finish_action()
 
 func _try_hit() -> void:
 	if distance() > move.reach:
@@ -268,14 +278,21 @@ func receive(attacker: Node3D, m: Dictionary) -> void:
 
 func _parry(attacker: Node3D) -> void:
 	stats.parries += 1
-	add_gauge(S.PARRY_GAUGE)
-	riposte = S.RIPOSTE_TIME
+	var stops: bool = not attacker.move.has("unbroken")
+	add_gauge(S.PARRY_GAUGE * (1.0 if stops else S.DEFLECT_SHARE))
+	if stops:
+		riposte = S.RIPOSTE_TIME
 	parry_ok = false
 	press_age = 99.0          # a clean parry lets you parry again straight away
 	guard_held = false
 	set_state(State.IDLE)
-	attacker.get_parried(-attacker.to_opponent())
-	duel.on_event("parry", self, {})
+	if stops:
+		attacker.get_parried(-attacker.to_opponent())
+	else:                      # he keeps coming: be ready for the next blow
+		attacker.stagger += S.PARRY_STAGGER * S.DEFLECT_SHARE
+		attacker.pressure_age = 0.0
+		attacker._check_break()
+	duel.on_event("parry", self, {"stops": stops})
 
 func get_parried(away: Vector3) -> void:
 	queue.clear()

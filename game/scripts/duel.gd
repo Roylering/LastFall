@@ -22,6 +22,7 @@ var player_won := false
 var event_counts := {}
 var sounds: Node
 var effects: Node3D
+var waves: Array = []           # shockwaves running along the ground
 
 func _ready() -> void:
 	Controls.setup()
@@ -42,6 +43,8 @@ func restart() -> void:
 	rival.reset(Vector3(0, 0, -3.5))
 	player.face_opponent(1.0)
 	plan.clear()
+	waves.clear()
+	effects.clear_waves()
 	clock = 0.0
 	hitstop = 0.0
 	over_time = 0.0
@@ -87,14 +90,54 @@ func step(dt: float) -> void:
 	clock += dt
 	player.tick(dt)
 	rival.tick(dt)
+	_clear_weapon(dt)
 	_keep_apart()
+	_move_waves(dt)
+
+# --- Shockwaves ---
+
+func start_wave(from: Node3D, info: Dictionary) -> void:
+	var at: Vector3 = from.position + from.forward() * 0.9
+	waves.append({"from": from, "at": at, "info": info, "radius": 0.6, "done": from.hit_done, "look": effects.wave(at)})
+	camera.shake(0.45)
+	sounds.play("quake")
+
+func _move_waves(dt: float) -> void:
+	for w in waves:
+		w.radius += w.info.speed * dt
+		var target: Node3D = w.from.opponent
+		var d := Vector2(target.position.x - w.at.x, target.position.z - w.at.z).length()
+		if not w.done and absf(d - w.radius) < 0.30:
+			if target.state == target.State.DODGE and target.t <= S.DODGE_INVINCIBLE:
+				w.done = true
+				target.receive(w.from, w.info)       # counts as a clean dodge
+			elif d <= w.radius:
+				w.done = true
+				target.receive(w.from, w.info)
+		effects.show_wave(w.look, w.radius, w.radius / w.info.range)
+	for w in waves:
+		if w.radius > w.info.range:
+			effects.end_wave(w.look)
+	waves = waves.filter(func(w): return w.radius <= w.info.range)
+
+## While his club comes round, you are driven back to its length: it strikes you and never passes through you.
+func _clear_weapon(dt: float) -> void:
+	if rival.state != rival.State.ATTACK or not rival.move.has("stop"):
+		return
+	var from_hit: float = rival.t - rival.move.windup
+	var gap: Vector3 = player.position - rival.position
+	gap.y = 0.0
+	var short: float = rival.move.stop - gap.length()
+	if from_hit < -0.22 or from_hit > rival.move.active + 0.16 or short <= 0.0:
+		return
+	player.position += (gap.normalized() if gap.length() > 0.01 else Vector3.BACK) * minf(short, 5.0 * dt)
 
 func _keep_apart() -> void:
 	var gap: Vector3 = rival.position - player.position
 	gap.y = 0.0
-	if gap.length() < 1.1:
+	if gap.length() < 1.3:
 		var push := gap.normalized() if gap.length() > 0.01 else Vector3.FORWARD
-		push *= (1.1 - gap.length()) * 0.5
+		push *= (1.3 - gap.length()) * 0.5
 		player.position -= push
 		rival.position += push
 	for f in [player, rival]:
@@ -147,8 +190,8 @@ func on_event(kind: String, who: Node3D, info: Dictionary) -> void:
 	var theirs: bool = who == rival
 	match kind:
 		"move":
-			if S.COMMANDS.has(info.id) and theirs:
-				hud.callout("RIVAL: " + S.MOVES[info.id].name.to_upper(), Color("a8322b"))
+			if S.RIVAL_SKILLS.has(info.id) and theirs:
+				hud.callout(S.RIVAL_NAME + ": " + S.MOVES[info.id].name.to_upper(), Color("a8322b"))
 		"hit":
 			hitstop = 0.10 if info.heavy or info.riposte else 0.05
 			camera.shake(0.22 if info.heavy else 0.10)
@@ -166,7 +209,7 @@ func on_event(kind: String, who: Node3D, info: Dictionary) -> void:
 			camera.shake(0.16)
 			effects.burst(clash, Color("f2b632"), 18)
 			effects.ring(clash)
-			hud.callout("RIVAL PARRIED YOU" if theirs else "PARRY", Color("a8322b") if theirs else Color("b8801c"))
+			hud.callout(S.RIVAL_NAME + " PARRIED YOU" if theirs else ("PARRY" if info.get("stops", true) else "DEFLECTED"), Color("a8322b") if theirs else Color("b8801c"))
 			sounds.play("parry")
 		"perfect_dodge":
 			if not theirs:
@@ -178,7 +221,7 @@ func on_event(kind: String, who: Node3D, info: Dictionary) -> void:
 			hitstop = 0.18
 			camera.shake(0.3)
 			effects.ring(chest)
-			hud.callout("RIVAL STAGGERED" if theirs else "YOU ARE STAGGERED", Color("b8801c") if theirs else Color("a8322b"))
+			hud.callout(S.RIVAL_NAME + " STAGGERED" if theirs else "YOU ARE STAGGERED", Color("b8801c") if theirs else Color("a8322b"))
 			sounds.play("heavy")
 		"ko":
 			hitstop = 0.35

@@ -10,6 +10,14 @@ const Faces = preload("res://scripts/ronin_faces.gd")
 const OUTLINE := 0.006
 const CLOTH := ["kimono", "collar", "under", "coat", "lining", "hakama", "belt", "wrap", "patchA", "patchB"]
 
+# What differs between characters (see ganzo_model.gd)
+var scene_file: PackedScene = SCENE
+var body_script: GDScript = Body
+var moves: GDScript = Moves
+var book: GDScript = Faces      # his expressions
+var size := 1.0                 # 1 = the ronin's 175 cm
+
+var root: Node3D
 var skeleton: Skeleton3D
 var body: Body
 var library := {}              # pose name -> list of numbers
@@ -38,7 +46,9 @@ var next_blink := 2.0
 
 func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: bool) -> void:
 	fighter = owner_
-	var scene: Node3D = SCENE.instantiate()
+	var scene: Node3D = scene_file.instantiate()
+	root = scene
+	scene.scale = Vector3.ONE * size
 	scene.rotation.y = PI   # the model faces +Z, fighters face -Z
 	add_child(scene)
 	skeleton = scene.find_children("*", "Skeleton3D", true, false)[0]
@@ -59,6 +69,7 @@ func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: b
 			ink.set_shader_parameter("vary", 1.0)
 			mat.next_pass = ink
 		m.material_override = mat
+		m.custom_aabb = AABB(Vector3(-2.5, -1.0, -2.5), Vector3(5, 5, 5))      # always drawn, however far he leaps or bends
 		var kind := 0
 		if part.begins_with("sleeve") or part.begins_with("sink"):
 			kind = 1
@@ -83,10 +94,10 @@ func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: b
 			stopper.append(m)
 	for shape in face_parts:
 		face[shape] = 0.0
-	body = Body.new()
+	body = body_script.new()
 	body.setup(skeleton)
-	for id in Moves.POSE:
-		library[id] = body.pack(Moves.POSE[id])
+	for id in moves.POSE:
+		library[id] = body.pack(moves.POSE[id])
 	now = library.relaxed.duplicate()
 	from = now
 	_make_glint(self, Vector3.ZERO)
@@ -118,6 +129,7 @@ func animate(dt: float) -> void:
 	if key != clip_name or (fighter.t < last_t and key not in ["PARRY", "REST", "SHEATHE", "DRAW"]):
 		clip_name = key
 		clip_time = 0.0
+		now[Body.SPIN] = wrapf(now[Body.SPIN], -180.0, 180.0)      # a full turn ends where it began
 		from = now.duplicate()
 		clip = _clip_for(key)
 		face_plan = _face_plan(key)
@@ -149,13 +161,13 @@ func _clip_for(key: String) -> Array:
 	var out: Array = []
 	if key.begins_with("ATTACK"):
 		var m: Dictionary = fighter.move
-		for k in Moves.ATTACK[m.pose]:
+		for k in moves.ATTACK[m.pose]:
 			var w: Array = k[0]
 			out.append([w[0] * m.windup + w[1] + w[2] * maxf(m.active + m.recover - w[1], 0.0), library[k[1]]])
-	elif Moves.REACTION.has(key):
+	elif moves.REACTION.has(key):
 		var length: float = {"DODGE": fighter.S.DODGE_TIME, "ITEM": fighter.S.POTION_TIME, "PARRY": 0.32}.get(key, fighter.state_length)
-		for k in Moves.REACTION[key]:
-			var ends_with_state: bool = k[0] < 0.0 or is_same(k, Moves.REACTION[key][-1])
+		for k in moves.REACTION[key]:
+			var ends_with_state: bool = k[0] < 0.0 or is_same(k, moves.REACTION[key][-1])
 			var when: float = length + k[0] if ends_with_state and key not in ["ITEM", "PARRY", "DRAW", "SHEATHE", "KO"] else k[0]
 			out.append([when, library[k[1]]])
 	# Keep the keys in order even when a state is very short
@@ -172,7 +184,7 @@ func express(id: String, seconds := 0.0) -> void:
 
 func _face_plan(key: String) -> Array:
 	var out: Array = []
-	for k in Faces.MOVES.get(key, []):
+	for k in book.MOVES.get(key, []):
 		var when: float
 		if k[0] is Array:
 			var m: Dictionary = fighter.move
@@ -188,7 +200,7 @@ func _make_face(dt: float) -> void:
 		if story_time <= 0.0:
 			story_face = ""
 	face_name = "calm"
-	if fighter.state == fighter.State.IDLE and fighter.hp < fighter.max_hp * Faces.WORN_BELOW:
+	if fighter.state == fighter.State.IDLE and fighter.hp < fighter.max_hp * book.WORN_BELOW:
 		face_name = "worn"
 	var t: float = clip_time if clip_name in ["PARRY", "DRAW", "SHEATHE"] else fighter.t
 	for k in face_plan:
@@ -196,10 +208,10 @@ func _make_face(dt: float) -> void:
 			face_name = k[1]
 	if story_face != "":
 		face_name = story_face
-	var want := Faces.mix(face_name)
+	var want: Dictionary = book.mix(face_name)
 	if face_name in ["dazed", "worn"]:      # his mouth opens and closes with each breath
 		want.mouth_open *= 0.72 + 0.36 * sin(fighter.t * 5.2 - 0.6)
-	var k := 1.0 - exp(-Faces.SPEED.get(face_name, 20.0) * dt)
+	var k: float = 1.0 - exp(-book.SPEED.get(face_name, 20.0) * dt)
 	for shape in face:
 		face[shape] = lerpf(face[shape], want.get(shape, 0.0), k)
 	# Blinking, slower when he is dazed
@@ -261,11 +273,12 @@ func _apply_pose(dt: float) -> void:
 		var walking: bool = fighter.state in [fighter.State.IDLE, fighter.State.GUARD]
 		var local: Vector3 = travelled.rotated(Vector3.UP, -fighter.rotation.y) / dt
 		var seen := Vector2(-local.x, -local.z)            # the model faces the other way round
-		pace = lerpf(pace, clampf(seen.length() / 3.0, 0.0, 1.0) if walking else 0.0, clampf(dt * 10.0, 0.0, 1.0))
+		pace = lerpf(pace, clampf(seen.length() / 3.0 / size, 0.0, 1.0) if walking else 0.0, clampf(dt * 10.0, 0.0, 1.0))
 		if seen.length() > 0.3:
 			step = step.lerp(seen.normalized(), clampf(dt * 10.0, 0.0, 1.0))
-		walk += travelled.length() / lerpf(1.20, 1.40, absf(step.y))
+		walk += travelled.length() / size / lerpf(1.20, 1.40, absf(step.y))
 		hair_swing = hair_swing.lerp(Vector2(clampf(-local.z * 0.07, -0.5, 0.6), clampf(local.x * 0.07, -0.4, 0.4)), clampf(dt * 7.0, 0.0, 1.0))
+	root.rotation.y = PI + deg_to_rad(now[Body.SPIN])
 	var v := now.duplicate()
 	if pace > 0.01:
 		_walk_cycle(v)
@@ -283,6 +296,11 @@ func _apply_pose(dt: float) -> void:
 	v[Body.GRIP + 1] += breath * 0.003 * (1.0 - v[Body.FLIP])
 	body.solve(v, Basis(Vector3.RIGHT, hair_swing.x * 0.7) * Basis(Vector3.BACK, hair_swing.y * 0.7))
 	_make_room()
+	_tip_glint()
+
+## The warning flash sits near the end of the weapon.
+func _tip_glint() -> void:
+	glint.global_position = skeleton.global_transform * (body.sword_at + body.sword_basis.x * (body.weapon_points[-1] - 0.05))
 
 ## Steps that match the ground: a planted foot moves back exactly as fast as he moves forward.
 func _walk_cycle(v: PackedFloat32Array) -> void:
@@ -340,7 +358,7 @@ func _make_room() -> void:
 	for k in ["L", "R"]:
 		var elbow: Vector3 = body.pos[body.id["forearm" + k]]
 		var wrist: Vector3 = body.pos[body.id["hand" + k]]
-		var knuckles: Vector3 = wrist + body.rot[body.id["hand" + k]] * body.hand_u[k] * 0.093
+		var knuckles: Vector3 = wrist + body.rot[body.id["hand" + k]] * body.hand_u[k] * (body.fist.x + 0.001)
 		a.append(Vector4(elbow.x, elbow.y, elbow.z, 0.052))
 		b.append(Vector4(wrist.x, wrist.y, wrist.z, 0.038))
 		a.append(Vector4(wrist.x, wrist.y, wrist.z, 0.042))
@@ -348,9 +366,13 @@ func _make_room() -> void:
 	var solid := {}
 	for x in body.boxes:
 		solid[x[4]] = x
-	var s: Array = solid.scabbard
-	a.append(Vector4(s[0].x, s[0].y, s[0].z, 0.027))
-	b.append(Vector4(s[1].x, s[1].y, s[1].z, 0.027))
+	if body.has_scabbard:
+		var s: Array = solid.scabbard
+		a.append(Vector4(s[0].x, s[0].y, s[0].z, 0.027))
+		b.append(Vector4(s[1].x, s[1].y, s[1].z, 0.027))
+	else:
+		a.append(Vector4(0, -9, 0, 0.01))
+		b.append(Vector4(0, -9, 0.1, 0.01))
 	var c: Array = []
 	var d: Array = []
 	for x in ["chest", "ribs"]:

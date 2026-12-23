@@ -111,7 +111,7 @@ LINES=[
  ([(.0235,1.5695),(.0262,1.5668),(.0245,1.5635)],.0014,{'mouth_press':1,'mouth_frown':.7}),
 ]
 
-def sculpt():
+def sculpt(after=None):
     B=pickle.load(open('body.pkl','rb'));parts=B['parts'];names=B['names'];hi=names.index('head')
     # A finer skin around the mouth, so it can open
     S=next(p for p in parts if p['name']=='skin')
@@ -213,7 +213,7 @@ def sculpt():
             elif n=='lip' and sh in('mouth_frown','mouth_press'): tg[sh]=lifted(np.stack([uy[:,0],y+.0014],1),off)-rest
         p['targets']={k:d for k,d in tg.items() if np.abs(d).max()>2e-5}
     for p in parts:
-        if p['name']=='soul': p['targets']={s:ride(p['v'].astype(float),s) for s in MOUTH}
+        if p['name']=='soul' or 'root' in p: p['targets']={s:ride(np.asarray(p.get('root',p['v']),float),s) for s in MOUTH}     # a hair moves with its root
 
     # ---- lines that appear with an expression ----
     for pts,w,on in LINES:
@@ -228,6 +228,7 @@ def sculpt():
             F=np.array([q for i in range(len(c)-1) for q in([2*i,2*i+2,2*i+1],[2*i+1,2*i+2,2*i+3])]);th=c0[:,0]/.1
             new('fold',r,F,'line',{k:v for k,v in tg.items() if np.abs(v).max()>1e-6},np.stack([np.sin(th),0*th,np.cos(th)],1))
 
+    if after: after(parts)
     arr={f'{i}_{q}':p[q] for i,p in enumerate(parts) for q in('v','F','n','W','c','uv')}
     for i,p in enumerate(parts):
         for s_,d in p.get('targets',{}).items(): arr[f'{i}_t_{s_}']=np.asarray(d,np.float32)

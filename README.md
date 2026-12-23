@@ -1,6 +1,6 @@
 # Last Fall
 
-A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. Right now it is one duel, start to finish: the forgotten soldier against a rival. The ronin is a real 3D model; the rival, arena and sounds are placeholders.
+A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. Right now it is one duel, start to finish: the forgotten soldier against Ganzo, a giant with an iron club. The arena and sounds are placeholders.
 
 ## Play it
 
@@ -33,7 +33,18 @@ If a newer Godot asks to convert the project, accept.
 - **Gauge:** three segments. Each queued move costs one.
 - **Interrupted queue:** the remaining moves are lost, but their gauge is kept.
 - **Stagger:** a full meter means 3 seconds stunned and x1.5 damage taken. This applies to you too.
-- The rival can also parry light attacks, and it learns to guard if you mash.
+- Ganzo can also parry light attacks, and he learns to guard if you mash.
+
+## Fighting Ganzo
+
+| His move | Flash | What to do |
+| --- | --- | --- |
+| Club Swing, Return Swing, Ram, Overhead Smash | Gold | Parry or guard. Each is slow and easy to read |
+| Stomp Kick | Red | Dodge. He uses it when you stand too close |
+| **Earthbreaker** (skill) | Red | Dodge as he lands, or back off and dodge *through* the ring when it reaches you |
+| **Iron Storm** (skill) | Gold, three times | Parry each blow. The first two only deflect him, the third throws him open |
+
+His skills cost him one gauge segment, like yours do.
 
 ## Tune it
 
@@ -50,8 +61,8 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 
 - `CLAUDE.md`: what Claude must know before working on the game
 - `docs/`: the first build plan
-- `tools/rebuild_ronin.py`: rebuilds the ronin from code (`tools/ronin_builder/build.py` holds his body, face and clothes, `faces.py` the shapes his face can make)
-- `tools/viewer/`: the page that shows the ronin in a browser
+- `tools/rebuild.py`: rebuilds a character from code (`tools/ronin_builder/build.py` and `tools/ganzo_builder/build.py` hold their bodies, faces and clothes; the shared tools are in `ronin_builder`)
+- `tools/viewer/`, `tools/viewer_ganzo/`: the pages that show them in a browser
 
 - `game/scripts/settings.gd`: all numbers and moves
 - `game/scripts/controls.gd`: key bindings
@@ -64,7 +75,8 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/scripts/ronin_body.gd`: works out his arms and legs, and holds the hitboxes nothing may enter
 - `game/scripts/ronin_model.gd`: decides which move he is doing
 - `game/shaders/make_room.gdshaderinc`: keeps his clothing from cutting into his arms
-- `game/scripts/fighter_model.gd`: placeholder body, still used by the rival
+- `game/scripts/ganzo_moves.gd`, `ganzo_faces.gd`, `ganzo_body.gd`, `ganzo_model.gd`: the same four things for Ganzo
+- `game/scripts/fighter_model.gd`: what every character model shares
 - `game/scripts/hud.gd`, `arena.gd`, `duel_camera.gd`, `effects.gd`, `sounds.gd`: presentation
 - `game/tests/tests.tscn`: rule checks and simulated duels
 
@@ -78,11 +90,12 @@ He has 30 expressions. Each move wears its own, he blinks by himself, and he bre
 
 ## Check the animations
 
-`game/tests/animation_check.tscn` plays every ronin move at 120 frames per second, also cut off halfway, and lists anything touching his body, clothes or the floor.
+`game/tests/animation_check.tscn` plays every move at 120 frames per second, also cut off halfway, and lists anything touching his body, clothes or the floor.
 
 - Numbers: `godot --headless --path game res://tests/animation_check.tscn` (add `-- --quick` to skip the interrupted moves)
 - Film strips: `godot --path game res://tests/animation_check.tscn -- --pictures=C:/some/folder --only=heavy_cut`
 - Close-ups of his face: add `--faces` to the film strip command
+- Ganzo instead of the ronin: add `--who=ganzo`
 
 ## The reviewer agent
 

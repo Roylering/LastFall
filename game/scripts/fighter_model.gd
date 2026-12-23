@@ -75,17 +75,25 @@ func setup(owner_: Node3D, cloth: Color, armor: Color, trim: Color, crest: bool)
 ## The flash on the weapon that warns of a hit.
 func _make_glint(parent: Node3D, at: Vector3) -> void:
 	glint = MeshInstance3D.new()
-	var star := SphereMesh.new()
-	star.radius = 0.16
-	star.height = 0.32
+	var star := SurfaceTool.new()       # a four-pointed star that always faces you
+	star.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 8:
+		for q in [Vector2.ZERO, _star(i + 1), _star(i)]:
+			star.add_vertex(Vector3(q.x, q.y, 0))
+	glint.mesh = star.commit()
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.billboard_keep_scale = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.no_depth_test = true
-	star.material = mat
-	glint.mesh = star
+	glint.material_override = mat
 	glint.visible = false
 	glint.position = at
 	parent.add_child(glint)
+
+static func _star(i: int) -> Vector2:
+	return Vector2.from_angle(i * PI / 4.0) * (0.42 if i % 2 == 0 else 0.075)
 
 func _pivot(parent: Node3D, at: Vector3) -> Node3D:
 	var n := Node3D.new()
@@ -192,7 +200,7 @@ func _tell(warn: float) -> void:
 	glint.visible = is_rival and warn < 0.26 and warn > 0.0
 	if glint.visible:
 		var c := Color("ff2a1a") if red else Color("ffd34d")
-		glint.mesh.material.albedo_color = c
+		glint.material_override.albedo_color = c
 		glint.scale = Vector3.ONE * (0.5 + 1.1 * sin(PI * clampf(warn / 0.26, 0.0, 1.0)))
 	var glow := Color.BLACK
 	if is_rival and red and warn < 90.0:

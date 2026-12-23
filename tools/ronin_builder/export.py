@@ -2,7 +2,7 @@ import numpy as np, json, struct
 def write(path,anims=None,scale=1.0):
     d=np.load('parts.npz');m=json.load(open('meta.json'));names=list(m['joints']);par={n:m['joints'][n][0] for n in names};pos={n:np.array(m['joints'][n][1]) for n in names}
     groups={};keys=set(d.files);faced={}
-    DEC={'hair_','eye','iris','glint','lid','lowlid','bag','crease','brow','crow','frown','fore','fold','nostril','noseline','mouth','lip','stubble','mst','chinb','soul','scar','grey','maw','teeth','tongue','mouthlow'}
+    DEC={'hair_','eye','iris','glint','lid','lowlid','bag','crease','brow','crow','frown','fore','fold','nostril','noseline','mouth','lip','stubble','mst','chinb','soul','scar','grey','stubbles','maw','teeth','tongue','mouthlow'}
     for i,(n,mat) in enumerate(m['parts']):
         g=('gourd_' if n=='gourdstring' else 'stopper_' if n=='stopper' else 'sheathed_' if n.endswith('_sheathed') else 'drawn_' if n.endswith('_drawn') else 'ink_' if n in DEC else 'cink_' if n.startswith('cd_') else 'sink_' if n.startswith('sd_') else 'sleeve_' if n.startswith('sleeve') else 'body_')+mat;groups.setdefault(g,[]).append(i)
     buf=bytearray();views=[];acc=[]

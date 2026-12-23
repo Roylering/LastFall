@@ -7,10 +7,20 @@ extends RefCounted
 # Where each number sits in a pose list
 enum { HIP = 0, HYAW = 3, TWIST = 4, LEAN = 5, ROLL = 6, LOOK = 7, NOD = 8, GRIP = 9, POLE_R = 12, POLE_L = 15, FOOT_L = 18, FOOT_R = 23,
 	FREE = 28, LEFT = 29, LEFT_POLE = 32, FLIP = 35, SHEATHED = 36, RIGHT = 37,
-	HPITCH = 40, RIGHT_FREE = 41, DRAWING = 42, GOURD = 43, BLADE_Q = 44, LEFT_Q = 48, RIGHT_Q = 52, PULLED = 56, SIZE = 57 }
+	HPITCH = 40, RIGHT_FREE = 41, DRAWING = 42, GOURD = 43, BLADE_Q = 44, LEFT_Q = 48, RIGHT_Q = 52, PULLED = 56, SPIN = 57, SIZE = 58 }
 
-const R_ON_HANDLE := 0.055      # where the hands sit along the handle, from its middle
-const L_ON_HANDLE := -0.077
+# What differs between characters (see ganzo_body.gd)
+var right_on_handle := 0.055    # where the hands sit along the handle, from its middle
+var left_on_handle := -0.077
+var fist := Vector2(0.092, 0.0215)   # wrist to the middle of the fist: down the arm, toward the palm
+var bulk := 1.0                 # how thick his hands and arms are
+var has_scabbard := true
+var guards := {"sode": "L"}     # shoulder guard -> the arm it sits on
+var handle_points := [-0.13, 0.0, 0.13]
+var weapon_points := [0.24, 0.34, 0.44, 0.54, 0.64, 0.74, 0.84]
+var weapon_start := -0.13       # the end of the handle
+var weapon_step := 0.0405       # 25 of these reach the tip
+var lean_hands := Vector2(0.020, -0.085)     # hands stacked when he leans on his weapon
 const SCABBARD_ROOM := 0.045   # space between scabbard and hitbox: pleats swing wider than the leg
 const GUARD_DOWN := Vector3(0.5547, -0.8321, 0)
 const GUARD_OUT := Vector3(0.8321, 0.5547, 0)
@@ -55,7 +65,7 @@ func setup(s: Skeleton3D) -> void:
 			z = -z
 		hand_u[k] = u
 		hand_z[k] = z
-		hand_c[k] = u * 0.092 + q * 0.0215
+		hand_c[k] = u * fist.x + q * fist.y
 	sword_rest = frame(hand_z.R, hand_u.R)
 
 func at(bone: String) -> Vector3:
@@ -98,6 +108,7 @@ func pack(d: Dictionary) -> PackedFloat32Array:
 	v[DRAWING] = d.get("drawing", 0.0)
 	v[GOURD] = d.get("gourd", 0.0)
 	v[PULLED] = d.get("pulled", 0.9)
+	v[SPIN] = d.get("spin", 0.0)
 	var left: Dictionary = d.get("left", {"at": [0.28, -0.25, 0.22], "dir": [0.1, -0.8, 0.5], "thumb": [-0.2, 0.5, 0.8]})
 	_torso(v)
 	_put(v, LEFT_POLE, v3(left.get("pole", [0.8, -0.4, -0.8])))
@@ -217,7 +228,9 @@ func solve(v: PackedFloat32Array, hair: Basis = Basis()) -> void:
 	skeleton.set_bone_pose_position(id.hips, pos[id.hips])
 	for b in ["sword", "gourd", "saya"]:
 		skeleton.set_bone_pose_position(id[b], rot[id.hips].inverse() * (pos[id[b]] - pos[id.hips]))
-	skeleton.set_bone_pose_position(id.sode, rot[id.shoulderL].inverse() * (pos[id.sode] - pos[id.shoulderL]))
+	for g in guards:
+		var s: int = id["shoulder" + guards[g]]
+		skeleton.set_bone_pose_position(id[g], rot[s].inverse() * (pos[id[g]] - pos[s]))
 
 func _leg(k: String, side: float, v: PackedFloat32Array, f: int) -> void:
 	var th: int = id["thigh" + k]
@@ -297,9 +310,9 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 		var want := {}
 		for k in ["R", "L"]:
 			var loose := away if k == "R" else free
-			var on := R_ON_HANDLE if k == "R" else L_ON_HANDLE
+			var on := right_on_handle if k == "R" else left_on_handle
 			on = lerpf(on, -0.045, drawing) if k == "R" else on
-			on = lerpf(on, 0.020 if k == "R" else -0.085, flip)     # leaning: hands stacked at the end of the handle
+			on = lerpf(on, lean_hands.x if k == "R" else lean_hands.y, flip)     # leaning: hands stacked at the end of the handle
 			var z := blade.x.rotated(blade.y, flip * PI * (1.0 if k == "R" else -1.0))
 			# Each fist rolls around the handle toward its own arm, as real wrists do
 			var along: Vector3 = grip + blade.x * on - (from + chest * (rest[id["upperarm" + k]] - rest[id.chest]))
@@ -333,11 +346,11 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 			var h: Vector3 = pos[id["hand" + k]]
 			var e: Vector3 = pos[id["forearm" + k]]
 			var shoulder: Vector3 = pos[id["upperarm" + k]]
-			var fist: Vector3 = h + rot[id["hand" + k]] * hand_c[k] * 0.8
+			var knuckle: Vector3 = h + rot[id["hand" + k]] * hand_c[k] * 0.8
 			var p: Vector3 = (h - want[k]) * 0.8                        # out of reach
-			p += _out(h, 0.036) + _out(fist, 0.050)
+			p += _out(h, 0.036 * bulk) + _out(knuckle, 0.050 * bulk)
 			for t in [0.45, 0.75]:
-				var f := _out(e.lerp(h, t), 0.050)
+				var f := _out(e.lerp(h, t), 0.050 * bulk)
 				p += f * 0.6
 				pole[k] += f * 9.0
 			pole[k] += _out(e, 0.055) * 9.0 + _out(shoulder.lerp(e, 0.7), 0.055, true) * 9.0
@@ -349,15 +362,15 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 				push_left += p * loose
 		# forearms keep clear of each other
 		var gap := _segments(pos[id.forearmR], pos[id.handR], pos[id.forearmL], pos[id.handL])
-		if gap[0] < 0.095:
-			var d: Vector3 = gap[1] * (0.095 - gap[0])
+		if gap[0] < 0.095 * bulk:
+			var d: Vector3 = gap[1] * (0.095 * bulk - gap[0])
 			pole.R += d * 7.0
 			pole.L -= d * 7.0
 		if away < 0.5 and (drawing < 0.02 or v[PULLED] > BLADE_OUT):
-			for t in [-0.13, 0.0, 0.13]:
+			for t in handle_points:
 				push += _out(grip + blade.x * t, 0.020) * 0.7
-			for t in [0.24, 0.34, 0.44, 0.54, 0.64, 0.74, 0.84]:
-				var o := _out(grip + blade.x * t, 0.014) + _out_arms(grip + blade.x * t, 0.014)
+			for t in weapon_points:
+				var o := _out(grip + blade.x * t, weapon_radius(t) + 0.004) + _out_arms(grip + blade.x * t, weapon_radius(t) + 0.004)
 				if o != Vector3.ZERO:
 					spin += (blade.x * t).cross(o) / (t * t)
 					push += o * 0.25
@@ -384,34 +397,45 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 ## The guard follows part of the arm's swing, then slides outward so the arm never comes through it
 ## and it never leans on his head.
 func _shoulder_guard() -> void:
-	var s: int = id.shoulderL
-	var arm0: Vector3 = rot[s] * (rest[id.forearmL] - rest[id.upperarmL]).normalized()
-	var arm1: Vector3 = (pos[id.forearmL] - pos[id.upperarmL]).normalized()
-	var a := arm0.cross(arm1)
-	var angle := arm0.angle_to(arm1)
-	_child("sode", (Basis(a.normalized(), 0.50 * (1.0 - exp(-angle / 0.50))) if a.length() > 0.001 else Basis()) * rot[s])
-	var out: Vector3 = rot[id.sode] * GUARD_OUT
-	var push := 0.0
-	for t in [0.06, 0.13, 0.20]:
-		push = maxf(push, (arm1 * t).dot(out) + 0.070 - 0.072)
-	pos[id.sode] += out * minf(push, 0.09)
-	for i in 3:
-		for c in guard_corners():
-			for b in boxes:
-				if b[4] == "head" or b[4] == "neck":
-					var d := _depth(c, b, 0.012)
-					pos[id.sode] += Vector3(d.x, maxf(d.y, 0.0), d.z) * d.w
+	for g in guards:
+		var k: String = guards[g]
+		var side := 1.0 if k == "L" else -1.0
+		var s: int = id["shoulder" + k]
+		var me: int = id[g]
+		var arm0: Vector3 = rot[s] * (rest[id["forearm" + k]] - rest[id["upperarm" + k]]).normalized()
+		var arm1: Vector3 = (pos[id["forearm" + k]] - pos[id["upperarm" + k]]).normalized()
+		var a := arm0.cross(arm1)
+		var angle := arm0.angle_to(arm1)
+		_child(g, (Basis(a.normalized(), 0.50 * (1.0 - exp(-angle / 0.50))) if a.length() > 0.001 else Basis()) * rot[s])
+		var out: Vector3 = rot[me] * (GUARD_OUT * Vector3(side, 1, 1))
+		var push := 0.0
+		for t in [0.06, 0.13, 0.20]:
+			push = maxf(push, (arm1 * t).dot(out) + 0.070 - 0.072)
+		pos[me] += out * minf(push, 0.09)
+		for i in 3:
+			for c in guard_corners(g):
+				for b in boxes:
+					if b[4] == "head" or b[4] == "neck":
+						var d := _depth(c, b, 0.012)
+						pos[me] += Vector3(d.x, maxf(d.y, 0.0), d.z) * d.w
 
-func guard_corners() -> Array:
+func guard_corners(g: String) -> Array:
 	var o: Array = []
+	var mirror := Vector3(1.0 if guards[g] == "L" else -1.0, 1, 1)
 	for along in [-0.050, 0.06, 0.150]:
 		for side in [-0.066, 0.0, 0.066]:
-			o.append(pos[id.sode] + rot[id.sode] * (GUARD_DOWN * along + GUARD_OUT * 0.082 + Vector3(0, 0, side)))
+			o.append(pos[id[g]] + rot[id[g]] * ((GUARD_DOWN * along + GUARD_OUT * 0.082) * mirror + Vector3(0, 0, side)))
 	return o
+
+## How thick the weapon is, this far from the middle of the handle.
+func weapon_radius(_t: float) -> float:
+	return 0.010
 
 ## The scabbard hangs from his sash. It swings away from the leg instead of cutting through the trousers.
 func _swing_scabbard() -> void:
 	_child("saya", rot[id.hips])
+	if not has_scabbard:
+		return
 	var o: Vector3 = pos[id.saya]
 	var down: Vector3 = rot[id.hips] * Vector3(0.3242, -0.7649, -0.5567)
 	var slid := Vector3.ZERO
@@ -518,23 +542,23 @@ func overlaps(v: PackedFloat32Array) -> Array:
 		var side := "right" if k == "R" else "left"
 		var h: Vector3 = pos[id["hand" + k]]
 		var e: Vector3 = pos[id["forearm" + k]]
-		var fist: Vector3 = h + rot[id["hand" + k]] * hand_c[k] * 0.8
+		var knuckle: Vector3 = h + rot[id["hand" + k]] * hand_c[k] * 0.8
 		for b in boxes:
 			if b[4] == "scabbard" and in_scabbard:
 				continue
-			for q in [[fist, 0.046, side + " hand"], [e.lerp(h, 0.75), 0.046, side + " forearm"], [e.lerp(h, 0.45), 0.046, side + " forearm"]]:
+			for q in [[knuckle, 0.046 * bulk, side + " hand"], [e.lerp(h, 0.75), 0.046 * bulk, side + " forearm"], [e.lerp(h, 0.45), 0.046 * bulk, side + " forearm"]]:
 				var d := _depth(q[0], b, q[1])
 				if d.w > 0.0:
 					found.append([q[2], b[4], d.w])
-		for q in [[fist, 0.040, side + " hand"], [e, 0.045, side + " elbow"], [pos[id["shin" + k]], 0.045, side + " knee"], [pos[id["foot" + k]], 0.050, side + " ankle"]]:
+		for q in [[knuckle, 0.040, side + " hand"], [e, 0.045, side + " elbow"], [pos[id["shin" + k]], 0.045, side + " knee"], [pos[id["foot" + k]], 0.050, side + " ankle"]]:
 			if q[0].y < q[1]:
 				found.append([q[2], "the floor", q[1] - q[0].y])
 	var gap := _segments(pos[id.forearmR], pos[id.handR], pos[id.forearmL], pos[id.handL])
-	if gap[0] < 0.080:
-		found.append(["right forearm", "left forearm", 0.080 - gap[0]])
+	if gap[0] < 0.080 * bulk:
+		found.append(["right forearm", "left forearm", 0.080 * bulk - gap[0]])
 	# scabbard against legs and floor
 	var s: Array = boxes[-1]
-	for i in 12:
+	for i in (12 if has_scabbard else 0):
 		var p: Vector3 = s[0].lerp(s[1], 0.40 + 0.60 * i / 11.0)
 		for b in boxes:
 			if b[4] in ["thighL", "trouserL", "thighR", "trouserR", "coat tails"]:
@@ -560,19 +584,20 @@ func overlaps(v: PackedFloat32Array) -> Array:
 					var d := _depth(p, b, 0.006)
 					if d.w > 0.0:
 						found.append(["blade", b[4], d.w])
-	for c in guard_corners():
-		for b in boxes:
-			if b[4] in ["head", "neck"]:
-				var d := _depth(c, b, 0.004)
-				if d.w > 0.0:
-					found.append(["shoulder guard", b[4], d.w])
+	for g in guards:
+		for c in guard_corners(g):
+			for b in boxes:
+				if b[4] in ["head", "neck"]:
+					var d := _depth(c, b, 0.004)
+					if d.w > 0.0:
+						found.append(["shoulder guard", b[4], d.w])
 	if not in_scabbard and v[RIGHT_FREE] < 0.05:
 		for i in 25:
-			var t := -0.13 + i * 0.0405
+			var t := weapon_start + i * weapon_step
 			var p := sword_at + sword_basis.x * t
 			var list: Array = boxes if t < 0.22 else boxes + arm_boxes()
 			for b in list:
-				var d := _depth(p, b, 0.010)
+				var d := _depth(p, b, weapon_radius(t))
 				if d.w > 0.0:
 					found.append(["handle" if t < 0.14 else "blade", b[4], d.w])
 			if p.y < -0.07:

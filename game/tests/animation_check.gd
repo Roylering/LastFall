@@ -1,5 +1,5 @@
 extends Node
-## Plays every ronin move at 120 frames per second and looks for bugs a player would notice:
+## Plays every move of the ronin, or of Ganzo with --who=ganzo, at 120 frames per second and looks for bugs a player would notice:
 ##   touching: a hand, arm, the handle or the blade is inside his body, clothes or scabbard
 ##   lost grip: a hand is not where it should hold the sword
 ##   jump: a hand or the sword moves too far in one frame
@@ -24,6 +24,8 @@ var folder := ""
 var only := ""
 var quick := false
 var faces := false
+var who := "ronin"
+var tall := 1.0
 var clip := ""
 var shots: Array = []
 var last_hands: Array = []
@@ -34,6 +36,8 @@ func _ready() -> void:
 			folder = a.trim_prefix("--pictures=")
 		if a == "--faces":
 			faces = true
+		if a.begins_with("--who="):
+			who = a.trim_prefix("--who=")
 		if a == "--quick":
 			quick = true
 		if a.begins_with("--only="):
@@ -43,13 +47,15 @@ func _ready() -> void:
 	duel.begin()
 	duel.set_physics_process(false)
 	duel.hud.visible = false
-	p = duel.player
+	p = duel.player if who == "ronin" else duel.rival
+	var other = duel.rival if who == "ronin" else duel.player
 	m = p.model
+	tall = m.size
 	st = p.State
 	m.set_process(false)
-	duel.rival.model.set_process(false)
-	duel.rival.position = Vector3(0, 0, -30)
-	duel.rival.visible = false
+	other.model.set_process(false)
+	other.position = Vector3(0, 0, -30)
+	other.visible = false
 	p.position = Vector3.ZERO
 	if folder != "":
 		DirAccess.make_dir_recursive_absolute(folder)
@@ -60,6 +66,9 @@ func _ready() -> void:
 
 func _all() -> void:
 	_check_faces()
+	if who == "ganzo":
+		await _ganzo()
+		return
 	await play("draw_sword", [["REST", 0.1], ["IDLE", 0.85]])
 	await play("idle", [["IDLE", 1.0]])
 	for w in [["walk_forward", Vector3(0, 0, -1)], ["walk_back", Vector3(0, 0, 1)], ["walk_left", Vector3(-1, 0, 0)], ["walk_right", Vector3(1, 0, 0)]]:
@@ -91,15 +100,45 @@ func _all() -> void:
 		for then in [["HIT", 0.4], ["STAGGERED", 3.0], ["light1", 0], ["heavy_cut", 0], ["KO", 0.8]]:
 			await play("%s_cut_off_by_%s" % [a.to_lower(), then[0].to_lower()], [[a, 0.3], then, ["IDLE", 0.3]], true)
 
+func _ganzo() -> void:
+	await play("ready_club", [["REST", 0.1], ["IDLE", 0.95]])
+	await play("idle", [["IDLE", 1.0]])
+	for w in [["walk_forward", Vector3(0, 0, -1)], ["walk_back", Vector3(0, 0, 1)], ["walk_left", Vector3(-1, 0, 0)], ["walk_right", Vector3(1, 0, 0)]]:
+		await play(w[0], [["IDLE", 1.0, w[1] * p.S.RIVAL_WALK_SPEED]])
+	await play("guard", [["GUARD", 0.4], ["IDLE", 0.4]])
+	await play("parry", [["GUARD", 0.12], ["PARRY", 0.35], ["IDLE", 0.2]])
+	await play("club_swing", [["g_swing", 0], ["IDLE", 0.3]])
+	await play("swing_and_return", [["g_swing", 0.90], ["g_back", 0], ["IDLE", 0.3]])
+	await play("smash", [["g_smash", 0], ["IDLE", 0.3]])
+	await play("ram", [["g_ram", 0], ["IDLE", 0.3]])
+	await play("kick", [["g_kick", 0], ["IDLE", 0.3]])
+	await play("skill_earthbreaker", [["g_quake", 0], ["IDLE", 0.3]])
+	await play("skill_iron_storm", [["g_storm1", 0], ["g_storm2", 0], ["g_storm3", 0], ["IDLE", 0.3]])
+	p.dodge_vector = Vector3(0.5, 0, 0.8)
+	await play("dodge", [["DODGE", 0.45, p.dodge_vector * 6.0], ["IDLE", 0.3]])
+	await play("hit", [["HIT", 0.4], ["IDLE", 0.3]])
+	await play("parried", [["PARRIED", 0.95], ["IDLE", 0.3]])
+	await play("stagger", [["STAGGERED", 3.0], ["IDLE", 0.3]])
+	await play("knocked_out", [["HIT", 0.1], ["KO", 1.7]])
+	await play("win", [["IDLE", 0.1], ["WIN", 1.6]])
+	for a in ["g_swing", "g_back", "g_smash", "g_ram", "g_kick", "g_quake", "g_storm1", "g_storm2", "g_storm3"]:
+		var length: float = p.S.MOVES[a].windup + p.S.MOVES[a].active
+		for cut in [0.35, 0.7, 1.0, 1.3]:
+			for then in [["HIT", 0.4], ["PARRIED", 0.95], ["STAGGERED", 3.0], ["KO", 0.9]]:
+				await play("%s_cut_off_by_%s" % [a, then[0].to_lower()], [[a, length * cut], then, ["IDLE", 0.3]], true)
+	for a in ["PARRIED", "DODGE", "GUARD", "STAGGERED"]:
+		for then in [["HIT", 0.4], ["STAGGERED", 3.0], ["g_swing", 0], ["g_kick", 0], ["KO", 0.9]]:
+			await play("%s_cut_off_by_%s" % [a.to_lower(), then[0].to_lower()], [[a, 0.3], then, ["IDLE", 0.3]], true)
+
 ## Every expression must use shapes that exist in the model, and every move an expression that exists.
 func _check_faces() -> void:
-	for id in m.Faces.EXPRESSIONS:
-		for shape in m.Faces.mix(id):
+	for id in m.book.EXPRESSIONS:
+		for shape in m.book.mix(id):
 			if not m.face.has(shape):
 				report["expression " + id] = {"touch": {}, "grip": 0.0, "jump": 0.0, "face": "the model has no shape called " + shape}
-	for key in m.Faces.MOVES:
-		for k in m.Faces.MOVES[key]:
-			if not m.Faces.EXPRESSIONS.has(k[1]):
+	for key in m.book.MOVES:
+		for k in m.book.MOVES[key]:
+			if not m.book.EXPRESSIONS.has(k[1]):
 				report["face of " + key] = {"touch": {}, "grip": 0.0, "jump": 0.0, "face": "there is no expression called " + k[1]}
 
 ## steps: [state or move, seconds (0 = its full length), velocity]
@@ -161,7 +200,7 @@ func _length(s: Array) -> float:
 
 func _enter(s: Array, length: float) -> void:
 	p.t = 0.0
-	p.state_length = length
+	p.state_length = maxf(length, {"PARRIED": p.S.PARRY_STUN, "STAGGERED": p.S.STAGGER_TIME}.get(s[0], 0.0))
 	duel.phase = duel.Phase.FIGHT
 	if s[0] == "REST":
 		p.state = st.IDLE
@@ -236,9 +275,9 @@ func _picture(time: float) -> void:
 	for view in ([0.0, 25.0] if faces else [25.0, 100.0]):
 		var a := deg_to_rad(view)
 		var forward: Vector3 = p.forward().rotated(Vector3.UP, a)
-		var target := feet + Vector3(0, 0.98, 0)
+		var target := feet + Vector3(0, 0.98 * tall + (0.25 if who == "ganzo" else 0.0), 0)
 		duel.camera.fov = 30
-		duel.camera.position = target + forward * 3.9 + Vector3(0, 0.40, 0)
+		duel.camera.position = target + forward * (3.9 if who == "ronin" else 5.4) + Vector3(0, 0.40, 0)
 		duel.camera.look_at(target)
 		if faces and view == 0.0:       # in front of his face, wherever his head is
 			var i: int = m.body.id.head

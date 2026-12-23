@@ -1,5 +1,5 @@
 extends Camera3D
-## Lock-on camera: sits behind the player and keeps both fighters in frame.
+## Lock-on camera: close over the player's shoulder, low enough that a tall opponent towers over you.
 
 var duel: Node
 var shake_amount := 0.0
@@ -19,14 +19,21 @@ func _goal() -> Array:
 	var side := ahead.cross(Vector3.UP)
 	var gap := p.distance_to(r)
 	var planning: bool = duel.phase == duel.Phase.PLANNING
-	var back := 3.9 + gap * 0.16
-	var out := 2.7
-	var up := 2.75
+	var back := 2.25 + gap * 0.10
+	var out := 1.55 + gap * 0.06
+	var up := 1.40
 	if planning:
-		back = 2.6 + gap * 0.2
-		out = 3.9
-		up = 1.9
-	return [p - ahead * back + side * out + Vector3(0, up, 0), p.lerp(r, 0.55) + Vector3(0, 1.05, 0)]
+		back = 1.9 + gap * 0.2
+		out = 2.9
+		up = 1.5
+	return [p - ahead * back + side * out + Vector3(0, up, 0), p.lerp(r, 0.60) + Vector3(0, 1.12, 0) + _follow_leap()]
+
+## Looks up a little when he leaps.
+func _follow_leap() -> Vector3:
+	var r: Node3D = duel.rival
+	if r.state == r.State.ATTACK and r.move.has("wave") and r.t < r.move.windup:
+		return Vector3(0, 0.40 * sin(PI * clampf(r.t / r.move.windup, 0.0, 1.0)), 0)
+	return Vector3.ZERO
 
 func snap() -> void:
 	var g := _goal()
@@ -46,4 +53,4 @@ func _process(dt: float) -> void:
 	aside = lerpf(aside, -0.95 if duel.phase == duel.Phase.PLANNING else 0.0, 1.0 - exp(-dt * 7.0))
 	h_offset = aside + randf_range(-1, 1) * shake_amount * 0.4
 	v_offset = randf_range(-1, 1) * shake_amount * 0.4
-	fov = lerpf(fov, 52.0 if duel.phase == duel.Phase.PLANNING else 62.0, 1.0 - exp(-dt * 7.0))
+	fov = lerpf(fov, 52.0 if duel.phase == duel.Phase.PLANNING else 56.0, 1.0 - exp(-dt * 7.0))

@@ -47,22 +47,52 @@ func _ready() -> void:
 	get_tree().quit(1 if failed else 0)
 
 func rules() -> void:
-	fresh(); rival_attack("r_slash", func(): pass, 0.1)
-	check("unguarded hit does full damage", is_equal_approx(p.hp, 91.0))
-	fresh(); rival_attack("r_slash", p.press_guard, 0.1)
+	fresh(); rival_attack("g_swing", func(): pass, 0.1)
+	check("unguarded hit does full damage", is_equal_approx(p.hp, 89.0))
+	fresh(); rival_attack("g_swing", p.press_guard, 0.1)
 	check("guard just before the hit = parry, no damage", p.hp == 100.0 and p.stats.parries == 1)
 	check("parry fills gauge", p.gauge > 60.0)
 	check("parried rival is thrown open", r.state == r.State.PARRIED)
 	p.attack_buffer = 0.2; run(0.4)
 	check("riposte does bonus damage", is_equal_approx(r.max_hp - r.hp, 7.0))
-	fresh(); rival_attack("r_slash", p.press_guard, 0.35)
-	check("early guard only guards", p.stats.parries == 0 and is_equal_approx(p.hp, 100 - 9 * 0.25))
-	fresh(); rival_attack("r_slash", func(): p.press_guard(); p.guard_held = false; p.press_age = 0.1; p.press_guard(), 0.1)
+	fresh(); rival_attack("g_swing", p.press_guard, 0.35)
+	check("early guard only guards", p.stats.parries == 0 and is_equal_approx(p.hp, 100 - 11 * 0.25))
+	fresh(); rival_attack("g_swing", func(): p.press_guard(); p.guard_held = false; p.press_age = 0.1; p.press_guard(), 0.1)
 	check("mashing guard does not parry", p.stats.parries == 0)
-	fresh(); rival_attack("r_sweep", p.press_guard, 0.1)
-	check("red attack goes through guard", is_equal_approx(p.hp, 80.0))
-	fresh(); rival_attack("r_sweep", func(): p.dodge_buffer = 0.2, 0.1)
+	fresh(); rival_attack("g_kick", p.press_guard, 0.1)
+	check("red attack goes through guard", is_equal_approx(p.hp, 91.0))
+	fresh(); rival_attack("g_kick", func(): p.dodge_buffer = 0.2, 0.1)
 	check("dodge avoids red attack", p.hp == 100.0)
+
+	# Ganzo's skills
+	fresh(); r.start_move("g_storm1")
+	var caught := 0
+	for i in 400:
+		if r.state == r.State.ATTACK and r.time_to_hit() < 0.1 and p.state == p.State.IDLE:
+			p.press_guard(); p.guard_held = false
+			caught += 1
+		duel.step(DT)
+		if r.state != r.State.ATTACK: break
+	check("Iron Storm keeps coming until the third parry", p.stats.parries == 3 and r.move_id == "g_storm3" and r.state == r.State.PARRIED and p.hp == 100.0)
+	fresh(); r.start_move("g_storm1"); run(3.0)
+	check("Iron Storm hits three times if you do nothing", is_equal_approx(p.hp, 100.0 - 9 - 9 - 16))
+	fresh(7.0); r.start_move("g_quake"); p.move_dir = Vector2.ZERO; run(1.3)
+	var after: float = p.hp
+	run(0.9)
+	check("the shockwave reaches you after he lands", after == 100.0 and is_equal_approx(p.hp, 88.0))
+	fresh(7.6); r.start_move("g_quake")
+	for i in 200:
+		if not duel.waves.is_empty() and p.state == p.State.IDLE and p.hp == 100.0:
+			var w: Dictionary = duel.waves[0]
+			if Vector2(p.position.x - w.at.x, p.position.z - w.at.z).length() - w.radius < 0.9 and duel.event_counts.get("player_perfect_dodge", 0) == 0: p.start_dodge(Vector2(0, 1))
+		duel.step(DT)
+	check("dodging through the shockwave avoids it", p.hp == 100.0 and duel.event_counts.get("player_perfect_dodge", 0) >= 1)
+	fresh(); r.gauge = 120.0; r.wait = 0.0; r.last_skill = "g_quake"; r.rng.seed = 1
+	for i in 40:
+		if r.state == r.State.IDLE: r.wait = 0.0; r.gauge = maxf(r.gauge, 120.0)
+		if r.move_id == "g_storm1": break
+		duel.step(DT)
+	check("skills cost him a segment", r.move_id != "g_storm1" or r.gauge < 40.0)
 
 	fresh(5.0); p.gauge = 300.0
 	duel.open_plan()
@@ -78,7 +108,7 @@ func rules() -> void:
 	check("gauge was spent", p.gauge < 20.0)
 	fresh(); duel.open_plan()
 	check("pause needs a segment", duel.phase == duel.Phase.FIGHT)
-	fresh(); p.gauge = 300; p.release_queue(["heavy_cut", "heavy_cut"]); run(0.1); p.receive(r, S.MOVES.r_overhead)
+	fresh(); p.gauge = 300; p.release_queue(["heavy_cut", "heavy_cut"]); run(0.1); p.receive(r, S.MOVES.g_smash)
 	check("heavy hit breaks the queue, unused gauge kept", p.queue.is_empty() and p.gauge > 190)
 	fresh(); r.stagger = 98; r.receive(p, S.MOVES.light1)
 	check("full meter staggers", r.state == r.State.STAGGERED)
@@ -93,7 +123,7 @@ var answer := ""
 func bot(skill: float, use_queue: bool) -> void:
 	var warn: float = r.time_to_hit()
 	p.guard_held = p.guard_held and p.press_age < 0.4
-	p.move_dir = Vector2(0, 1.0 if p.distance() > 2.2 else 0.0)
+	p.move_dir = Vector2(0, 1.0 if p.distance() > 2.1 else 0.0)
 	if r.state != r.State.ATTACK or r.hit_done:
 		answered = false
 	elif not answered and warn < 0.13 and p.distance() < 5.0:
@@ -103,6 +133,12 @@ func bot(skill: float, use_queue: bool) -> void:
 				p.dodge_buffer = 0.2
 			else:
 				p.press_guard()
+	for w in duel.waves:
+		var gap: float = Vector2(p.position.x - w.at.x, p.position.z - w.at.z).length() - w.radius
+		if not w.done and gap > 0.0 and gap < 1.0 and not w.has("seen"):
+			w.seen = true
+			if randf() < skill:
+				p.dodge_buffer = 0.2
 	if use_queue and p.segments() >= 2 and p.state == p.State.IDLE and warn > 90:
 		duel.open_plan()
 		if p.hp < 45 and p.potions > 0: duel.add_command("potion")

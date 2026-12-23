@@ -133,7 +133,7 @@ func _draw_hud() -> void:
 	_bar(Rect2(48, 48, w, 22), p.hp / p.max_hp, BLUE, shown.player)
 	_bar(Rect2(48, 80, w * 0.7, 8), p.stagger / S.STAGGER_MAX, GOLD)
 	var rx := size.x - 48 - w
-	_text(Vector2(rx, 38), "THE RIVAL", 18, INK, HORIZONTAL_ALIGNMENT_RIGHT, w, 6)
+	_text(Vector2(rx, 38), S.RIVAL_TITLE, 18, INK, HORIZONTAL_ALIGNMENT_RIGHT, w, 6)
 	_bar(Rect2(rx, 48, w, 22), r.hp / r.max_hp, RED, shown.rival, true)
 	_bar(Rect2(rx + w * 0.3, 80, w * 0.7, 8), r.stagger / S.STAGGER_MAX, GOLD, 0.0, true)
 	_text(Vector2(48, 108), "Stagger", 14, INK, HORIZONTAL_ALIGNMENT_LEFT, -1, 5)
@@ -182,9 +182,9 @@ func _draw_plan() -> void:
 		var label: String = S.MOVES[duel.plan[i]].name if i < duel.plan.size() else ("empty" if usable else "no gauge")
 		_text(slot.position + Vector2(0, 26), label, 16, INK, HORIZONTAL_ALIGNMENT_CENTER, 128)
 	var gap: float = duel.player.distance()
-	var note := "Rival is %.1f m away: in reach of Heavy Cut." % gap
+	var note := "Ganzo is %.1f m away: in reach of Heavy Cut." % gap
 	if gap > S.MOVES.heavy_cut.reach + S.MOVES.heavy_cut.lunge:
-		note = "Rival is %.1f m away: open with Dash Strike." % gap
+		note = "Ganzo is %.1f m away: open with Dash Strike." % gap
 	_text(Vector2(48, 244), note, 15, INK)
 
 func _draw_intro(size: Vector2) -> void:
@@ -195,7 +195,7 @@ func _draw_intro(size: Vector2) -> void:
 	var y := box.position.y + 62
 	_text(Vector2(box.position.x, y), "LAST FALL", 38, INK, HORIZONTAL_ALIGNMENT_CENTER, 660)
 	y += 50
-	for row in [["W A S D", "Move around the rival"], ["Left click", "Light attack, up to 3 in a row"],
+	for row in [["W A S D", "Move around your opponent"], ["Left click", "Light attack, up to 3 in a row"],
 			["Right click", "Hold to guard. Tap just before a hit to parry"], ["Space", "Dodge"],
 			["Tab", "Freeze time and queue moves (needs gauge)"]]:
 		_text(Vector2(x, y), row[0], 19, RED)

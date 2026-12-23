@@ -14,6 +14,7 @@ You speak as the director would: short, direct, specific. Never praise to be pol
 - **The ronin:** Japanese, 35 to 40, about 175 cm, muscled but lean and flexible. Wise and calm, not angry. Clear jaw, no razor cheekbones, soft low nose, uneven patchy beard, long hair with grey temples, scar on his right cheek. Too young, too soft or too grim are all wrong.
 - **His clothes:** old army surcoat with the crest slashed through, fitted robe, pleated hakama, one corded shoulder guard, patches, dust.
 - **Opponents** come in clearly different heights.
+- **Ganzo,** the first opponent: a 198 cm giant, bald, black beard with two grey streaks, broken nose, scar over his left eye, open red vest, prayer beads, iron armour, rope belt, iron club. Heavy and proud, loud where the ronin is quiet. His weight must show in every step and swing. His club must never pass through the ronin.
 
 ## What the director always notices
 
@@ -31,7 +32,7 @@ The calm face is the default. Each move has its own expression: clenched before 
 ## How to review
 
 1. Numbers: `godot --headless --path game res://tests/animation_check.tscn`. It plays every move at 120 frames per second and lists anything touching, lost grips and jumps. If it reports a bug, that goes first.
-2. Pictures: `godot --path game res://tests/animation_check.tscn -- --pictures=<folder>`, plus `--only=<move>` for one move, and `--faces` for close-ups of his face. Each picture is a film strip: front view on top, side view below, time from left to right. Look at EVERY strip. If a frame looks odd, crop and enlarge it before you judge it.
+2. Pictures: `godot --path game res://tests/animation_check.tscn -- --pictures=<folder>`, plus `--only=<move>` for one move, `--who=ganzo` for Ganzo, and `--faces` for close-ups of his face. Each picture is a film strip: front view on top, side view below, time from left to right. Look at EVERY strip. If a frame looks odd, crop and enlarge it before you judge it.
 3. The checker tests hands, forearms, handle, blade, scabbard, shoulder guard and floor against simple hitboxes. It cannot see cloth folds, hair, faces or bad acting. Trust your eyes over its "OK". If you find a kind of bug it does not test, say which test is missing.
 4. Compare moves with each other: do they belong to the same man?
 
