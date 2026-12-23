@@ -50,7 +50,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 
 - `CLAUDE.md`: what Claude must know before working on the game
 - `docs/`: the first build plan
-- `tools/rebuild_ronin.py`: rebuilds the ronin from code (`tools/ronin_builder/build.py` holds his body, face and clothes)
+- `tools/rebuild_ronin.py`: rebuilds the ronin from code (`tools/ronin_builder/build.py` holds his body, face and clothes, `faces.py` the shapes his face can make)
 - `tools/viewer/`: the page that shows the ronin in a browser
 
 - `game/scripts/settings.gd`: all numbers and moves
@@ -60,6 +60,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/scripts/duel.gd`: match flow, freeze and queue
 - `game/characters/ronin.glb`: the ronin's 3D model with its skeleton
 - `game/scripts/ronin_moves.gd`: **how he moves**: every pose and its timing, in plain numbers
+- `game/scripts/ronin_faces.gd`: **his facial expressions**: what each one is made of, and which move uses which
 - `game/scripts/ronin_body.gd`: works out his arms and legs, and holds the hitboxes nothing may enter
 - `game/scripts/ronin_model.gd`: decides which move he is doing
 - `game/shaders/make_room.gdshaderinc`: keeps his clothing from cutting into his arms
@@ -67,12 +68,21 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/scripts/hud.gd`, `arena.gd`, `duel_camera.gd`, `effects.gd`, `sounds.gd`: presentation
 - `game/tests/tests.tscn`: rule checks and simulated duels
 
+## His facial expressions
+
+He has 30 expressions. Each move wears its own, he blinks by himself, and he breathes through his mouth when he is badly hurt.
+
+- **See them:** open the "Ronin 3D model" page and pick one under Face. It combines with any move.
+- **Change one, or give a move another face:** edit the numbers and names in `game/scripts/ronin_faces.gd`.
+- **Use one in the story:** `player.model.express("grief")` keeps it on until `player.model.express("")`. `player.model.express("surprised", 1.5)` shows it for 1.5 seconds.
+
 ## Check the animations
 
 `game/tests/animation_check.tscn` plays every ronin move at 120 frames per second, also cut off halfway, and lists anything touching his body, clothes or the floor.
 
 - Numbers: `godot --headless --path game res://tests/animation_check.tscn` (add `-- --quick` to skip the interrupted moves)
 - Film strips: `godot --path game res://tests/animation_check.tscn -- --pictures=C:/some/folder --only=heavy_cut`
+- Close-ups of his face: add `--faces` to the film strip command
 
 ## The reviewer agent
 

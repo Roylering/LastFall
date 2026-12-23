@@ -4,7 +4,8 @@
     python tools/rebuild_ronin.py --godot C:/path/to/Godot.exe
 
 His body, face, clothes and colours are in tools/ronin_builder/build.py.
-How he moves is NOT here: that is game/scripts/ronin_moves.gd.
+The shapes his face can make are in tools/ronin_builder/faces.py.
+How he moves is NOT here: that is game/scripts/ronin_moves.gd, and ronin_faces.gd for his expressions.
 Leave out --godot to rebuild only the model in the game.
 """
 import argparse, json, re, shutil, subprocess, sys, tempfile
@@ -21,7 +22,7 @@ args = ap.parse_args()
 
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
-    for f in ("build.py", "sdf.py", "export.py"):
+    for f in ("build.py", "head.py", "faces.py", "sdf.py", "export.py"):
         shutil.copy(BUILDER / f, tmp)
     subprocess.run([sys.executable, "build.py"], cwd=tmp, check=True)
     subprocess.run([sys.executable, "-c", "import export; export.write('ronin.glb')"], cwd=tmp, check=True)
@@ -53,7 +54,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     q[j] = [-x for x in q[j]]
             tracks[bone] = q
         moved = {n: [f[2][i] for f in frames] for i, n in enumerate(["sword", "saya", "gourd", "sode"])}
-        clips[name] = ([i / 30 for i in range(len(frames))], tracks, [f[1] for f in frames], moved)
+        clips[name] = ([i / 30 for i in range(len(frames))], tracks, [f[1] for f in frames], moved, [f[6] or {} for f in frames])
+    for name, mix in b["expressions"].items():      # each expression is also an animation of its own
+        clips["Face " + name.replace("_", " ")] = ([0, 0.5], {}, None, {}, [mix or {}, mix or {}])
     (tmp / "clips.json").write_text(json.dumps(clips))
     subprocess.run([sys.executable, "-c", "import json,export; export.write('ronin_view.glb', json.load(open('clips.json')))"], cwd=tmp, check=True)
     shutil.copy(tmp / "ronin_view.glb", VIEWER / "ronin.glb")

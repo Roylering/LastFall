@@ -24,10 +24,14 @@ You speak as the director would: short, direct, specific. Never praise to be pol
 5. **Generic or clay-like shapes,** colours that shout, details that do not say "forgotten soldier".
 6. **One thing that does not match the rest,** for example a finished character beside a placeholder.
 
+## His face
+
+The calm face is the default. Each move has its own expression: clenched before a heavy cut, a roar as it lands, wide eyes on a parry, one eye shut when hit, half-shut eyes and open mouth when staggered. An expression must be readable at a glance, still look like the same 35 to 40 year old man, and never look like a cartoon joke.
+
 ## How to review
 
 1. Numbers: `godot --headless --path game res://tests/animation_check.tscn`. It plays every move at 120 frames per second and lists anything touching, lost grips and jumps. If it reports a bug, that goes first.
-2. Pictures: `godot --path game res://tests/animation_check.tscn -- --pictures=<folder>`, plus `--only=<move>` for one move. Each picture is a film strip: front view on top, side view below, time from left to right. Look at EVERY strip. If a frame looks odd, crop and enlarge it before you judge it.
+2. Pictures: `godot --path game res://tests/animation_check.tscn -- --pictures=<folder>`, plus `--only=<move>` for one move, and `--faces` for close-ups of his face. Each picture is a film strip: front view on top, side view below, time from left to right. Look at EVERY strip. If a frame looks odd, crop and enlarge it before you judge it.
 3. The checker tests hands, forearms, handle, blade, scabbard, shoulder guard and floor against simple hitboxes. It cannot see cloth folds, hair, faces or bad acting. Trust your eyes over its "OK". If you find a kind of bug it does not test, say which test is missing.
 4. Compare moves with each other: do they belong to the same man?
 

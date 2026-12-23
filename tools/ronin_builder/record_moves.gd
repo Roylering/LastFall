@@ -15,7 +15,10 @@ func _all() -> void:
 		await play(k, L[k])
 		out[k] = rec
 	var f := FileAccess.open("@OUT@", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"names": names, "clips": out})); f.close()
+	var mixes := {}
+	for id in m.Faces.EXPRESSIONS:
+		mixes[id] = m.Faces.mix(id)
+	f.store_string(JSON.stringify({"names": names, "clips": out, "expressions": mixes})); f.close()
 func _look(frame: int) -> void:
 	super(frame)
 	if tick % 4 == 0:
@@ -29,5 +32,14 @@ func _look(frame: int) -> void:
 			var o: Vector3 = m.skeleton.get_bone_pose_position(m.body.id[b])
 			T.append([o.x, o.y, o.z])
 		var hp: Vector4 = m.body.scabbard_mouth(m.now)
-		rec.append([q, [h.x, h.y, h.z], T, 1 if m.now[m.body.SHEATHED] > 0.985 else 0, 1 if hp != Vector4.ZERO else 0, 1 if m.now[m.body.GOURD] >= 0.15 else 0])
+		rec.append([q, [h.x, h.y, h.z], T, 1 if m.now[m.body.SHEATHED] > 0.985 else 0, 1 if hp != Vector4.ZERO else 0, 1 if m.now[m.body.GOURD] >= 0.15 else 0, _face()])
 	tick += 1
+## What the face shows this instant, blinks included.
+func _face() -> Dictionary:
+	var out := {}
+	for shape in m.face_parts:
+		var p: Array = m.face_parts[shape][0]
+		var v: float = p[0].get_blend_shape_value(p[1])
+		if v > 0.004:
+			out[shape] = snappedf(v, 0.001)
+	return out

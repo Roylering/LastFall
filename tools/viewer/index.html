@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ronin 3D model</title>
-<meta name="claude:search" content="Interactive 3D character viewer for a ronin, the main character of a duel action RPG. Drag to turn him, pinch or scroll to zoom, jump to front, side, back or face, and play sword moves such as slash, overhead cut, thrust and parry. Cel-shaded anime look with ink outlines, standing before a large pale sun. Also called a character turntable, model viewer or model sheet.">
+<meta name="claude:search" content="Interactive 3D character viewer for a ronin, the main character of a duel action RPG. Drag to turn him, pinch or scroll to zoom, jump to front, side, back or face, play sword moves such as slash, overhead cut, thrust and parry, and pick facial expressions such as roar, pain, grief or laugh to combine with any move. Cel-shaded anime look with ink outlines, standing before a large pale sun. Also called a character turntable, model viewer or model sheet.">
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#dd9c4c,#1d2638);--sun:light-dark(#f6e3bb,#cdc6b0);--ink:light-dark(#1f1815,#f2ead9);--btn:light-dark(#f6e3bb,#2f3c55);--on:light-dark(#2a3850,#e9b24f);--onink:light-dark(#fff6e2,#1d2638)}
@@ -22,6 +22,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}
 #wait{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);color:#1f1815;text-align:center}
 nav{padding:8px 16px 16px;display:grid;gap:8px;z-index:2;justify-items:center}
 nav div{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
+nav .row{overflow:visible;align-items:center;gap:10px;max-width:min(100%,1180px)}.row span{flex:none;width:44px;font-weight:700}
+@media(min-width:900px){main{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}header{grid-area:1/2;padding:28px 24px 0 8px;display:block}#stage{grid-area:1/1/3/2}nav{grid-area:2/2;align-content:start;justify-items:start;gap:14px;padding:16px 20px 16px 8px;overflow-y:auto}nav div{flex-wrap:wrap;overflow:visible}nav .row{display:block}.row span{display:block;margin-bottom:8px}nav div{gap:5px}nav button{min-height:32px;padding:0 10px;font-size:13px}h1{font-size:32px}}
 button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--btn);color:var(--ink);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
 button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
@@ -29,7 +31,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 <main>
 <header><h1>The forgotten soldier</h1><p>Ronin, 35 to 40, 175 cm</p></header>
 <div id="stage" aria-label="3D model of the ronin. Drag to turn, scroll or pinch to zoom."><p id="wait">Loading the model</p></div>
-<nav><div id="views" role="group" aria-label="View"></div><div id="moves" role="group" aria-label="Pose or move"></div></nav>
+<nav><div id="views" role="group" aria-label="View"></div><div class="row"><span id="mt">Move</span><div id="moves" role="group" aria-labelledby="mt"></div></div><div class="row"><span id="ft">Face</span><div id="faces" role="group" aria-labelledby="ft"></div></div></nav>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -46,13 +48,14 @@ const sun=new THREE.DirectionalLight(0xfff3da,.78);sun.castShadow=true;sun.shado
 Object.assign(sun.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.5,far:9});scene.add(sun,sun.target);sun.target.position.y=.9;
 const floor=new THREE.Mesh(new THREE.CircleGeometry(3,48),new THREE.ShadowMaterial({opacity:.30}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const orbit=new THREE.OrbitControls(cam,gl.domElement);
-Object.assign(orbit,{enableDamping:true,enablePan:false,minDistance:1.1,maxDistance:9,maxPolarAngle:1.62,autoRotateSpeed:1.4});
+Object.assign(orbit,{enableDamping:true,enablePan:false,minDistance:.6,maxDistance:9,maxPolarAngle:1.62,autoRotateSpeed:1.4});
 
 // The camera backs away on narrow screens so he always fits.
 const fit=()=>Math.max(4.9,3.6/Math.max(cam.aspect,.35));
+const HEAD=new THREE.Vector3(0,.052,.03);      // the middle of his face, from the head bone
 const VIEWS={Turning:[25,.90,1],Front:[0,.90,1],Side:[90,.90,1],Back:[180,.90,1],Face:[-18,1.60,0]};
 let goal=null,view='Turning';
-function look(name){view=name;const [a,y,full]=VIEWS[name],r=a*Math.PI/180,d=full?fit():Math.max(1.45,.75/Math.max(cam.aspect,.35));
+function look(name){view=name;const [a,y,full]=VIEWS[name],r=a*Math.PI/180,d=full?fit():Math.max(1.15,.62/Math.max(cam.aspect,.35));orbit.maxPolarAngle=full?1.62:2.9;
   goal={p:new THREE.Vector3(Math.sin(r)*d,y+d*.05,Math.cos(r)*d),t:new THREE.Vector3(0,y,full?0:.03)};orbit.autoRotate=false;press()}
 gl.domElement.addEventListener('pointerdown',()=>{goal=null;orbit.autoRotate=false;view='';press()});
 gl.domElement.addEventListener('wheel',()=>{goal=null},{passive:true});
@@ -66,10 +69,14 @@ const clips={},cur={},past={};let bones={},move='At rest',now='At rest',queue=[]
 function start(n){for(const k in cur)past[k]=cur[k].clone();now=n;time=0;blend=0}
 function play(n){const resting=now==='At rest'||now==='Sheathe';move=n;queue=n==='At rest'?['At rest']:n==='Stance'?[]:n==='Beaten'?['Beaten']:['Stance'];
   if(n==='At rest'){if(!resting)start('Sheathe')}else if(resting){queue=n==='Stance'?['Stance']:[n,'Stance'];start('Draw')}else start(n);press()}
-const views=document.getElementById('views'),moves=document.getElementById('moves');
+// His face: by default it follows the move, as in the game. Any expression can be worn during any move.
+const AUTO='Match the move',FACES=[AUTO,'Calm','Focused','Braced','Cold','Exhale','Fierce','Shout','Strain','Roar','Lunge','Alert','Parry','Pain','Agony','Dazed','Worn','Beaten','Drinking','Relief','At peace','Warm','Smirk','Laugh','Surprised','Afraid','Suspicious','Disgust','Weary','Sad','Grief'];
+let face=AUTO;const shows={},wants={},faced=[];
+function wear(n){face=n;if(n!==AUTO&&view!=='Face')look('Face');else press()}
+const views=document.getElementById('views'),moves=document.getElementById('moves'),faces=document.getElementById('faces');
 const fill=(el,list,fn)=>{for(const n of list){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>fn(n);el.append(b)}};
-fill(views,Object.keys(VIEWS),look);fill(moves,MOVES,play);
-function press(){for(const b of views.children)b.setAttribute('aria-pressed',b.textContent===view);for(const b of moves.children)b.setAttribute('aria-pressed',b.textContent===move)}
+fill(views,Object.keys(VIEWS),look);fill(moves,MOVES,play);fill(faces,FACES,wear);
+function press(){for(const b of views.children)b.setAttribute('aria-pressed',b.textContent===view);for(const b of moves.children)b.setAttribute('aria-pressed',b.textContent===move);for(const b of faces.children)b.setAttribute('aria-pressed',b.textContent===face)}
 
 const steps=new THREE.DataTexture(new Uint8Array([95,95,95,255, 175,175,175,255, 255,255,255,255, 255,255,255,255]),4,1);steps.minFilter=steps.magFilter=THREE.NearestFilter;steps.needsUpdate=true;
 // Clothing gives way to the forearms and hands. kind: 0 not clothing, 1 sleeve, 2 clothing on the body
@@ -125,11 +132,11 @@ function build(g){
     m.material=dress(new THREE.MeshToonMaterial({color:m.material.color.clone().multiplyScalar(.95),gradientMap:steps}),kind,0);
     if(CLOTH.includes(stuff)&&m.geometry.attributes.uv){m.material.vertexColors=true;m.geometry.setAttribute('uv0',m.geometry.attributes.uv);paint(m.material)}
     m.castShadow=!flat;m.receiveShadow=true;m.frustumCulled=false;
-    const all=[m];
-    if(!flat){const o=new THREE.SkinnedMesh(m.geometry,inks[kind]);o.bind(m.skeleton,m.bindMatrix);o.frustumCulled=false;m.parent.add(o);all.push(o)}
+    const all=[m];if(m.morphTargetInfluences)faced.push(m);
+    if(!flat){const o=new THREE.SkinnedMesh(m.geometry,inks[kind]);o.bind(m.skeleton,m.bindMatrix);o.frustumCulled=false;m.parent.add(o);all.push(o);if(m.morphTargetInfluences){o.morphTargetInfluences=m.morphTargetInfluences;o.morphTargetDictionary=m.morphTargetDictionary}}
     if(m.name.startsWith('drawn')){drawn.push(...all);for(const o of all){if(o!==m)o.material=dress(new THREE.MeshBasicMaterial({color:0x0d0a09,side:THREE.BackSide}),0,1);o.material.clippingPlanes=[inside]}}if(m.name.startsWith('sheathed'))sheathed.push(...all);if(m.name.startsWith('stopper')||m.name.startsWith('gourd_'))hung.push(...all);
   }
-  for(const c of g.animations)clips[c.name]={length:c.duration,tracks:c.tracks.map(t=>{const [b,k]=t.name.split('.');return{key:b+'.'+k,bone:b,turn:k==='quaternion',at:t.createInterpolant()}})};
+  for(const c of g.animations)clips[c.name]={length:c.duration,faces:c.tracks.filter(t=>t.name.endsWith('Influences')).map(t=>({names:Object.keys(faced.find(m=>m.name===t.name.split('.')[0]).morphTargetDictionary),at:t.createInterpolant()})),tracks:c.tracks.filter(t=>!t.name.endsWith('Influences')).map(t=>{const [b,k]=t.name.split('.');return{key:b+'.'+k,bone:b,turn:k==='quaternion',at:t.createInterpolant()}})};
   for(const t of clips['At rest'].tracks){const v=t.at.evaluate(0);cur[t.key]=t.turn?new THREE.Quaternion().fromArray(v):new THREE.Vector3().fromArray(v);past[t.key]=cur[t.key].clone()}
   scene.add(g.scene);wait.remove();
 }
@@ -143,11 +150,18 @@ function frame(){
     for(const t of clips[now].tracks){const v=t.at.evaluate(Math.min(time,clips[now].length));cur[t.key].fromArray(v);const o=bones[t.bone];
       if(k<1){if(t.turn)cur[t.key].copy(past[t.key].clone().slerp(cur[t.key],k));else cur[t.key].copy(past[t.key].clone().lerp(cur[t.key],k))}
       if(t.turn)o.quaternion.copy(cur[t.key]);else o.position.copy(cur[t.key])}
+    for(const s in wants)wants[s]=0;
+    const own=face===AUTO,from=clips[own?now:'Face '+face.toLowerCase()];for(const f of from.faces){const v=f.at.evaluate(own?Math.min(time,from.length):0);f.names.forEach((s,i)=>wants[s]=v[i])}
+    const ease=1-Math.exp(-(own?45:11)*dt);for(const s in wants)shows[s]=(shows[s]||0)+(wants[s]-(shows[s]||0))*ease;
+    for(const m of faced)for(const s in m.morphTargetDictionary)m.morphTargetInfluences[m.morphTargetDictionary[s]]=shows[s]||0;
     scene.updateMatrixWorld();clearArms();const at_=Math.min(SHEATH[now][0].length-1,Math.floor(time*30)),rest=SHEATH[now][0][at_]==='1';
     if(SHEATH[now][1][at_]==='1'){const d=new THREE.Vector3(.3242,-.7649,-.5567),o=new THREE.Vector3(.0914,1.1205,.1678).sub(new THREE.Vector3(.138,1.009,.094)).addScaledVector(d,.150);bones.saya.localToWorld(o);d.transformDirection(bones.saya.matrixWorld);inside.setFromNormalAndCoplanarPoint(d.negate(),o)}else inside.set(new THREE.Vector3(0,1,0),9);
     for(const m of drawn)m.visible=!rest;for(const m of sheathed)m.visible=rest;for(const m of hung)m.visible=SHEATH[now][2][at_]!=='1';
   }
-  if(goal){const k=calm?1:1-Math.exp(-6*dt);cam.position.lerp(goal.p,k);orbit.target.lerp(goal.t,k);
+  if(view==='Face'&&bones.head){        // stay in front of his face, wherever the move takes it
+    const t=bones.head.localToWorld(HEAD.clone()),d=Math.max(1.15,.62/Math.max(cam.aspect,.35)),r=VIEWS.Face[0]*Math.PI/180;
+    const p=new THREE.Vector3(Math.sin(r),.05,Math.cos(r)).transformDirection(bones.head.matrixWorld).multiplyScalar(d).add(t);p.y=Math.max(p.y,.10);goal={p,t}}
+  if(goal){const k=calm?1:1-Math.exp(-(view==='Face'?9:6)*dt);cam.position.lerp(goal.p,k);orbit.target.lerp(goal.t,k);
     if(cam.position.distanceTo(goal.p)<.01){goal=null;orbit.autoRotate=view==='Turning'&&!calm}}
   orbit.update();
   const a=Math.atan2(cam.position.x,cam.position.z)+.62;sun.position.set(Math.sin(a)*3,3.7,Math.cos(a)*3);   // light stays over your shoulder

@@ -6,6 +6,7 @@ extends Node
 ##
 ## Numbers only:   godot --headless res://tests/animation_check.tscn
 ## With pictures:  godot res://tests/animation_check.tscn -- --pictures=C:/some/folder [--only=stagger]
+## Close-ups of his face: add --faces to --pictures. The top row follows his face, the second row shows the whole move.
 ## Skip the interrupted moves with --quick.
 ##   Each picture is a film strip of one move: front view on top, side view below, time left to right.
 
@@ -22,6 +23,7 @@ var report := {}
 var folder := ""
 var only := ""
 var quick := false
+var faces := false
 var clip := ""
 var shots: Array = []
 var last_hands: Array = []
@@ -30,6 +32,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--pictures="):
 			folder = a.trim_prefix("--pictures=")
+		if a == "--faces":
+			faces = true
 		if a == "--quick":
 			quick = true
 		if a.begins_with("--only="):
@@ -55,6 +59,7 @@ func _ready() -> void:
 	get_tree().quit(0 if _failed() == 0 else 1)
 
 func _all() -> void:
+	_check_faces()
 	await play("draw_sword", [["REST", 0.1], ["IDLE", 0.85]])
 	await play("idle", [["IDLE", 1.0]])
 	for w in [["walk_forward", Vector3(0, 0, -1)], ["walk_back", Vector3(0, 0, 1)], ["walk_left", Vector3(-1, 0, 0)], ["walk_right", Vector3(1, 0, 0)]]:
@@ -85,6 +90,17 @@ func _all() -> void:
 	for a in ["PARRIED", "ITEM", "DODGE", "GUARD", "STAGGERED"]:
 		for then in [["HIT", 0.4], ["STAGGERED", 3.0], ["light1", 0], ["heavy_cut", 0], ["KO", 0.8]]:
 			await play("%s_cut_off_by_%s" % [a.to_lower(), then[0].to_lower()], [[a, 0.3], then, ["IDLE", 0.3]], true)
+
+## Every expression must use shapes that exist in the model, and every move an expression that exists.
+func _check_faces() -> void:
+	for id in m.Faces.EXPRESSIONS:
+		for shape in m.Faces.mix(id):
+			if not m.face.has(shape):
+				report["expression " + id] = {"touch": {}, "grip": 0.0, "jump": 0.0, "face": "the model has no shape called " + shape}
+	for key in m.Faces.MOVES:
+		for k in m.Faces.MOVES[key]:
+			if not m.Faces.EXPRESSIONS.has(k[1]):
+				report["face of " + key] = {"touch": {}, "grip": 0.0, "jump": 0.0, "face": "there is no expression called " + k[1]}
 
 ## steps: [state or move, seconds (0 = its full length), velocity]
 func play(title: String, steps: Array, interrupted := false) -> void:
@@ -189,7 +205,7 @@ func _failed() -> int:
 	var n := 0
 	for c in report:
 		var r: Dictionary = report[c]
-		if not r.touch.is_empty() or r.grip > GRIP_LIMIT or r.jump > JUMP_LIMIT:
+		if not r.touch.is_empty() or r.grip > GRIP_LIMIT or r.jump > JUMP_LIMIT or r.has("face"):
 			n += 1
 	return n
 
@@ -203,6 +219,8 @@ func _print() -> void:
 			bad.append("lost grip %d mm (%.2f s)" % [roundi(r.grip * 1000), r.grip_at])
 		if r.jump > JUMP_LIMIT:
 			bad.append("jump %d mm (%.2f s)" % [roundi(r.jump * 1000), r.jump_at])
+		if r.has("face"):
+			bad.append(r.face)
 		if bad.is_empty():
 			if not c.contains("cut_off"):
 				print("OK    ", c)
@@ -215,13 +233,20 @@ func _print() -> void:
 func _picture(time: float) -> void:
 	var pair: Array = []
 	var feet: Vector3 = p.position
-	for view in [25.0, 100.0]:
+	for view in ([0.0, 25.0] if faces else [25.0, 100.0]):
 		var a := deg_to_rad(view)
 		var forward: Vector3 = p.forward().rotated(Vector3.UP, a)
 		var target := feet + Vector3(0, 0.98, 0)
 		duel.camera.fov = 30
 		duel.camera.position = target + forward * 3.9 + Vector3(0, 0.40, 0)
 		duel.camera.look_at(target)
+		if faces and view == 0.0:       # in front of his face, wherever his head is
+			var i: int = m.body.id.head
+			var head: Transform3D = m.skeleton.global_transform * m.skeleton.get_bone_global_pose(i)
+			target = head * Vector3(0, 0.045, 0.03)
+			duel.camera.fov = 26
+			duel.camera.position = target + head.basis * Vector3(-0.22, 0.02, 1.0).normalized() * 0.80
+			duel.camera.look_at(target, head.basis.y)
 		for l in duel.find_children("*", "DirectionalLight3D", true, false):
 			l.rotation_degrees = Vector3(-42, rad_to_deg(p.rotation.y) + 180 + view + 30, 0)
 		await get_tree().process_frame

@@ -1,5 +1,6 @@
 import numpy as np, json, sys
 from sdf import *
+from head import *
 from scipy.interpolate import PchipInterpolator as PI, CubicSpline
 from shapely.geometry import Polygon, box as sbox, LineString, Point
 from shapely.ops import triangulate, unary_union
@@ -24,7 +25,7 @@ names=list(J);idx={n:i for i,n in enumerate(names)}
 P={n:np.array(J[n][1],float) for n in names}
 COL=dict(skin='c08a60',lip='a06a4c',stubble='b17f58',beard='2b2523',hair='211f22',grey='85868a',kimono='4d586b',collar='363f4f',under='e2d8c3',
  hakama='59524b',belt='6b5a45',wrap='cdbfa6',wrapline='9c8d74',armor='34312f',trim='7d6138',straw='8d6c45',strap='33251d',steel='dfe4e6',grip='1f1c1d',saya='191718',
- scar='8a3527',white='ece6d8',iris='2a1a12',ink='17120f',line='7d5238',cord='7c4839',gourd='a9793f',coat='3a3c40',lining='6d463a',crest='b3a88f',patchA='5f6a7a',patchB='7a6f63',thread='d8ccb4',inkline='16130f')
+ scar='8a3527',maw='2b0f0e',teeth='ded3ba',tongue='7d3a34',white='ece6d8',iris='2a1a12',ink='17120f',line='7d5238',cord='7c4839',gourd='a9793f',coat='3a3c40',lining='6d463a',crest='b3a88f',patchA='5f6a7a',patchB='7a6f63',thread='d8ccb4',inkline='16130f')
 def noise(p,s,seed=0):
     p=p*s+seed*7.3;return (np.sin(p[...,0]*1.0+1.7*np.sin(p[...,1]*.8+seed))+np.sin(p[...,1]*1.3+1.5*np.sin(p[...,2]*.9))+np.sin(p[...,2]*1.1+1.6*np.sin(p[...,0]*.7)))/3
 parts=[] # name, v, F, material, weights(N,joints)
@@ -45,45 +46,6 @@ def chain(v):
     h=ss(1.50,1.55,y);n=ss(1.44,1.50,y)*(1-h);c=ss(1.13,1.28,v[:,1]);r=1-h-n
     s=ss(1.03,1.12,v[:,1]);return {'head':h,'neck':n,'chest':r*c,'spine':r*(1-c)*s,'hips':r*(1-c)*(1-s)}
 
-# ---------- head ----------
-def head(p):
-    m=mirror(p)
-    d=ell(p,(0,1.668,.014),(.0735,.080,.092))
-    d=smin(d,ell(p,(0,1.614,.048),(.0590,.074,.0625)),.03)
-    d=smin(d,ell(p,(0,1.569,.054),(.0415,.032,.0475)),.020)            # lower face
-    d=smin(d,cap(m,(.0530,1.5790,.018),(.0165,1.5440,.0880),.0118,.0108),.012)   # jaw edge
-    d=smin(d,cap(m,(.0565,1.6120,.006),(.0535,1.5810,.016),.0110,.0118),.016)   # jaw corner up to the ear
-    d=smin(d,ell(p,(0,1.5420,.0945),(.0175,.0130,.0128)),.013)         # small round chin
-    d=smin(d,ell(m,(.0410,1.6165,.0765),(.0205,.0155,.0190)),.026)      # soft, full cheeks
-    d=smin(d,cap(m,(.010,1.6530,.1010),(.043,1.6550,.0855),.0060,.0055),.018)
-    d=smax(d,-ell(m,(.031,1.637,.1215),(.0185,.0090,.0165)),.010)
-    nose=cap(p,(0,1.6370,.1015),(0,1.6010,.1185),.0062,.0070)          # low bridge, short projection
-    nose=smin(nose,ell(p,(0,1.5990,.1180),(.0092,.0066,.0082)),.007)
-    nose=smin(nose,ell(m,(.0105,1.5970,.1105),(.0066,.0056,.0078)),.006)
-    d=smin(d,nose,.011)
-    d=smin(d,ell(p,(0,1.5725,.1055),(.0185,.0042,.0070)),.007)
-    d=smin(d,ell(p,(0,1.5638,.1040),(.0150,.0046,.0068)),.007)
-    d=smax(d,-ell(p,(0,1.5545,.1135),(.0150,.0040,.0085)),.007)        # dip under the lip
-    e=ell(m,(.0745,1.617,.008),(.0075,.028,.0165)); e=smax(e,-ell(m,(.084,1.62,.013),(.008,.018,.009)),.004)
-    return smin(d,e,.006)
-TY=[1.00,1.08,1.15,1.25,1.33,1.40,1.45,1.48,1.51,1.56]
-tw=PI(TY,[.140,.132,.128,.147,.166,.172,.148,.100,.062,.05]);td=PI(TY,[.100,.092,.088,.098,.109,.104,.083,.066,.055,.05])
-def tube(p,w,d,cz=0.):
-    x=p[...,0]/w;z=(p[...,2]-cz)/d;r=(np.abs(x)**2.3+np.abs(z)**2.3)**(1/2.3)
-    return (r-1)*np.minimum(w,d)
-def torso(p):
-    y=p[...,1];yy=np.clip(y,1.0,1.56);m=mirror(p)
-    d=tube(p,tw(yy).astype(np.float32),td(yy).astype(np.float32),-.006)
-    d=smin(d,ell(m,(.066,1.345,.070),(.070,.050,.040)),.018)
-    return smax(d,y-1.53,.02)
-def upper(p):
-    m=mirror(p);d=torso(p)
-    d=smin(d,cap(p,(0,1.60,.0),(0,1.45,-.014),.052,.060),.03)
-    d=smin(d,cap(m,(.055,1.585,-.012),(.016,1.462,.052),.0125,.011),.014)
-    d=smin(d,cap(m,(.018,1.458,.060),(.13,1.470,.018),.009,.008),.012)
-    d=smax(d,-cap(p,(0,1.40,.125),(0,1.25,.112),.012,.010),.02)
-    d=smin(d,head(p),.018)
-    return smax(d,1.12-p[...,1],.004)
 v,F=mc(upper,(-.19,1.11,-.13),(.19,1.76,.15),.0026,15000)
 c=v[F].mean(1);F=F[~(((np.abs(c[:,0])>.088)&(c[:,1]<1.50))|((c[:,2]<.0)&(c[:,1]<1.47))|((np.abs(c[:,0])>.066)&(c[:,2]<.03)&(c[:,1]<1.50)))];uq,iv=np.unique(F,return_inverse=True);n0=normals(v,F)[uq];v=v[uq];F=iv.reshape(-1,3)
 def soft(p):
@@ -93,13 +55,6 @@ k_=(.62*ss(1.572,1.600,v[:,1])*ss(.02,.06,v[:,2])*(np.abs(v[:,0])<.074))[:,None]
 add('skin',v,F,'skin',chain,n0)
 
 # ---------- things drawn on the face ----------
-AX=np.array([0,0,.02])
-def onface(uy,off):
-    th=uy[:,0]/.1;d=np.stack([np.sin(th),0*th,np.cos(th)],1);o=np.stack([0*th,uy[:,1],0*th+AX[2]],1)
-    lo=np.zeros(len(uy))+.02;hi=np.zeros(len(uy))+.16
-    r=np.full(len(uy),.17)
-    for _ in range(60): r-=np.clip(upper((o+d*r[:,None]).astype(np.float32)),-.01,.01)*.8
-    return o+d*(r+off)[:,None]
 def decal(name,poly,mat,layer,g=.004,two=False,wf=None):
     if two:
         for s in(1,-1): decal(name,Polygon([(s*x,y) for x,y in poly.exterior.coords]),mat,layer,g)
@@ -118,7 +73,7 @@ def decal(name,poly,mat,layer,g=.004,two=False,wf=None):
     T[cr<0]=T[cr<0][:,::-1]
     V,inv=np.unique(np.round(V,6),axis=0,return_inverse=True);T=inv.reshape(-1)[T]
     T=T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
-    W=onface(V,.0007*layer);e=lambda i,j:np.linalg.norm(W[T[:,i]]-W[T[:,j]],axis=1);T=T[np.maximum.reduce([e(0,1),e(1,2),e(2,0)])<max(.012,3.5*g)];add(name,W,T,mat,wf or one('head'))
+    W=onface(V,.0007*layer);e=lambda i,j:np.linalg.norm(W[T[:,i]]-W[T[:,j]],axis=1);T=T[np.maximum.reduce([e(0,1),e(1,2),e(2,0)])<max(.012,3.5*g)];add(name,W,T,mat,wf or one('head'));parts[-1].update(uy=V,off=np.full(len(V),.0007*layer))
 def stroke(pts,w):   # tapered pen stroke
     pts=np.array(pts,float);t=np.linspace(0,1,len(pts));tt=np.linspace(0,1,14)
     c=CubicSpline(t,pts)(tt) if len(pts)>2 else np.stack([np.interp(tt,t,pts[:,i]) for i in(0,1)],1)
@@ -185,9 +140,9 @@ def hairmesh(H):
         for q in range(4): V+=[P_[q]-n[q]*ww[q],P_[q]+n[q]*ww[q]];off+=[.0011+.10*l*t[q]]*2
         for q in range(3): A=k+2*q;F+=[[A,A+2,A+1],[A+1,A+2,A+3]]
     V=np.array(V);F=np.array(F);a,b,c=V[F[:,0]],V[F[:,1]],V[F[:,2]];cr=(b-a)[:,0]*(c-a)[:,1]-(b-a)[:,1]*(c-a)[:,0];F[cr<0]=F[cr<0][:,::-1]
-    W=onface(V,0.);th=V[:,0]/.1;W+=np.stack([np.sin(th),0*th,np.cos(th)],1)*np.array(off)[:,None];e=lambda i,j:np.linalg.norm(W[F[:,i]]-W[F[:,j]],axis=1);F=F[np.maximum.reduce([e(0,1),e(1,2),e(2,0)])<.0085];return W,F
+    W=onface(V,0.);th=V[:,0]/.1;W+=np.stack([np.sin(th),0*th,np.cos(th)],1)*np.array(off)[:,None];e=lambda i,j:np.linalg.norm(W[F[:,i]]-W[F[:,j]],axis=1);F=F[np.maximum.reduce([e(0,1),e(1,2),e(2,0)])<.0085];return W,F,V,np.array(off)
 g_=hr.uniform(size=len(H))<.20
-for nm,mt,q in(('chinb','beard',[h for h,g in zip(H,g_) if not g]),('mst','grey',[h for h,g in zip(H,g_) if g])): v,F=hairmesh(q);add(nm,v,F,mt,one('head'))
+for nm,mt,q in(('chinb','beard',[h for h,g in zip(H,g_) if not g]),('mst','grey',[h for h,g in zip(H,g_) if g])): v,F,uy_,off_=hairmesh(q);add(nm,v,F,mt,one('head'));parts[-1].update(uy=uy_,off=off_)
 decal('scar',stroke([(-.090,1.6060),(-.075,1.5920),(-.062,1.5740),(-.054,1.5560)],.0034),'scar',4,.003)
 for s in(1,-1): decal('grey',Polygon([(s*x,y) for x,y in[(.074,1.694),(.083,1.676),(.091,1.660),(.0965,1.646),(.101,1.636),(.106,1.630),(.112,1.638),(.120,1.69)]]),'grey',1,.004)
 
@@ -614,6 +569,6 @@ _m=np.array([.0914,1.1205,.1678]);_t=np.array([.3242,-.7649,-.5567]);_q=lambda a
 L=[lock([_q(.262)+[.019,.004,.004],_q(.225)+[.030,.012,.010],[.168,1.045,.062],[.166,1.090,.050]],.0042,.9,12,6),lock([_q(.262)+[.004,.010,-.020],_q(.24)+[.012,.030,-.032],[.170,1.050,.018],[.167,1.095,.012]],.0042,.9,12,6),
    lock([_q(.262)+[.019,.004,.004],_q(.30)+[.034,-.020,.010],_q(.36)+[.040,-.050,.012]],.0036,.9,10,6)]
 many('sageo',L,'cord',lambda v:(lambda t:{'saya':1-t,'hips':t})(ss(1.005,1.07,v[:,1])))
-np.savez_compressed('parts.npz',n=len(parts),**{f'{i}_{q}':p[q] for i,p in enumerate(parts) for q in('v','F','n','W','c','uv')})
-json.dump(dict(parts=[(p['name'],p['mat']) for p in parts],joints={n:[J[n][0],list(map(float,J[n][1]))] for n in names},colors=COL,grip=GR),open('meta.json','w'))
-print('triangles',sum(len(p['F']) for p in parts));print({p['name']:len(p['F']) for p in parts})
+# ---------- his facial expressions ----------
+import pickle;pickle.dump(dict(parts=parts,names=names,J={n:[J[n][0],list(map(float,J[n][1]))] for n in names},COL=COL,GR=GR),open('body.pkl','wb'))
+import faces;faces.sculpt()

@@ -1,8 +1,8 @@
 import numpy as np, json, struct
 def write(path,anims=None,scale=1.0):
     d=np.load('parts.npz');m=json.load(open('meta.json'));names=list(m['joints']);par={n:m['joints'][n][0] for n in names};pos={n:np.array(m['joints'][n][1]) for n in names}
-    groups={}
-    DEC={'hair_','eye','iris','glint','lid','lowlid','bag','crease','brow','crow','frown','fore','fold','nostril','noseline','mouth','lip','stubble','mst','chinb','soul','scar','grey'}
+    groups={};keys=set(d.files);faced={}
+    DEC={'hair_','eye','iris','glint','lid','lowlid','bag','crease','brow','crow','frown','fore','fold','nostril','noseline','mouth','lip','stubble','mst','chinb','soul','scar','grey','maw','teeth','tongue','mouthlow'}
     for i,(n,mat) in enumerate(m['parts']):
         g=('gourd_' if n=='gourdstring' else 'stopper_' if n=='stopper' else 'sheathed_' if n.endswith('_sheathed') else 'drawn_' if n.endswith('_drawn') else 'ink_' if n in DEC else 'cink_' if n.startswith('cd_') else 'sink_' if n.startswith('sd_') else 'sleeve_' if n.startswith('sleeve') else 'body_')+mat;groups.setdefault(g,[]).append(i)
     buf=bytearray();views=[];acc=[]
@@ -28,8 +28,8 @@ def write(path,anims=None,scale=1.0):
     for i,n in enumerate(names): ibm[i,3,:3]=-pos[n]   # column-major
     skin=dict(joints=list(range(len(names))),inverseBindMatrices=put(ibm.reshape(-1,16),5126,'MAT4'),skeleton=0);roots=[0]
     for g,ids in groups.items():
-        V=[];N=[];F=[];W=[];Q=[];T=[];k=0
-        for i in ids: v=d[f'{i}_v'];V.append(v);N.append(d[f'{i}_n']);W.append(d[f'{i}_W']);Q.append(d[f'{i}_c']);T.append(d[f'{i}_uv']);F.append(d[f'{i}_F']+k);k+=len(v)
+        V=[];N=[];F=[];W=[];Q=[];T=[];k=0;have=[s for s in m.get('shapes',[]) if any(f'{i}_t_{s}' in keys for i in ids)];D={s:[] for s in have}
+        for i in ids: v=d[f'{i}_v'];V.append(v);N.append(d[f'{i}_n']);W.append(d[f'{i}_W']);Q.append(d[f'{i}_c']);T.append(d[f'{i}_uv']);F.append(d[f'{i}_F']+k);k+=len(v);[D[s].append(d[f'{i}_t_{s}'] if f'{i}_t_{s}' in keys else np.zeros_like(v)) for s in have]
         V=np.vstack(V).astype(np.float32);N=np.vstack(N).astype(np.float32);F=np.vstack(F);W=np.vstack(W)
         N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
         j=np.argsort(-W,1)[:,:4];w=np.take_along_axis(W,j,1);w=(w/w.sum(1,keepdims=True)).astype(np.float32);j[w==0]=0
@@ -37,15 +37,19 @@ def write(path,anims=None,scale=1.0):
         if mat not in mi: mi[mat]=len(mats);mats.append(dict(name=mat,pbrMetallicRoughness=dict(baseColorFactor=lin(m['colors'][mat]),metallicFactor=0,roughnessFactor=.9),doubleSided=False))
         it=(np.uint16,5123) if len(V)<65536 else (np.uint32,5125)
         meshes.append(dict(name=g,primitives=[dict(attributes=dict(POSITION=put(V,5126,'VEC3',34962,True),NORMAL=put(N,5126,'VEC3',34962),JOINTS_0=put(j.astype(np.uint8),5121,'VEC4',34962),WEIGHTS_0=put(w,5126,'VEC4',34962),**extra(np.vstack(Q),np.vstack(T))),indices=put(F.reshape(-1).astype(it[0]),it[1],'SCALAR',34963),material=mi[mat])]))
+        if have:      # facial expressions: how far each vertex moves for each shape
+            meshes[-1]['primitives'][0]['targets']=[dict(POSITION=put(np.vstack(D[s]).astype(np.float32),5126,'VEC3',34962,True)) for s in have];meshes[-1].update(weights=[0.]*len(have),extras=dict(targetNames=have));faced[len(nodes)]=have
         nodes.append(dict(name=g,mesh=len(meshes)-1,skin=0));roots.append(len(nodes)-1)
     G=dict(asset=dict(version='2.0',generator='ronin build'),scene=0,scenes=[dict(nodes=roots)],nodes=nodes,meshes=meshes,materials=mats,skins=[skin],accessors=acc,bufferViews=views)
     if anims:
         G['animations']=[]
-        for an,(times,tracks,hip,*more) in anims.items():
+        for an,(times,tracks,hip,moved,face) in anims.items():
             t=put(np.array(times,np.float32),5126,'SCALAR',None,True);S=[];C=[]
             for n,q in tracks.items(): S.append(dict(input=t,output=put(np.array(q,np.float32),5126,'VEC4'),interpolation='LINEAR'));C.append(dict(sampler=len(S)-1,target=dict(node=names.index(n),path='rotation')))
-            S.append(dict(input=t,output=put(np.array(hip,np.float32),5126,'VEC3'),interpolation='LINEAR'));C.append(dict(sampler=len(S)-1,target=dict(node=0,path='translation')))
-            for n,p in (more[0] if more else {}).items(): S.append(dict(input=t,output=put(np.array(p,np.float32),5126,'VEC3'),interpolation='LINEAR'));C.append(dict(sampler=len(S)-1,target=dict(node=names.index(n),path='translation')))
+            if hip: S.append(dict(input=t,output=put(np.array(hip,np.float32),5126,'VEC3'),interpolation='LINEAR'));C.append(dict(sampler=len(S)-1,target=dict(node=0,path='translation')))
+            for n,p in moved.items(): S.append(dict(input=t,output=put(np.array(p,np.float32),5126,'VEC3'),interpolation='LINEAR'));C.append(dict(sampler=len(S)-1,target=dict(node=names.index(n),path='translation')))
+            for node,have in faced.items():        # face: a list of {shape: amount}, one per time
+                S.append(dict(input=t,output=put(np.array([[f.get(s,0.) for s in have] for f in face],np.float32).reshape(-1),5126,'SCALAR'),interpolation='LINEAR'));C.append(dict(sampler=len(S)-1,target=dict(node=node,path='weights')))
             G['animations'].append(dict(name=an,samplers=S,channels=C))
     G['buffers']=[dict(byteLength=len(buf))]
     while len(buf)%4:buf.append(0)

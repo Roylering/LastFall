@@ -6,6 +6,7 @@ extends "res://scripts/fighter_model.gd"
 const SCENE = preload("res://characters/ronin.glb")
 const Body = preload("res://scripts/ronin_body.gd")
 const Moves = preload("res://scripts/ronin_moves.gd")
+const Faces = preload("res://scripts/ronin_faces.gd")
 const OUTLINE := 0.006
 const CLOTH := ["kimono", "collar", "under", "coat", "lining", "hakama", "belt", "wrap", "patchA", "patchB"]
 
@@ -26,6 +27,14 @@ var pace := 0.0
 var step := Vector2.ZERO        # walking direction as he sees it
 var walk := 0.0
 var cloth_mats: Array = []
+var face_parts := {}            # face shape -> [[mesh, number], ...]
+var face := {}                  # face shape -> how much of it he shows now
+var face_plan: Array = []       # [[seconds, expression], ...] for the current move
+var face_name := "calm"
+var story_face := ""            # set by express(); wins over the fighting faces
+var story_time := 0.0
+var blink := 0.0                # counts down through one blink
+var next_blink := 2.0
 
 func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: bool) -> void:
 	fighter = owner_
@@ -64,12 +73,16 @@ func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: b
 				c.set_shader_parameter("cloth", kind)
 				cloth_mats.append(c)
 		painted.append(mat)
+		for i in m.get_blend_shape_count():
+			face_parts.get_or_add(str(m.mesh.get_blend_shape_name(i)), []).append([m, i])
 		if part.begins_with("drawn"):
 			drawn.append(m)
 		elif part.begins_with("sheathed"):
 			sheathed.append(m)
 		elif part.begins_with("stopper") or part.begins_with("gourd_"):
 			stopper.append(m)
+	for shape in face_parts:
+		face[shape] = 0.0
 	body = Body.new()
 	body.setup(skeleton)
 	for id in Moves.POSE:
@@ -107,6 +120,7 @@ func animate(dt: float) -> void:
 		clip_time = 0.0
 		from = now.duplicate()
 		clip = _clip_for(key)
+		face_plan = _face_plan(key)
 	last_t = fighter.t
 	clip_time += dt
 	if clip.is_empty():
@@ -121,6 +135,7 @@ func animate(dt: float) -> void:
 		now = Body.mix_pose(now, target, 1.0 - exp(-speed * dt))
 	else:
 		now = _sample(clip_time if key in ["PARRY", "DRAW", "SHEATHE"] else fighter.t)
+	_make_face(dt)
 	var away: bool = now[Body.SHEATHED] > 0.985      # the blade is home: swap to the sheathed sword
 	for m in drawn:
 		m.visible = not away
@@ -149,6 +164,60 @@ func _clip_for(key: String) -> Array:
 		k[0] = maxf(k[0], last + 0.012)
 		last = k[0]
 	return out
+
+## Shows an expression for the story, on top of whatever he is doing. seconds = 0 keeps it until express("").
+func express(id: String, seconds := 0.0) -> void:
+	story_face = id
+	story_time = seconds
+
+func _face_plan(key: String) -> Array:
+	var out: Array = []
+	for k in Faces.MOVES.get(key, []):
+		var when: float
+		if k[0] is Array:
+			var m: Dictionary = fighter.move
+			when = k[0][0] * m.windup + k[0][1] + k[0][2] * maxf(m.active + m.recover - k[0][1], 0.0)
+		else:
+			when = k[0] if k[0] >= 0.0 else fighter.state_length + k[0]
+		out.append([when, k[1]])
+	return out
+
+func _make_face(dt: float) -> void:
+	if story_time > 0.0:
+		story_time -= dt
+		if story_time <= 0.0:
+			story_face = ""
+	face_name = "calm"
+	if fighter.state == fighter.State.IDLE and fighter.hp < fighter.max_hp * Faces.WORN_BELOW:
+		face_name = "worn"
+	var t: float = clip_time if clip_name in ["PARRY", "DRAW", "SHEATHE"] else fighter.t
+	for k in face_plan:
+		if t >= k[0]:
+			face_name = k[1]
+	if story_face != "":
+		face_name = story_face
+	var want := Faces.mix(face_name)
+	if face_name in ["dazed", "worn"]:      # his mouth opens and closes with each breath
+		want.mouth_open *= 0.72 + 0.36 * sin(fighter.t * 5.2 - 0.6)
+	var k := 1.0 - exp(-Faces.SPEED.get(face_name, 20.0) * dt)
+	for shape in face:
+		face[shape] = lerpf(face[shape], want.get(shape, 0.0), k)
+	# Blinking, slower when he is dazed
+	next_blink -= dt
+	blink = maxf(blink - dt, 0.0)
+	if next_blink <= 0.0:
+		blink = 0.42 if face_name == "dazed" else 0.20
+		next_blink = randf_range(0.7, 1.3) if face_name == "dazed" else randf_range(2.2, 5.5)
+	var whole := 0.42 if face_name == "dazed" else 0.20
+	var shut := clampf(minf((whole - blink) / (whole * 0.3), blink / (whole * 0.55)), 0.0, 1.0) if blink > 0.0 else 0.0
+	for shape: String in face:
+		var v: float = face[shape]
+		if shape.begins_with("eye_close"):
+			v = maxf(v, shut)
+		elif shape.begins_with("eye_"):
+			v *= 1.0 - shut
+		for p in face_parts[shape]:
+			p[0].set_blend_shape_value(p[1], v)
 
 ## A smooth curve through the keys, starting from the pose he was in.
 func _sample(t: float) -> PackedFloat32Array:
