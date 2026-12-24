@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/cart.res" id="1_n3tbm"]
+
+[node name="Cart" type="Node3D"]
+metadata/solid = [[0, 0.1, 0.7, 1.4, 0]]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_n3tbm")

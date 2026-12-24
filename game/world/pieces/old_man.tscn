@@ -1,0 +1,71 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://world/villager.gd" id="1_wiukd"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_base.res" id="2_gkrve"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_top.res" id="3_jld5g"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_head.res" id="4_h2ri7"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_look.res" id="5_4fgyt"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_tool.res" id="6_06ecs"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_upper.res" id="7_ib08t"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_fore.res" id="8_5d33y"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_hand_r.res" id="9_6d10b"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_old_man_hand_l.res" id="10_wy8gg"]
+
+[node name="OldMan" type="Node3D"]
+script = ExtResource("1_wiukd")
+who = "old_man"
+head_rest = 2.0
+hip = Vector3(0, 0.56, 0)
+limbs = {
+"l": {
+"a": 0.255,
+"b": 0.235,
+"k": 1.0,
+"s": Vector3(0.165, 0.965, 0.03)
+},
+"r": {
+"a": 0.255,
+"b": 0.235,
+"k": 1.0,
+"s": Vector3(-0.165, 0.965, 0.03)
+}
+}
+metadata/solid = []
+
+[node name="Base" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_gkrve")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+mesh = ExtResource("3_jld5g")
+
+[node name="Head" type="Node3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.495, 0.125)
+
+[node name="Work" type="MeshInstance3D" parent="Top/Head"]
+mesh = ExtResource("4_h2ri7")
+
+[node name="Look" type="MeshInstance3D" parent="Top/Head"]
+visible = false
+mesh = ExtResource("5_4fgyt")
+
+[node name="Tool" type="MeshInstance3D" parent="."]
+mesh = ExtResource("6_06ecs")
+
+[node name="UpperR" type="MeshInstance3D" parent="."]
+mesh = ExtResource("7_ib08t")
+
+[node name="ForeR" type="MeshInstance3D" parent="."]
+mesh = ExtResource("8_5d33y")
+
+[node name="HandR" type="MeshInstance3D" parent="."]
+mesh = ExtResource("9_6d10b")
+
+[node name="UpperL" type="MeshInstance3D" parent="."]
+mesh = ExtResource("7_ib08t")
+
+[node name="ForeL" type="MeshInstance3D" parent="."]
+mesh = ExtResource("8_5d33y")
+
+[node name="HandL" type="MeshInstance3D" parent="."]
+mesh = ExtResource("10_wy8gg")

@@ -1,0 +1,51 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/campfire.res" id="1_itcuh"]
+[ext_resource type="Shader" path="res://world/look/flame.gdshader" id="2_ye7tu"]
+[ext_resource type="Shader" path="res://world/look/smoke.gdshader" id="3_fjuo7"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ia3el"]
+render_priority = 0
+shader = ExtResource("2_ye7tu")
+
+[sub_resource type="QuadMesh" id="QuadMesh_m4frd"]
+material = SubResource("ShaderMaterial_ia3el")
+size = Vector2(1, 1.35)
+center_offset = Vector3(0, 0.675, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5u36q"]
+render_priority = 0
+shader = ExtResource("3_fjuo7")
+shader_parameter/color = Color(0.372549, 0.356863, 0.34902, 1)
+shader_parameter/strength = 0.88
+shader_parameter/speed = 0.05
+shader_parameter/wind = Vector3(0, 0, 0)
+
+[sub_resource type="QuadMesh" id="QuadMesh_elnvg"]
+material = SubResource("ShaderMaterial_5u36q")
+size = Vector2(7.5, 19)
+center_offset = Vector3(0, 9.5, 0)
+
+[node name="Campfire" type="Node3D"]
+metadata/solid = [[0, 0, 0.7]]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_itcuh")
+
+[node name="Flames" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_m4frd")
+
+[node name="Smoke" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_elnvg")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+light_color = Color(1, 0.541176, 0.282353, 1)
+light_energy = 2.4
+distance_fade_enabled = true
+distance_fade_begin = 30.0
+omni_range = 8.0

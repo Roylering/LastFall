@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/gate_wreck.res" id="1_jhgah"]
+
+[node name="GateWreck" type="Node3D"]
+metadata/solid = [[0, 0.4, 2.1, 1.2, 0]]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_jhgah")

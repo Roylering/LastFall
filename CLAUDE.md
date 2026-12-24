@@ -25,6 +25,7 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 - All balance numbers.
 - Ganzo, the first opponent: his look, his name, his two skills (Earthbreaker, Iron Storm), and the idea that he wears the ronin's crest unbroken on his front. All of it is Claude's proposal. Ömer asked for one opponent, taller and stronger than the ronin, in the same style, with expressions and 1 or 2 unique skills.
 - The closer camera over the ronin's shoulder.
+- The first world (December 25): village, forest, ruined fort yard; the four villagers, the shiba and the deer; walking at 2.1 m/s and running at 5; the wait before the duel; the brush lettering of the title; the banner crest turned a quarter. All Claude's proposals. Ömer asked for a small Japanese village, a forest behind it, the arena inside the forest, a walk between them, and a few people who cannot be spoken to.
 
 ## Rules from Ömer
 
@@ -32,16 +33,27 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 - Both hands stay on the sword unless one clearly lets go for a reason.
 - He gives direct feedback. Fix exactly what he names, keep what he likes, and show him the result.
 - Opponents have clearly different heights. Ganzo is 198 cm.
+- Combat mechanics are on hold (December 24): he wants the art style and the world further along first.
+- Build the world the way Elden Ring does: few rocks, reused by turning, scaling and sinking them.
+- Things from the internet must be free.
+- The checker agent reviews every step, and the next step waits for its yes.
 
 ## Before you send him a build
 
 1. `godot --headless --path game res://tests/tests.tscn`: duel rules and simulated duels
 2. `godot --headless --path game res://tests/animation_check.tscn`: must say 0 problems. Run it again with `-- --who=ganzo`
 3. Look at film strips of whatever changed: add `-- --pictures=<folder> --only=<move>` and drop `--headless`
-4. For anything visual, use the `duel-reviewer` agent in `.claude/agents/`. Trust eyes over numbers.
+4. `godot --headless --path game res://tests/journey_test.tscn`: the whole road. `res://tests/journey_pictures.tscn -- <folder> <strip>` films it
+5. After a change to the villagers: `res://tests/world_pictures.tscn -- <folder> inside`, then `python3 tools/world_builder/inside.py <folder>`
+6. Run 1, 2 and 4 in the newest Godot too; Ömer uses 4.8
+7. For anything visual, use the `duel-reviewer` agent in `.claude/agents/`. Trust eyes over numbers.
 
 ## Where things are
 
+- `game/last_fall.tscn`: the whole game. It holds `world/world.tscn` and `main.tscn` (the duel, untouched since v3)
+- `game/journey/`: `journey.gd` (walking, stages, hand-over), `wayfarer.gd` (his gait on the road; in the duel he moves as `ronin_model.gd` says), `follow_camera.gd`, `guide.gd`
+- `game/world/world.gd`: ground height, walls, light per area. `crowd.gd`: draws many copies together. `villager.gd`, `animal.gd`
+- `tools/world_builder/`: `rocks.py` (the 4 master rocks), `village.py`, `props.py`, `forest.py`, `villagers.py`, `animals.py`, `maps.py`, `layout.py` (where everything stands), then `bake.gd` and `build_map.gd` in Godot, not headless. `docs/World_plan.md` explains the method
 - `game/scripts/settings.gd`: every number in the duel
 - `game/scripts/ronin_moves.gd`: every pose and its timing
 - `game/scripts/ronin_faces.gd`: every expression, and which move wears which. Story: `player.model.express("grief")`
@@ -56,7 +68,8 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 
 ## Next
 
-1. Ömer fights Ganzo and says what feels wrong: timing, difficulty, look, camera
-2. Make pausing matter: in simulated duels a good player wins just as often without it
-3. The first real arena and its sound
-4. A second opponent of another height, and the story between the two duels
+1. Ömer walks the road and says what feels wrong: pace, mood, people, the yard, speed on his laptop
+2. Sound for the village, the forest and the yard
+3. People who can be spoken to, and the story between them and the forgotten soldier
+4. When he returns to combat: timing, difficulty, and a reason to pause (in simulated duels a good player wins almost as often without it)
+5. A second opponent of another height

@@ -1,0 +1,36 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://shaders/ink.gdshader" id="1_yh0h3"]
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="2_3il23"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sm7dg"]
+render_priority = 0
+shader = ExtResource("1_yh0h3")
+shader_parameter/width = 0.0052
+shader_parameter/vary = 1.0
+shader_parameter/shape = null
+shader_parameter/cloth = null
+shader_parameter/arm_from = null
+shader_parameter/arm_to = null
+shader_parameter/body_from = null
+shader_parameter/body_to = null
+shader_parameter/hip_at = null
+shader_parameter/chest_at = null
+shader_parameter/hide_past = null
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_sm7dg")
+shader = ExtResource("2_3il23")
+shader_parameter/color = Color(1, 1, 1, 1)
+shader_parameter/glow = null
+shader_parameter/hatch = 0.0
+shader_parameter/hide_past = null
+shader_parameter/brush = 1.0
+shader_parameter/cloth = null
+shader_parameter/arm_from = null
+shader_parameter/arm_to = null
+shader_parameter/body_from = null
+shader_parameter/body_to = null
+shader_parameter/hip_at = null
+shader_parameter/chest_at = null

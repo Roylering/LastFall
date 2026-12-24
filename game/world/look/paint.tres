@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://world/look/outline.gdshader" id="1_logt4"]
+[ext_resource type="Shader" path="res://world/look/paint.gdshader" id="2_shulx"]
+[ext_resource type="Texture2D" path="res://world/look/area_map.res" id="3_phb4l"]
+[ext_resource type="Texture2D" path="res://world/look/ground_map.res" id="4_qpsvl"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eeslh"]
+render_priority = 0
+shader = ExtResource("1_logt4")
+shader_parameter/map_rect = null
+shader_parameter/line_scale = null
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_eeslh")
+shader = ExtResource("2_shulx")
+shader_parameter/ground_map = ExtResource("4_qpsvl")
+shader_parameter/area_map = ExtResource("3_phb4l")
+shader_parameter/map_rect = Vector4(-66.25, -56.25, 132.5, 212.5)
+shader_parameter/line_scale = null
+shader_parameter/moss = null
+shader_parameter/moss_amount = null
+shader_parameter/soot = null
+shader_parameter/fill = null
+shader_parameter/soil = null

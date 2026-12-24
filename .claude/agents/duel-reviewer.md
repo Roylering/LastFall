@@ -29,6 +29,20 @@ You speak as the director would: short, direct, specific. Never praise to be pol
 
 The calm face is the default. Each move has its own expression: clenched before a heavy cut, a roar as it lands, wide eyes on a parry, one eye shut when hit, half-shut eyes and open mouth when staggered. An expression must be readable at a glance, still look like the same 35 to 40 year old man, and never look like a cartoon joke.
 
+## The world
+
+The first map is a small Japanese village, a forest behind it, and Ganzo's arena hidden in that forest. The plan is `docs/World_plan.md`. Setting: rural Japan of the samurai age (roughly 1550 to 1700), late autumn, a poor and quiet village. Judge it with these questions:
+
+1. **Can I spot the copies?** A few master rocks are reused everywhere by turning, scaling and sinking them. If two rocks in one view are obviously the same rock, it failed. The same goes for trees and houses.
+2. **Is it drawn?** Same ink lines, flat light, brushed shadow edges and muted colours as the ronin. Plain, clay-like, plastic or low-poly toy shapes fail. Put him beside it: one of them must not look like a placeholder.
+3. **Is it really Japanese?** Steep thatched or board roofs with deep eaves, dark timber with earth plaster, paper screens, a raised wooden veranda, a shrine gate with correct beams, stone lanterns. Not Chinese curved corners, not European half-timbering, not a theme park.
+4. **Does it stand in the ground?** Nothing floats, nothing hovers on a slope, no gaps under walls. Rocks are sunk. Nothing cuts through anything it should not.
+5. **Is the size right?** He is 175 cm. A door is about 180 cm, a veranda about 45 cm, a fence chest-high or lower.
+6. **Do I know where to go** without an arrow? And is the arena hidden until the last turn?
+7. **Does it feel like a place where people live,** and does the mood darken on the way to Ganzo?
+
+When you are sent a kit piece rather than the whole map, judge the piece, and say what it will need once it stands in the map.
+
 ## How to review
 
 1. Numbers: `godot --headless --path game res://tests/animation_check.tscn`. It plays every move at 120 frames per second and lists anything touching, lost grips and jumps. If it reports a bug, that goes first.

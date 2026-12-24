@@ -1,0 +1,71 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://world/villager.gd" id="1_s27hm"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_base.res" id="2_kxhuq"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_top.res" id="3_v50vf"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_head.res" id="4_f2yft"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_look.res" id="5_ahhx1"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_tool.res" id="6_0op1t"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_upper.res" id="7_hg354"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_fore.res" id="8_sr8s0"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_hand_r.res" id="9_nk2vc"]
+[ext_resource type="ArrayMesh" path="res://world/kit/v_woman_hand_l.res" id="10_70ar7"]
+
+[node name="Woman" type="Node3D"]
+script = ExtResource("1_s27hm")
+who = "woman"
+head_rest = 16.0
+hip = Vector3(0, 0.9, 0)
+limbs = {
+"l": {
+"a": 0.25,
+"b": 0.235,
+"k": 0.88,
+"s": Vector3(0.15, 1.25362, 0.0775348)
+},
+"r": {
+"a": 0.25,
+"b": 0.235,
+"k": 0.88,
+"s": Vector3(-0.15, 1.25362, 0.0775348)
+}
+}
+metadata/solid = [[0, 0.1, 0.42]]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_kxhuq")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = ExtResource("3_v50vf")
+
+[node name="Head" type="Node3D" parent="Top"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.392597, 0.0865328)
+
+[node name="Work" type="MeshInstance3D" parent="Top/Head"]
+mesh = ExtResource("4_f2yft")
+
+[node name="Look" type="MeshInstance3D" parent="Top/Head"]
+visible = false
+mesh = ExtResource("5_ahhx1")
+
+[node name="Tool" type="MeshInstance3D" parent="."]
+mesh = ExtResource("6_0op1t")
+
+[node name="UpperR" type="MeshInstance3D" parent="."]
+mesh = ExtResource("7_hg354")
+
+[node name="ForeR" type="MeshInstance3D" parent="."]
+mesh = ExtResource("8_sr8s0")
+
+[node name="HandR" type="MeshInstance3D" parent="."]
+mesh = ExtResource("9_nk2vc")
+
+[node name="UpperL" type="MeshInstance3D" parent="."]
+mesh = ExtResource("7_hg354")
+
+[node name="ForeL" type="MeshInstance3D" parent="."]
+mesh = ExtResource("8_sr8s0")
+
+[node name="HandL" type="MeshInstance3D" parent="."]
+mesh = ExtResource("10_70ar7")

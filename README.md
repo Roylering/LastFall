@@ -1,6 +1,6 @@
 # Last Fall
 
-A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. Right now it is one duel, start to finish: the forgotten soldier against Ganzo, a giant with an iron club. The arena and sounds are placeholders.
+A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. This build has its first small world: you start in a village, walk through the forest behind it, and meet Ganzo, a giant with an iron club, in the ruined fort yard among the trees. Sounds are placeholders.
 
 ## Play it
 
@@ -9,13 +9,19 @@ A fallen soldier, forgotten after vanishing in battle, fights duels to win back 
 3. Open Godot, press **Import**, and choose `project.godot` inside the `game` folder.
 4. Press **F5**.
 
-If a newer Godot asks to convert the project, accept.
+If a newer Godot asks to convert the project, accept. The first opening takes a minute or two while Godot prepares the files.
+
+Only the duel, in the old practice arena with the columns: open `main.tscn` and press **F6**. The new yard is in the normal game.
 
 ## Controls
 
 | Action | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
-| Move | W A S D | Left stick |
+| Walk | W A S D | Left stick |
+| Run (on the road) | Hold Shift | Press the left stick |
+| Look around (on the road) | Mouse | Right stick |
+| Pause, list of keys | Esc or H | |
+| Frame counter on or off | F3 | |
 | Light attack (3-hit combo) | Left click or J | X / Square |
 | Guard (hold), parry (tap just before a hit) | Right click or K | LB / L1 |
 | Dodge | Space | B / Circle |
@@ -24,6 +30,28 @@ If a newer Godot asks to convert the project, accept.
 | Undo the last queued move | Q or Backspace | B |
 | Start | Enter | Start |
 | Duel again | R | Back or Start |
+
+The gamepad on the road has not been tested with a real one.
+
+## The road
+
+- About 175 metres: 84 seconds walking (2.1 m/s), 38 running (5 m/s).
+- The duel begins where you step onto the duelling ground, 11 metres from its middle. Both men wait until you press Enter or strike.
+- After the duel, R fights again in the yard. Esc, then "Back to the village" starts the walk again.
+- The people do not talk yet. They look up when you pass, and go back to work.
+
+### Please judge
+
+1. **The pace:** `WALK` and `RUN` at the top of `game/journey/journey.gd`
+2. **The village, the forest and the yard:** size, mood, what is missing
+3. **The four villagers,** the dog and the deer
+4. **Ganzo's entrance:** the fire and smoke behind him, the wait before the fight
+5. **The title lettering** (Yuji Boku, a free brush font)
+6. **The crest on Ganzo's banners,** turned a quarter so it does not read as a letter C
+
+### Speed on your computer
+
+Press F3 and read the frames per second in three places: where you start, at the signpost in the forest, and during the duel. 60 or more is good. Nobody has measured this on a real graphics card yet.
 
 ## How the duel works
 
@@ -60,7 +88,13 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 ## Files
 
 - `CLAUDE.md`: what Claude must know before working on the game
-- `docs/`: the first build plan
+- `docs/`: the first build plan, and `World_plan.md`: how the world is made and why
+- `game/last_fall.tscn`: the game from start to finish; `game/main.tscn`: only the duel
+- `game/journey/`: walking, the camera on the road, the hand-over to the duel, the texts on the screen
+- `game/world/world.tscn`: **the map**. Open it in Godot to move houses, trees, rocks and people by hand; walls and drawing follow by themselves
+- `game/world/villager.gd`, `animal.gd`: what the people and animals do
+- `game/world/look/`: how the world is painted
+- `tools/world_builder/`: builds every piece and the map from code. It overwrites changes made by hand in `world.tscn`
 - `tools/rebuild.py`: rebuilds a character from code (`tools/ronin_builder/build.py` and `tools/ganzo_builder/build.py` hold their bodies, faces and clothes; the shared tools are in `ronin_builder`)
 - `tools/viewer/`, `tools/viewer_ganzo/`: the pages that show them in a browser
 
@@ -88,6 +122,10 @@ He has 30 expressions. Each move wears its own, he blinks by himself, and he bre
 - **Change one, or give a move another face:** edit the numbers and names in `game/scripts/ronin_faces.gd`.
 - **Use one in the story:** `player.model.express("grief")` keeps it on until `player.model.express("")`. `player.model.express("surprised", 1.5)` shows it for 1.5 seconds.
 
+## Check the road
+
+`godot --headless --path game res://tests/journey_test.tscn` walks the whole road by itself: feet, clothes, camera, walls, hand-over. Add `-- feet` or another name for only one part; `walls` and `pushes` take a few minutes.
+
 ## Check the animations
 
 `game/tests/animation_check.tscn` plays every move at 120 frames per second, also cut off halfway, and lists anything touching his body, clothes or the floor.
@@ -101,3 +139,10 @@ He has 30 expressions. Each move wears its own, he blinks by himself, and he bre
 
 `.claude/agents/duel-reviewer.md` is an agent that judges the game the way its director would. In Claude Code, open this folder and say: *Use the duel-reviewer agent on the latest build.*
 To change its taste, edit the lists in that file in plain words.
+
+## Made by others
+
+- The dog and the deer: Quaternius, CC0 (free for any use). We rounded and repainted them. `game/world/animals/LICENCE.txt`
+- The title font: Yuji Boku by the Yuji Project Authors, SIL Open Font License. `game/journey/font/LICENSE.txt`
+
+Everything else was made for this game.

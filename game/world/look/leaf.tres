@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://world/look/leaf_edge.gdshader" id="1_bskja"]
+[ext_resource type="Shader" path="res://world/look/leaf.gdshader" id="2_017ch"]
+[ext_resource type="Texture2D" path="res://world/look/area_map.res" id="3_baihj"]
+[ext_resource type="Texture2D" path="res://world/look/ground_map.res" id="4_beyyj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5hhty"]
+render_priority = 0
+shader = ExtResource("1_bskja")
+shader_parameter/map_rect = null
+shader_parameter/line_scale = null
+shader_parameter/behind = null
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_5hhty")
+shader = ExtResource("2_017ch")
+shader_parameter/ground_map = ExtResource("4_beyyj")
+shader_parameter/area_map = ExtResource("3_baihj")
+shader_parameter/map_rect = Vector4(-66.25, -56.25, 132.5, 212.5)
+shader_parameter/line_scale = null
+shader_parameter/fill = null

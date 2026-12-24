@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://world/look/ground.gdshader" id="1_6gpqv"]
+[ext_resource type="Texture2D" path="res://world/look/area_map.res" id="2_18hy8"]
+[ext_resource type="Texture2D" path="res://world/look/ground_map.res" id="3_6ou2f"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_6gpqv")
+shader_parameter/ground_map = ExtResource("3_6ou2f")
+shader_parameter/area_map = ExtResource("2_18hy8")
+shader_parameter/map_rect = Vector4(-66.25, -56.25, 132.5, 212.5)
+shader_parameter/line_scale = null

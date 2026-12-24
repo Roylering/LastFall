@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/farm_b.res" id="1_kww3n"]
+
+[node name="FarmB" type="Node3D"]
+metadata/solid = [[0, 0, 3.25, 2.4, 0], [-4.2, -0.4, 1.1, 1.8, 0], [-0.4, 2.8, 2.2, 0.5, 0]]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_kww3n")

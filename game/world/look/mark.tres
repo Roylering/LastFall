@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/toon.gdshader" id="1_qgh8n"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_qgh8n")
+shader_parameter/color = Color(1, 1, 1, 1)
+shader_parameter/glow = null
+shader_parameter/hatch = 0.0
+shader_parameter/hide_past = null
+shader_parameter/brush = 0.0
+shader_parameter/cloth = null
+shader_parameter/arm_from = null
+shader_parameter/arm_to = null
+shader_parameter/body_from = null
+shader_parameter/body_to = null
+shader_parameter/hip_at = null
+shader_parameter/chest_at = null

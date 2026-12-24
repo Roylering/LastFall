@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/roots_b.res" id="1_rskdc"]
+
+[node name="RootsB" type="Node3D"]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_rskdc")

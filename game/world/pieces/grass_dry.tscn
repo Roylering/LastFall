@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/grass_dry.res" id="1_85yyu"]
+
+[node name="GrassDry" type="Node3D"]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_85yyu")

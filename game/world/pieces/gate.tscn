@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="ArrayMesh" path="res://world/kit/gate.res" id="1_ks04f"]
+
+[node name="Gate" type="Node3D"]
+metadata/solid = [[-2.35, 0, 0.36], [2.35, 0, 0.36]]
+
+[node name="Shape" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_ks04f")

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://world/look/stroke.gdshader" id="1_a65yy"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_a65yy")
+shader_parameter/map_rect = null
+shader_parameter/line_scale = null
+shader_parameter/seen_to = null
