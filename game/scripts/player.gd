@@ -2,6 +2,8 @@ extends "res://scripts/fighter.gd"
 ## Turns input into actions. Presses are remembered briefly so the controls feel responsive.
 
 const RoninModel = preload("res://scripts/ronin_model.gd")
+const Armory = preload("res://scripts/armory.gd")
+const Outfit = preload("res://scripts/ronin_outfit.gd")
 const BUFFER := 0.2
 
 var use_input := true   # tests switch this off and drive the fighter directly
@@ -14,6 +16,19 @@ func _ready() -> void:
 	model = RoninModel.new()
 	model.setup(self, Color("5f7f96"), Color("c9c2b0"), Color("37536b"), false)
 	add_child(model)
+	_take_numbers()
+
+## Puts on an armor from armory.gd, with its numbers.
+func wear(id: String, style := 0) -> void:
+	Armory.worn = id
+	Armory.style = style
+	Outfit.wear(model, Armory.ALL[id], style)
+	_take_numbers()
+
+func _take_numbers() -> void:
+	gear = Armory.ALL[Armory.worn]
+	pace = Armory.pace_of(gear.weight)
+	model.heft = clampf((gear.weight - Armory.NEUTRAL) / 27.0, 0.0, 1.0)
 
 func reset(start: Vector3) -> void:
 	potions = S.POTIONS

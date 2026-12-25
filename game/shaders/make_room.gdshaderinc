@@ -19,7 +19,7 @@ vec3 make_room(vec3 v) {
 		for (int i = 2; i < 4; i++) {
 			vec3 a = body_from[i].xyz;
 			vec3 ab = body_to[i].xyz - a;
-			vec3 slide = front * (dot(v - a, front) < -0.01 ? -1.0 : 1.0) - across * sign(dot(a - centre, across)) * 0.9;
+			vec3 slide = front * (dot(v - a, front) < -0.05 ? -1.0 : 1.0) - across * sign(dot(a - centre, across)) * 0.9;
 			slide = normalize(slide);
 			for (int n = 0; n < 6; n++) {
 				float t = clamp(dot(v - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);

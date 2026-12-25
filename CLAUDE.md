@@ -24,6 +24,8 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 - The crest on his back, invented by Claude: a crescent and a bar in a ring, slashed through.
 - All balance numbers.
 - Ganzo, the first opponent: his look, his name, his two skills (Earthbreaker, Iron Storm), and the idea that he wears the ronin's crest unbroken on his front. All of it is Claude's proposal. Ömer asked for one opponent, taller and stronger than the ronin, in the same style, with expressions and 1 or 2 unique skills.
+- The six armors and his bare body (December 25): Night Tide, Temple Bell, Heron / Thorn, Red Maple, Moon Bear, Paper Names. He asked for: 1 barely better than now, with dark blue ink; 2 heavy, slow, strong; 3 hooded, white assassin-like or black with sigils, between goth and ninja, still a ronin; 4 his samurai armor from his brightest days, with real stats; 5 and 6 Claude's choice; different fits; weight slows him, lightness quickens him; a body in underwear with war marks and the build of a legend. Names, stories, Paper's dead, the maple as the source of the game's name: Claude's proposals.
+- Special rules per armor (docs/Armor_plan.md): written down, **switched off**. Combat is on hold; wait for his yes.
 - The closer camera over the ronin's shoulder.
 - The new movement (also December 25): walking at 1.7 m/s, running at 5, turning, stairs, the right arm. He had said: the pace is bad, his legs look separate from his body with A, S, D, he falls into a void between stairs, the right arm is stiff.
 - The first world (December 25): village, forest, ruined fort yard; the four villagers, the shiba and the deer; the wait before the duel; the brush lettering of the title; the banner crest turned a quarter. All Claude's proposals. Ömer asked for a small Japanese village, a forest behind it, the arena inside the forest, a walk between them, and a few people who cannot be spoken to.
@@ -38,6 +40,7 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 - Build the world the way Elden Ring does: few rocks, reused by turning, scaling and sinking them.
 - Things from the internet must be free.
 - Movement must feel smooth. His left hand on the scabbard is fine; the right arm moves like a real one.
+- Armor changes the way you play. Road Clothes are the zero line: look and numbers stay.
 - The checker agent reviews every step, and the next step waits for its yes.
 
 ## Before you send him a build
@@ -49,7 +52,8 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 5. `godot --headless --path game res://tests/flow_test.tscn`: how he moves (even and uneven frames). Every number that is printed is judged. Film it with `flow_pictures.tscn`: the first world passed all tests of its day and still walked badly
 6. After a change to the villagers: `res://tests/world_pictures.tscn -- <folder> inside`, then `python3 tools/world_builder/inside.py <folder>`
 7. Run 1, 2, 4 and 5 in the newest Godot too; Ömer uses 4.8
-8. For anything visual, use the `duel-reviewer` agent in `.claude/agents/`. Trust eyes over numbers.
+8. After a change to clothes or armor: 2 and 5 with `wear=<armor>`, the cutting test on real surfaces (README, Check the armor), and pictures in the village: `flow_pictures.tscn -- <folder> looks looks=heron:0,red_maple`. Clothes look different there than in the practice arena
+9. For anything visual, use the `duel-reviewer` agent in `.claude/agents/`. Trust eyes over numbers.
 
 ## Where things are
 
@@ -58,6 +62,8 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 - `game/world/world.gd`: `height()` for the feet, `slope()` for body and camera (a straight line over stairs), walls, light per area. `crowd.gd`: draws many copies together. `villager.gd`, `animal.gd`
 - `tools/world_builder/`: `rocks.py` (the 4 master rocks), `village.py`, `props.py`, `forest.py`, `villagers.py`, `animals.py`, `maps.py`, `layout.py` (where everything stands), then `bake.gd` and `build_map.gd` in Godot, not headless. `docs/World_plan.md` explains the method
 - `game/scripts/settings.gd`: every number in the duel
+- `game/scripts/armory.gd`: every number of his armor, hitboxes included. `ronin_outfit.gd` puts it on him
+- `tools/armor_builder/`: one script per armor. `tailor.py` holds the shared cutting, dyeing and lacing; `body.py` and `bare.py` his body and its marks. `python3 heron.py` writes `game/characters/armor/heron.glb`, then import. Part names matter: `soft…` cloth gives way to arms and scabbard, `sleeve…` gives way to his arms, everything else is stiff, `name@helmet` can be taken off
 - `game/scripts/ronin_moves.gd`: every pose and its timing
 - `game/scripts/ronin_faces.gd`: every expression, and which move wears which. Story: `player.model.express("grief")`
 - `game/scripts/ronin_body.gd`: arm and leg solving, hitboxes
@@ -71,7 +77,7 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 
 ## Next
 
-1. Ömer walks the road and says what feels wrong: movement, pace, mood, people, the yard, speed on his laptop
+1. Ömer tries the armors (C) and says what to change; then the road: movement, pace, mood, speed on his laptop. Then the special rules, if he wants them
 2. Sound for the village, the forest and the yard
 3. People who can be spoken to, and the story between them and the forgotten soldier
 4. When he returns to combat: timing, difficulty, and a reason to pause (in simulated duels a good player wins almost as often without it)

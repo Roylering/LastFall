@@ -36,6 +36,8 @@ func _ready() -> void:
 		elif a.begins_with("size="):
 			var s := a.trim_prefix("size=").split("x")
 			get_window().size = Vector2i(int(s[0]), int(s[1]))
+		elif a.contains("="):
+			pass                          # wear=
 		elif folder == "":
 			folder = a
 		else:
@@ -73,7 +75,7 @@ func picture() -> void:
 		cam.fov = game.eye.fov
 	else:
 		var turn_ := Basis(Vector3.UP, fixed_yaw)
-		var away: Vector3 = {"side": Vector3(4.3, 0.15, 0), "left": Vector3(-4.3, 0.15, 0), "front": Vector3(0.4, 0.2, -4.3), "back": Vector3(0.0, 0.2, 4.3), "above": Vector3(0, 4.6, 0.02), "quarter": Vector3(2.6, 0.9, 3.4), "close": Vector3(3.0, 0.25, -0.2), "closefront": Vector3(0.7, 0.25, -3.0), "closeback": Vector3(0.5, 0.3, 3.0)}[view]
+		var away: Vector3 = {"side": Vector3(4.3, 0.15, 0), "left": Vector3(-4.3, 0.15, 0), "front": Vector3(0.4, 0.2, -4.3), "back": Vector3(0.0, 0.2, 4.3), "above": Vector3(0, 4.6, 0.02), "quarter": Vector3(2.6, 0.9, 3.4), "quarterleft": Vector3(-2.6, 0.9, 3.4), "frontleft": Vector3(-2.0, 0.5, -3.7), "far": Vector3(1.0, 1.6, 7.0), "close": Vector3(3.0, 0.25, -0.2), "closefront": Vector3(0.7, 0.25, -3.0), "closeback": Vector3(0.5, 0.3, 3.0)}[view]
 		cam.look_at_from_position(at + turn_ * away, at, Vector3.UP if view != "above" else turn_ * Vector3.FORWARD)
 	cam.near = 2.9 if view in ["side", "left"] else 0.06      # looks past lanterns that stand in the way
 	cam.make_current()
@@ -102,6 +104,18 @@ func _shoot_film(f: String) -> void:
 	begin(HERE, 0.0)
 	game.hurry = fast
 	match f:
+		"looks":                              # one step of his walk, in every armor named with looks=road,heron:1
+			await go(w, 1.75)
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("looks="):
+					for one in a.trim_prefix("looks=").split(","):
+						game.player.wear(one.get_slice(":", 0), int(one.get_slice(":", 1)) if one.contains(":") else 0)
+						step()
+						for v in ["back", "quarter", "quarterleft", "far", "frontleft"]:
+							view = v
+							film = "looks_%s_%s" % [one.replace(":", ""), v]
+							count = 0
+							await picture()
 		"walk", "run":
 			await go(w, 1.6)
 			filming = true

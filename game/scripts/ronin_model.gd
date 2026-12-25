@@ -7,6 +7,8 @@ const SCENE = preload("res://characters/ronin.glb")
 const Body = preload("res://scripts/ronin_body.gd")
 const Moves = preload("res://scripts/ronin_moves.gd")
 const Faces = preload("res://scripts/ronin_faces.gd")
+const Armory = preload("res://scripts/armory.gd")
+const Outfit = preload("res://scripts/ronin_outfit.gd")
 const OUTLINE := 0.006
 const CLOTH := ["kimono", "collar", "under", "coat", "lining", "hakama", "belt", "wrap", "patchA", "patchB"]
 
@@ -30,6 +32,9 @@ var last_t := 0.0
 var drawn: Array = []
 var sheathed: Array = []
 var stopper: Array = []
+static var watch := Callable()  # tests listen here
+var heft := 0.0                # 0 = road clothes or lighter, 1 = the heaviest armor: he sits lower in his knees
+var outfit_parts: Array = []    # the pieces of the armor he wears (see ronin_outfit.gd)
 var hair_swing := Vector2.ZERO
 var pace := 0.0
 var step := Vector2.ZERO        # walking direction as he sees it
@@ -53,54 +58,63 @@ func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: b
 	add_child(scene)
 	skeleton = scene.find_children("*", "Skeleton3D", true, false)[0]
 	for m in scene.find_children("*", "MeshInstance3D", true, false):
-		var part := str(m.name)
-		var source: BaseMaterial3D = m.mesh.surface_get_material(0)
-		var mat := ShaderMaterial.new()
-		mat.shader = Kit.TOON
-		mat.set_shader_parameter("color", Color(source.albedo_color.srgb_to_linear() * 0.8, 1.0).linear_to_srgb())
-		mat.set_shader_parameter("hatch", 0.0 if part.get_slice("_", 1) in CLOTH else 0.35)
-		mat.set_shader_parameter("brush", 1.0 if part.get_slice("_", 1) in CLOTH else 0.0)
-		if part.begins_with("ink") or part.begins_with("cink") or part.begins_with("sink"):
-			mat.set_shader_parameter("hatch", 0.0)   # drawn on: eyes, beard, folds, stitches
-		else:
-			var ink := ShaderMaterial.new()
-			ink.shader = Kit.INK
-			ink.set_shader_parameter("width", OUTLINE)
-			ink.set_shader_parameter("vary", 1.0)
-			mat.next_pass = ink
-		m.material_override = mat
-		m.custom_aabb = AABB(Vector3(-2.5, -1.0, -2.5), Vector3(5, 5, 5))      # always drawn, however far he leaps or bends
-		var kind := 0
-		if part.begins_with("sleeve") or part.begins_with("sink"):
-			kind = 1
-		elif part.begins_with("cink") or part in ["body_kimono", "body_collar", "body_under", "body_coat", "body_lining", "body_hakama", "body_belt"]:
-			kind = 2
-		elif part == "body_hair":
-			kind = 3
-		if kind > 0:
-			for c in [mat, mat.next_pass]:
-				if c == null:
-					continue
-				c.set_shader_parameter("cloth", kind)
-				cloth_mats.append(c)
-		painted.append(mat)
-		for i in m.get_blend_shape_count():
-			face_parts.get_or_add(str(m.mesh.get_blend_shape_name(i)), []).append([m, i])
-		if part.begins_with("drawn"):
-			drawn.append(m)
-		elif part.begins_with("sheathed"):
-			sheathed.append(m)
-		elif part.begins_with("stopper") or part.begins_with("gourd_"):
-			stopper.append(m)
+		_paint(m)
 	for shape in face_parts:
 		face[shape] = 0.0
 	body = body_script.new()
 	body.setup(skeleton)
+	if scene_file == SCENE:
+		Outfit.wear(self, Armory.ALL[Armory.worn], Armory.style)
 	for id in moves.POSE:
 		library[id] = body.pack(moves.POSE[id])
 	now = library.relaxed.duplicate()
 	from = now
 	_make_glint(self, Vector3.ZERO)
+
+## Gives one piece of the model our paint, its ink outline, and the way it moves aside for arms and sword.
+func _paint(m: MeshInstance3D) -> void:
+	var part := str(m.name)
+	var source: BaseMaterial3D = m.mesh.surface_get_material(0)
+	var cloth := part.get_slice("_", 1) in CLOTH or source.roughness > 0.95       # armor marks its cloth this way
+	var mat := ShaderMaterial.new()
+	mat.shader = Kit.TOON
+	mat.set_shader_parameter("color", Color(source.albedo_color.srgb_to_linear() * 0.8, 1.0).linear_to_srgb())
+	if source.emission_enabled:                   # armor keeps the colour of its second dye here
+		mat.set_shader_parameter("stain", Color(source.emission.srgb_to_linear() * 0.8, 1.0).linear_to_srgb())
+	mat.set_shader_parameter("hatch", 0.0 if cloth else 0.35)
+	mat.set_shader_parameter("brush", 1.0 if cloth else 0.0)
+	if part.begins_with("ink") or part.begins_with("cink") or part.begins_with("sink"):
+		mat.set_shader_parameter("hatch", 0.0)   # drawn on: eyes, beard, folds, stitches
+	else:
+		var ink := ShaderMaterial.new()
+		ink.shader = Kit.INK
+		ink.set_shader_parameter("width", OUTLINE)
+		ink.set_shader_parameter("vary", 1.0)
+		mat.next_pass = ink
+	m.material_override = mat
+	m.custom_aabb = AABB(Vector3(-2.5, -1.0, -2.5), Vector3(5, 5, 5))      # always drawn, however far he leaps or bends
+	var kind := 0
+	if part.begins_with("sleeve") or part.begins_with("sink"):
+		kind = 1
+	elif part.begins_with("cink") or part.begins_with("cloth") or part.trim_suffix("_knot") in ["body_kimono", "body_collar", "body_under", "body_coat", "body_lining", "body_hakama", "body_belt"]:
+		kind = 2
+	elif part.begins_with("body_hair"):
+		kind = 3
+	if kind > 0:
+		for c in [mat, mat.next_pass]:
+			if c == null:
+				continue
+			c.set_shader_parameter("cloth", kind)
+			cloth_mats.append(c)
+	painted.append(mat)
+	for i in m.get_blend_shape_count():
+		face_parts.get_or_add(str(m.mesh.get_blend_shape_name(i)), []).append([m, i])
+	if part.begins_with("drawn"):
+		drawn.append(m)
+	elif part.begins_with("sheathed"):
+		sheathed.append(m)
+	elif part.begins_with("stopper") or part.begins_with("gourd_"):
+		stopper.append(m)
 
 ## Called every frame with the name of what he should be doing.
 func _blend(_want: String, _k: float) -> void:
@@ -165,7 +179,7 @@ func _clip_for(key: String) -> Array:
 			var w: Array = k[0]
 			out.append([w[0] * m.windup + w[1] + w[2] * maxf(m.active + m.recover - w[1], 0.0), library[k[1]]])
 	elif moves.REACTION.has(key):
-		var length: float = {"DODGE": fighter.S.DODGE_TIME, "ITEM": fighter.S.POTION_TIME, "PARRY": 0.32}.get(key, fighter.state_length)
+		var length: float = {"DODGE": fighter.dodge_time(), "ITEM": fighter.S.POTION_TIME, "PARRY": 0.32}.get(key, fighter.state_length)
 		for k in moves.REACTION[key]:
 			var ends_with_state: bool = k[0] < 0.0 or is_same(k, moves.REACTION[key][-1])
 			var when: float = length + k[0] if ends_with_state and key not in ["ITEM", "PARRY", "DRAW", "SHEATHE", "KO"] else k[0]
@@ -285,7 +299,7 @@ func _apply_pose(dt: float) -> void:
 	if fighter.state == fighter.State.DODGE:
 		_dodge_lean(v)
 	var breath := sin(Time.get_ticks_msec() * 0.0022)
-	v[Body.HIP + 1] += breath * 0.004
+	v[Body.HIP + 1] += breath * 0.004 - 0.016 * heft * (1.0 - v[Body.FLIP])
 	if fighter.state == fighter.State.STAGGERED:      # out of breath: shoulders heave, head sways
 		var heave := sin(fighter.t * 5.2) * v[Body.FLIP]
 		v[Body.LEAN] += heave * 7.5
@@ -336,7 +350,7 @@ func _walk_cycle(v: PackedFloat32Array) -> void:
 func _dodge_lean(v: PackedFloat32Array) -> void:
 	var d: Vector3 = fighter.dodge_vector.rotated(Vector3.UP, -fighter.rotation.y)
 	var way := Vector2(-d.x, -d.z)
-	var u := clampf(fighter.t / fighter.S.DODGE_TIME, 0.0, 1.0)
+	var u := clampf(fighter.t / fighter.dodge_time(), 0.0, 1.0)
 	var s := sin(PI * u)
 	v[Body.LEAN] += way.y * 16.0 * s
 	v[Body.ROLL] -= way.x * 20.0 * s
@@ -381,8 +395,8 @@ func _make_room() -> void:
 	for k in ["L", "R"]:
 		var top: Vector3 = body.pos[body.id["upperarm" + k]]
 		var low: Vector3 = top.lerp(body.pos[body.id["forearm" + k]], 0.4)
-		c.append(Vector4(top.x, top.y, top.z, 0.096))
-		d.append(Vector4(low.x, low.y, low.z, 0.096))
+		c.append(Vector4(top.x, top.y, top.z, 0.096 + body.fit.shoulders))
+		d.append(Vector4(low.x, low.y, low.z, 0.096 + body.fit.shoulders))
 	for m in cloth_mats:
 		m.set_shader_parameter("arm_from", a)
 		m.set_shader_parameter("arm_to", b)
@@ -394,3 +408,5 @@ func _make_room() -> void:
 	for m in drawn:
 		m.material_override.set_shader_parameter("hide_past", plane)
 		m.material_override.next_pass.set_shader_parameter("hide_past", plane)
+	if watch.is_valid():
+		watch.call(self)

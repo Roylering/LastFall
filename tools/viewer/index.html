@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ronin 3D model</title>
-<meta name="claude:search" content="Interactive 3D character viewer for a ronin, the main character of a duel action RPG. Drag to turn him, pinch or scroll to zoom, jump to front, side, back or face, play sword moves such as slash, overhead cut, thrust and parry, and pick facial expressions such as roar, pain, grief or laugh to combine with any move. Cel-shaded anime look with ink outlines, standing before a large pale sun. Also called a character turntable, model viewer or model sheet.">
+<meta name="claude:search" content="Interactive 3D character viewer for a ronin, the main character of a duel action RPG. Drag to turn him, pinch or scroll to zoom, jump to front, side, back or face, play sword moves such as slash, overhead cut, thrust and parry, dress him in six armors (Night Tide, Temple Bell, Heron, Thorn, Red Maple, Moon Bear, Paper Names) or see his bare body with its war scars, and pick facial expressions such as roar, pain, grief or laugh to combine with any move. Cel-shaded anime look with ink outlines, standing before a large pale sun. Also called a character turntable, model viewer or model sheet.">
 <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#dd9c4c,#1d2638);--sun:light-dark(#f6e3bb,#cdc6b0);--ink:light-dark(#1f1815,#f2ead9);--btn:light-dark(#f6e3bb,#2f3c55);--on:light-dark(#2a3850,#e9b24f);--onink:light-dark(#fff6e2,#1d2638)}
@@ -21,9 +21,10 @@ header p{margin:0}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:0}
 #wait{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);color:#1f1815;text-align:center}
 nav{padding:8px 16px 16px;display:grid;gap:8px;z-index:2;justify-items:center}
+#note{margin:0;max-width:62ch;min-height:2.8em;text-align:center}#note b{font:400 1.35em/1 'Yuji Syuku',serif;margin-right:.35em}
 nav div{display:flex;gap:6px;overflow-x:auto;max-width:100%;scrollbar-width:none}
 nav .row{overflow:visible;align-items:center;gap:10px;max-width:min(100%,1180px)}.row span{flex:none;width:44px;font-weight:700}
-@media(min-width:900px){main{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}header{grid-area:1/2;padding:28px 24px 0 8px;display:block}#stage{grid-area:1/1/3/2}nav{grid-area:2/2;align-content:start;justify-items:start;gap:14px;padding:16px 20px 16px 8px;overflow-y:auto}nav div{flex-wrap:wrap;overflow:visible}nav .row{display:block}.row span{display:block;margin-bottom:8px}nav div{gap:5px}nav button{min-height:32px;padding:0 10px;font-size:13px}h1{font-size:32px}}
+@media(min-width:900px){main{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}header{grid-area:1/2;padding:28px 24px 0 8px;display:block}#stage{grid-area:1/1/3/2}nav{grid-area:2/2;grid-auto-rows:max-content;align-content:start;justify-items:start;gap:14px;padding:16px 20px 16px 8px;overflow-y:auto}nav div{flex-wrap:wrap;overflow:visible}nav .row{display:block}#note{text-align:left;min-height:7em}.row span{display:block;margin-bottom:8px}nav div{gap:5px}nav button{min-height:32px;padding:0 10px;font-size:13px}h1{font-size:32px}}
 button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--btn);color:var(--ink);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
 button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
@@ -31,7 +32,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 <main>
 <header><h1>The forgotten soldier</h1><p>Ronin, 35 to 40, 175 cm</p></header>
 <div id="stage" aria-label="3D model of the ronin. Drag to turn, scroll or pinch to zoom."><p id="wait">Loading the model</p></div>
-<nav><div id="views" role="group" aria-label="View"></div><div class="row"><span id="mt">Move</span><div id="moves" role="group" aria-labelledby="mt"></div></div><div class="row"><span id="ft">Face</span><div id="faces" role="group" aria-labelledby="ft"></div></div></nav>
+<nav><div id="views" role="group" aria-label="View"></div><div class="row"><span id="at">Armor</span><div id="armors" role="group" aria-labelledby="at"></div></div><p id="note" aria-live="polite"></p><div class="row"><span id="mt">Move</span><div id="moves" role="group" aria-labelledby="mt"></div></div><div class="row"><span id="ft">Face</span><div id="faces" role="group" aria-labelledby="ft"></div></div></nav>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -51,7 +52,7 @@ const orbit=new THREE.OrbitControls(cam,gl.domElement);
 Object.assign(orbit,{enableDamping:true,enablePan:false,minDistance:.6,maxDistance:9,maxPolarAngle:1.62,autoRotateSpeed:1.4});
 
 // The camera backs away on narrow screens so he always fits.
-const fit=()=>Math.max(4.9,3.6/Math.max(cam.aspect,.35));
+const fit=()=>Math.max(5.3,3.9/Math.max(cam.aspect,.35));
 const HEAD=new THREE.Vector3(0,.052,.03);      // the middle of his face, from the head bone
 const VIEWS={Turning:[25,.90,1],Front:[0,.90,1],Side:[90,.90,1],Back:[180,.90,1],Face:[-18,1.60,0]};
 let goal=null,view='Turning';
@@ -60,6 +61,7 @@ function look(name){view=name;const [a,y,full]=VIEWS[name],r=a*Math.PI/180,d=ful
 gl.domElement.addEventListener('pointerdown',()=>{goal=null;orbit.autoRotate=false;view='';press()});
 gl.domElement.addEventListener('wheel',()=>{goal=null},{passive:true});
 
+const ARMOR=[{"id":"road","name":"Road Clothes","kanji":"旅装","story":"What is left of a soldier's clothes. One shoulder guard, one crest, cut through.","weight":4.0,"pace":1.0,"shoulders":0.0,"cut":0.0,"thrust":0.0,"crush":0.0,"files":[]},{"id":"night_tide","name":"Night Tide","kanji":"夜潮","story":"A dock worker's quilted jacket. Someone painted the sea on it, at night.","weight":5.5,"pace":0.98455,"shoulders":0.026,"cut":0.05,"thrust":0.03,"crush":0.04,"files":["night_tide"],"keeps":["feet","sandals"]},{"id":"temple_bell","name":"Temple Bell","kanji":"釣鐘","story":"Bent from a bell that burned with its temple. The rope says nobody may ring it. Ganzo will try.","weight":31.0,"pace":0.7219,"shoulders":0.05,"cut":0.45,"thrust":0.42,"crush":0.3,"files":["temple_bell"],"styles":["With the hat","Without the hat"],"style_hides":[["_"],["helmet"]],"style_hair":[["cap","strands"],["cap","strands","knot"]],"keeps":["feet","sandals"]},{"id":"heron","name":"Heron","kanji":"白鷺","story":"Two nights out of one cloth. White for the snow, black for the names nobody says.","weight":8.5,"pace":0.95365,"shoulders":0.03,"cut":0.16,"thrust":0.12,"crush":0.1,"files":["heron","thorn"],"styles":["Heron","Thorn"],"styles_rename":true,"kanji_of":["白鷺","茨"],"keeps":["feet","sandals"],"hair":["cap","strands"]},{"id":"red_maple","name":"Red Maple","kanji":"紅葉","story":"His own armor, from the years when people knew his name. The one good shoulder guard he still has is half of this pair.","weight":19.5,"pace":0.84035,"shoulders":0.04,"cut":0.4,"thrust":0.24,"crush":0.25,"files":["red_maple"],"styles":["With the helmet","Without the helmet"],"style_hides":[["_"],["helmet"]],"style_hair":[["cap","strands"],["cap","back","side","strands","knot"]],"keeps":["feet","sandals"]},{"id":"moon_bear","name":"Moon Bear","kanji":"月の輪","story":"The bear came down from the snow, hungry. They were alike. He asked its pardon before he took its coat.","weight":13.0,"pace":0.9073,"shoulders":0.045,"cut":0.14,"thrust":0.16,"crush":0.2,"files":["moon_bear"],"hair":["cap","strands","knot"]},{"id":"paper_names","name":"Paper Names","kanji":"紙衣","story":"Letters that never arrived, oiled and glued into a coat. He can read every name on it without looking.","weight":1.5,"pace":1.075,"shoulders":0.02,"cut":-0.15,"thrust":-0.15,"crush":-0.15,"files":["paper_names"],"keeps":["feet","sandals"]},{"id":"bare","name":"Bare","kanji":"裸","story":"Nothing to hide behind. Every mark on him was earned.","weight":0.5,"pace":1.08,"shoulders":-0.04,"cut":-0.25,"thrust":-0.25,"crush":-0.25,"files":["bare"],"hides":["sageo"]}];
 // The moves are recorded from the game itself, so this page always shows what the game does.
 const MOVES=['At rest','Stance','Walk','Slash','Combo','Heavy cut','Dash strike','Guard','Parry','Dodge','Drink','Hit','Staggered','Beaten'];
 // For every recorded frame: is the sword in the scabbard, and is part of the blade still inside it?
@@ -73,10 +75,39 @@ function play(n){const resting=now==='At rest'||now==='Sheathe';move=n;queue=n==
 const AUTO='Match the move',FACES=[AUTO,'Calm','Focused','Braced','Cold','Exhale','Fierce','Shout','Strain','Roar','Lunge','Alert','Parry','Pain','Agony','Dazed','Worn','Beaten','Drinking','Relief','At peace','Warm','Smirk','Laugh','Surprised','Afraid','Suspicious','Disgust','Weary','Sad','Grief'];
 let face=AUTO;const shows={},wants={},faced=[];
 function wear(n){face=n;if(n!==AUTO&&view!=='Face')look('Face');else press()}
-const views=document.getElementById('views'),moves=document.getElementById('moves'),faces=document.getElementById('faces');
+const views=document.getElementById('views'),moves=document.getElementById('moves'),faces=document.getElementById('faces'),armors=document.getElementById('armors'),note=document.getElementById('note');
 const fill=(el,list,fn)=>{for(const n of list){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>fn(n);el.append(b)}};
-fill(views,Object.keys(VIEWS),look);fill(moves,MOVES,play);fill(faces,FACES,wear);
-function press(){for(const b of views.children)b.setAttribute('aria-pressed',b.textContent===view);for(const b of moves.children)b.setAttribute('aria-pressed',b.textContent===move);for(const b of faces.children)b.setAttribute('aria-pressed',b.textContent===face)}
+// --- Armor: the same models and numbers as in the game (tools/viewer/armor.py) ---
+const OUTFITS=ARMOR.flatMap(w=>w.styles?w.styles.map((n,i)=>({w,style:i,name:w.styles_rename?n:i?w.name+', '+n.toLowerCase():w.name})):[{w,style:0,name:w.name}]);
+let outfit='Road Clothes',asked=0,moveset=null;const base=[],put_on={},movesets={},loader=new THREE.GLTFLoader();
+const HAIR=['cap','back','side','strands','knot'],ALWAYS=['head','hands','saya','sageo','gourd'];
+const piece=n=>{const p=n.split('_');return p.length>2?p[2]:''};
+const per=(list,i)=>list?list[i%list.length]:null;
+async function fetchMoves(id){if(movesets[id])return movesets[id];const buf=await (await fetch('armor/'+id+'.moves.bin')).arrayBuffer(),n=new DataView(buf).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),d=new DataView(buf,4+n),o={};
+  for(const c in h.clips){const [at0,count]=h.clips[c],tracks=[];let at=at0;
+    const track=(key,bone,size,read)=>{const a=new Float32Array(count*size);for(let i=0;i<a.length;i++)a[i]=read();tracks.push({key,bone,turn:size===4,at:{evaluate(t){const f=Math.min(count-1,Math.max(0,t*30)),i=Math.floor(f),j=Math.min(count-1,i+1),k=f-i,v=[];for(let q=0;q<size;q++)v.push(a[i*size+q]*(1-k)+a[j*size+q]*k);if(size===4){const l=Math.hypot(...v);for(let q=0;q<4;q++)v[q]/=l}return v}}})};
+    for(const b of h.bones)track(b+'.quaternion',b,4,()=>{const v=d.getInt16(at,true)/32767;at+=2;return v});
+    const places=h.places.map(()=>new Float32Array(count*3));for(let f=0;f<count;f++)for(const p of places)for(let q=0;q<3;q++){p[f*3+q]=d.getFloat32(at,true);at+=4}
+    h.places.forEach((b,i)=>{let k=0;track(b+'.position',b,3,()=>places[i][k++])});o[c]=tracks}
+  return movesets[id]=o}
+async function dressIn(name){
+  const o=OUTFITS.find(q=>q.name===name),w=o.w,file=per(w.files,o.style),turn=++asked;outfit=name;press();
+  const about=()=>{note.innerHTML='<b lang="ja"></b><span></span>';note.firstChild.textContent=per(w.kanji_of,o.style)||w.kanji;const r=x=>Math.round(x*100)+' %';note.lastChild.textContent=[w.story||'',w.weight+' kg, speed '+r(w.pace)+'.',w.cut<0?'He takes '+r(-w.cut)+' more damage.':w.cut?'Stops '+r(w.cut)+' of a cut, '+r(w.thrust)+' of a thrust, '+r(w.crush)+' of a crushing blow.':'No protection.'].join(' ')};
+  try{
+    if(file&&!put_on[file]){note.textContent='Loading '+name;const [g,m]=await Promise.all([new Promise((ok,no)=>loader.load('armor/'+file+'.glb',ok,null,no)),fetchMoves(w.id)]);
+      const list=[];g.scene.traverse(q=>{if(q.isSkinnedMesh)list.push(q)});put_on[file]=[];
+      for(const q of list){const sk=new THREE.Skeleton(q.skeleton.bones.map(b=>bones[b.name]),q.skeleton.boneInverses);root.add(q);q.position.set(0,0,0);q.bind(sk,new THREE.Matrix4());for(const x of ready(q))x.visible=false;put_on[file].push(q)}}
+    else if(file)await fetchMoves(w.id);
+  }catch(e){if(turn===asked)note.textContent='This armor could not load. Pick it again to try once more.';return}
+  if(turn!==asked)return;about();
+  const gone=[...(w.hides||[]),...(per(w.style_hides,o.style)||[])],hair=per(w.style_hair,o.style)||w.hair||HAIR;
+  for(const {all,p} of base){const on=gone.includes(p)?false:HAIR.includes(p)?hair.includes(p):ALWAYS.includes(p)||!file||(w.keeps||[]).includes(p);for(const x of all)x.visible=on}
+  for(const f in put_on)for(const q of put_on[f])for(const x of q.userData.all)x.visible=f===file&&!gone.includes(piece(q.name));
+  moveset=file?movesets[w.id]:null;wider=w.shoulders||0;for(const k in cur)past[k]=cur[k].clone();blend=0}
+let wider=0,root=null;
+const tracksOf=n=>moveset&&moveset[n]||clips[n].tracks;
+fill(views,Object.keys(VIEWS),look);fill(moves,MOVES,play);fill(armors,OUTFITS.map(o=>o.name),dressIn);fill(faces,FACES,wear);
+function press(){for(const b of armors.children)b.setAttribute('aria-pressed',b.textContent===outfit);for(const b of views.children)b.setAttribute('aria-pressed',b.textContent===view);for(const b of moves.children)b.setAttribute('aria-pressed',b.textContent===move);for(const b of faces.children)b.setAttribute('aria-pressed',b.textContent===face)}
 
 const steps=new THREE.DataTexture(new Uint8Array([95,95,95,255, 175,175,175,255, 255,255,255,255, 255,255,255,255]),4,1);steps.minFilter=steps.magFilter=THREE.NearestFilter;steps.needsUpdate=true;
 // Clothing gives way to the forearms and hands. kind: 0 not clothing, 1 sleeve, 2 clothing on the body
@@ -108,13 +139,15 @@ const GRAIN=`varying vec2 vCloth;
 float grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5453);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}
 `;
 const CLOTH=['kimono','collar','under','coat','lining','hakama','belt','wrap','patchA','patchB'];
-function paint(m){const before=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'/cloth';
+function paint(m,woven=true,dyed=null){const before=m.onBeforeCompile,key=m.customProgramCacheKey();m.customProgramCacheKey=()=>key+'/cloth'+(woven?1:0)+(dyed?1:0);
   m.onBeforeCompile=s=>{before(s);
     s.vertexShader='attribute vec2 uv0;varying vec2 vCloth;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloth = uv0;');
-    s.fragmentShader=GRAIN+s.fragmentShader.replace('#include <gradientmap_pars_fragment>',THREE.ShaderChunk.gradientmap_pars_fragment.replace('dotNL * 0.5 + 0.5','(dotNL + max(dotNL,0.) * ((grain(vCloth*vec2(130.,16.))-.5)*.42 + (grain(vCloth*vec2(34.,22.))-.5)*.25)) * 0.5 + 0.5'))
+    if(dyed)s.uniforms.dye={value:dyed};
+    s.fragmentShader=GRAIN+(dyed?'uniform vec3 dye;\n':'')+(woven?s.fragmentShader.replace('#include <gradientmap_pars_fragment>',THREE.ShaderChunk.gradientmap_pars_fragment.replace('dotNL * 0.5 + 0.5','(dotNL + max(dotNL,0.) * ((grain(vCloth*vec2(130.,16.))-.5)*.42 + (grain(vCloth*vec2(34.,22.))-.5)*.25)) * 0.5 + 0.5')):s.fragmentShader)
       .replace('#include <color_fragment>',`#include <color_fragment>
   float fleck=smoothstep(.74,.90,grain(vCloth*vec2(70.,520.)))-smoothstep(.80,.95,grain(vCloth*vec2(420.,60.)+9.)),wash=smoothstep(.42,.50,grain(vCloth*vec2(9.,6.)+.6*grain(vCloth*60.)))-.5;
-  diffuseColor.rgb*=1.+.07*fleck+.07*wash;`)};return m}
+  diffuseColor.rgb*=1.+.07*fleck+.07*wash;`.replace(/float fleck[^;]*;\s*diffuseColor[^;]*;/,q=>woven?q:'')+(dyed?`
+  float wet=1.-vColor.a+(grain(vCloth*vec2(190.,24.))-.5)*${woven?'.16':'0.'},soft=max(fwidth(wet)*.7,.012);diffuseColor.rgb=mix(diffuseColor.rgb,dye,smoothstep(.5-soft,.5+soft,wet));`:''))};return m}
 const inks=[0,1,2,3].map(k=>dress(new THREE.MeshBasicMaterial({color:0x0d0a09,side:THREE.BackSide}),k,1));
 const BODY=['body_kimono','body_collar','body_hakama','body_belt','body_coat','body_lining','body_under'],at=new THREE.Vector3(),grow={};
 function clearArms(){['L','R'].forEach((s,i)=>{const h=bones['hand'+s],A=room.armA.value,B=room.armB.value;grow[s]??=h.position.clone().multiplyScalar(.36);
@@ -123,22 +156,27 @@ function clearArms(){['L','R'].forEach((s,i)=>{const h=bones['hand'+s],A=room.ar
   const put=(v,b,x,y,z,w)=>{bones[b].localToWorld(at.set(x,y,z));v.set(at.x,at.y,at.z,w)},A=room.bodyA.value,B=room.bodyB.value;
   put(room.armA.value[4],'saya',0,0,0,.027);put(room.armB.value[4],'saya',.243,-.574,-.418,.027);   // scabbard
   put(A[0],'chest',-.075,.13,0,.138);put(B[0],'chest',.075,.13,0,.138);put(A[1],'chest',-.055,.02,0,.138);put(B[1],'chest',.055,.02,0,.138);
-  ['L','R'].forEach((s,i)=>{put(A[2+i],'upperarm'+s,0,0,0,.096);const e=bones['forearm'+s].position;put(B[2+i],'upperarm'+s,e.x*.4,e.y*.4,e.z*.4,.096)})}
+  ['L','R'].forEach((s,i)=>{put(A[2+i],'upperarm'+s,0,0,0,.096+wider);const e=bones['forearm'+s].position;put(B[2+i],'upperarm'+s,e.x*.4,e.y*.4,e.z*.4,.096+wider)})}
 
+// Paint and ink outline for one piece of him or of an armor. Returns the piece and its outline.
+function ready(m){
+  const [part,stuff]=m.name.split('_'),short=part+'_'+stuff,flat=['ink','cink','sink'].includes(part),kind=part==='sleeve'||part==='sink'?1:part==='cink'||part==='cloth'||BODY.includes(short)?2:short==='body_hair'?3:0,old=m.material;
+  m.material=dress(new THREE.MeshToonMaterial({color:old.color.clone().multiplyScalar(.95),gradientMap:steps}),kind,0);
+  const woven=CLOTH.includes(stuff)||old.roughness>.95,dyed=old.emissive&&old.emissive.r+old.emissive.g+old.emissive.b>0?old.emissive.clone().multiplyScalar(.95):null;
+  if((woven||dyed)&&m.geometry.attributes.uv&&m.geometry.attributes.color){m.material.vertexColors=true;m.geometry.setAttribute('uv0',m.geometry.attributes.uv);paint(m.material,woven,dyed)}
+  m.castShadow=!flat;m.receiveShadow=true;m.frustumCulled=false;
+  const all=[m];if(m.morphTargetInfluences)faced.push(m);
+  if(!flat){const o=new THREE.SkinnedMesh(m.geometry,inks[kind]);o.bind(m.skeleton,m.bindMatrix);o.frustumCulled=false;m.parent.add(o);all.push(o);if(m.morphTargetInfluences){o.morphTargetInfluences=m.morphTargetInfluences;o.morphTargetDictionary=m.morphTargetDictionary}}
+  m.userData.all=all;return all}
 function build(g){
-  const list=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o);if(o.isBone)bones[o.name]=o});
+  const list=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)list.push(o);if(o.isBone)bones[o.name]=o});root=g.scene;
   for(const m of list){
-    const [part,stuff]=m.name.split('_'),flat=['ink','cink','sink'].includes(part),kind=part==='sleeve'||part==='sink'?1:part==='cink'||BODY.includes(m.name)?2:m.name==='body_hair'?3:0;
-    m.material=dress(new THREE.MeshToonMaterial({color:m.material.color.clone().multiplyScalar(.95),gradientMap:steps}),kind,0);
-    if(CLOTH.includes(stuff)&&m.geometry.attributes.uv){m.material.vertexColors=true;m.geometry.setAttribute('uv0',m.geometry.attributes.uv);paint(m.material)}
-    m.castShadow=!flat;m.receiveShadow=true;m.frustumCulled=false;
-    const all=[m];if(m.morphTargetInfluences)faced.push(m);
-    if(!flat){const o=new THREE.SkinnedMesh(m.geometry,inks[kind]);o.bind(m.skeleton,m.bindMatrix);o.frustumCulled=false;m.parent.add(o);all.push(o);if(m.morphTargetInfluences){o.morphTargetInfluences=m.morphTargetInfluences;o.morphTargetDictionary=m.morphTargetDictionary}}
+    const all=ready(m),own=['drawn','sheathed','stopper','gourd'].includes(m.name.split('_')[0]);if(!own&&!(m.name.startsWith('ink_')&&!piece(m.name)))base.push({all,p:piece(m.name)});
     if(m.name.startsWith('drawn')){drawn.push(...all);for(const o of all){if(o!==m)o.material=dress(new THREE.MeshBasicMaterial({color:0x0d0a09,side:THREE.BackSide}),0,1);o.material.clippingPlanes=[inside]}}if(m.name.startsWith('sheathed'))sheathed.push(...all);if(m.name.startsWith('stopper')||m.name.startsWith('gourd_'))hung.push(...all);
   }
   for(const c of g.animations)clips[c.name]={length:c.duration,faces:c.tracks.filter(t=>t.name.endsWith('Influences')).map(t=>({names:Object.keys(faced.find(m=>m.name===t.name.split('.')[0]).morphTargetDictionary),at:t.createInterpolant()})),tracks:c.tracks.filter(t=>!t.name.endsWith('Influences')).map(t=>{const [b,k]=t.name.split('.');return{key:b+'.'+k,bone:b,turn:k==='quaternion',at:t.createInterpolant()}})};
   for(const t of clips['At rest'].tracks){const v=t.at.evaluate(0);cur[t.key]=t.turn?new THREE.Quaternion().fromArray(v):new THREE.Vector3().fromArray(v);past[t.key]=cur[t.key].clone()}
-  scene.add(g.scene);wait.remove();
+  scene.add(g.scene);wait.remove();dressIn(outfit);
 }
 const clock=new THREE.Clock();
 function frame(){
@@ -147,7 +185,7 @@ function frame(){
     const loops=now==='At rest'||now==='Stance',stays=now==='Beaten';time+=dt;blend=Math.min(1,blend+dt/(loops?.3:.1));
     const c=clips[now];if(time>=c.length){if(stays)time=c.length-.001;else if(loops)time=calm?c.length-.001:time%c.length;else{const over=time-c.length;start(queue.shift()||'Stance');if(now==='At rest'||now==='Stance')queue=[];time=over;blend=now===move||now==='Stance'?.6:blend}}
     const k=blend*blend*(3-2*blend);
-    for(const t of clips[now].tracks){const v=t.at.evaluate(Math.min(time,clips[now].length));cur[t.key].fromArray(v);const o=bones[t.bone];
+    for(const t of tracksOf(now)){const v=t.at.evaluate(Math.min(time,clips[now].length));const o=bones[t.bone];if(!cur[t.key]){cur[t.key]=t.turn?new THREE.Quaternion():new THREE.Vector3();past[t.key]=(t.turn?o.quaternion:o.position).clone()}cur[t.key].fromArray(v);
       if(k<1){if(t.turn)cur[t.key].copy(past[t.key].clone().slerp(cur[t.key],k));else cur[t.key].copy(past[t.key].clone().lerp(cur[t.key],k))}
       if(t.turn)o.quaternion.copy(cur[t.key]);else o.position.copy(cur[t.key])}
     for(const s in wants)wants[s]=0;

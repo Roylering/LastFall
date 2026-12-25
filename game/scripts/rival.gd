@@ -18,6 +18,7 @@ func _ready() -> void:
 	walk_speed = S.RIVAL_WALK_SPEED
 	rng.randomize()
 	gauge_passive = S.RIVAL_GAUGE_PASSIVE
+	strikes_with = "crush"       # club, shoulder and foot
 	model = GanzoModel.new()
 	model.setup(self, Color("a8322b"), Color("3b3431"), Color("d0a03c"), true)
 	add_child(model)

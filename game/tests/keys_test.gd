@@ -2,6 +2,14 @@ extends Node
 ## Plays the start of the game with real key presses and mouse moves, through the same door a player uses.
 var game: Node3D
 var failed := 0
+const Armory = preload("res://scripts/armory.gd")
+
+## With shots=<folder> and a screen: pictures of what the player sees
+func shot(name_: String) -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("shots="):
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_jpg(a.trim_prefix("shots=").path_join(name_ + ".jpg"), 0.9)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,6 +39,32 @@ func _ready() -> void:
 	Input.parse_input_event(m)
 	await wait(3)
 	say(absf(angle_difference(game.eye.yaw, yaw)) > 0.3, "the mouse turns the camera")
+	# The wardrobe
+	var kept := FileAccess.get_file_as_bytes(Armory.NOTE) if FileAccess.file_exists(Armory.NOTE) else PackedByteArray()
+	game.player.wear("road")
+	await tap(KEY_C)
+	await seconds(0.6)
+	say(game.wardrobe.open and get_viewport().get_camera_3d() == game.wardrobe.view, "C opens the wardrobe")
+	await shot("wardrobe_road")
+	await tap(KEY_D)
+	await seconds(0.6)
+	say(Armory.worn == Armory.ORDER[1] and game.player.pace < 1.0, "D puts on the next armor (%s, speed %d %%)" % [Armory.worn, roundi(game.player.pace * 100.0)])
+	await shot("wardrobe_next")
+	from = game.spot
+	await seconds(0.4)
+	say(game.spot.distance_to(from) < 0.01, "he stands still meanwhile")
+	await tap(KEY_A)
+	await tap(KEY_A)
+	await seconds(0.4)
+	say(Armory.worn == Armory.ORDER[-1] and game.player.pace > 1.0, "A goes back, past the first to the last (%s, speed %d %%)" % [Armory.worn, roundi(game.player.pace * 100.0)])
+	await shot("wardrobe_last")
+	await tap(KEY_D)
+	await tap(KEY_C)
+	say(not game.wardrobe.open and get_viewport().get_camera_3d() == game.eye and Armory.worn == "road", "C closes it")
+	if kept.is_empty():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Armory.NOTE))
+	else:
+		FileAccess.open(Armory.NOTE, FileAccess.WRITE).store_buffer(kept)
 	await tap(KEY_F3)
 	say(game.guide.counter, "F3 shows the frame counter")
 	await tap(KEY_F3)
@@ -46,6 +80,12 @@ func _ready() -> void:
 	say(game.stage == game.Stage.FACING, "stepping onto the ground: the two face each other")
 	await seconds(3.0)
 	say(game.stage == game.Stage.FACING and game.player.hp == game.player.max_hp, "nobody moves until he is ready")
+	await tap(KEY_C)
+	await seconds(0.5)
+	say(game.wardrobe.open, "before the duel he can still change")
+	await shot("wardrobe_duel")
+	await tap(KEY_ENTER)
+	say(not game.wardrobe.open and game.stage == game.Stage.FACING, "Enter only closes the wardrobe")
 	await tap(KEY_ENTER)
 	say(game.stage == game.Stage.DUEL and game.duel.phase == game.duel.Phase.FIGHT, "Enter begins the duel")
 	from = game.player.position

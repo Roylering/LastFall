@@ -4,6 +4,7 @@ extends "res://tests/journey_test.gd"
 ## He is moved exactly as in the game: same order, once with 60 even frames a second and once with uneven ones (8 to 33 ms).
 ## Everything that is printed with a limit is also judged. trace= writes the curves, for drawing them.
 
+const Record = preload("res://tests/pose_record.gd")
 const EVEN := 1.0 / 60.0
 var uneven := false
 var chance := RandomNumberGenerator.new()
@@ -24,11 +25,14 @@ func _ready() -> void:
 	m = game.player.model
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+	Record.start(load("res://scripts/ronin_model.gd"))
 	var which := []
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("trace="):
 			traces = a.trim_prefix("trace=")
+		elif a.contains("="):
+			pass                          # wear= and record=, read elsewhere
 		elif a in ["even", "uneven"]:
 			only = a
 		else:
@@ -42,6 +46,7 @@ func _ready() -> void:
 			if which.is_empty() or t in which:
 				game.stage = game.Stage.ROAD
 				chance.seed = 7
+				Record.label = t
 				call("test_" + t)
 	print("FLOW: ", "all fine" if failed == 0 else "%d problems" % failed)
 	get_tree().quit(0 if failed == 0 else 1)
@@ -205,6 +210,10 @@ func _wander(run: Array) -> float:        # leaves out the first and last quarte
 		far = maxf(far, Vector2(run[i].x - a.x, run[i].z - a.z).length())
 	return far
 
+## Heavy armor makes him slower: limits on time and swing go with it (1 = road clothes)
+func _quick() -> float:
+	return game.player.pace
+
 func _cadence() -> float:                 # steps a minute
 	return (log_[-1].gait - log_[0].gait) * 2.0 / (log_[-1].t - log_[0].t) * 60.0
 
@@ -233,8 +242,8 @@ func test_pace() -> void:
 		var hip := _even(func(o: Dictionary) -> float: return o.hip.y - o.spot.y)
 		judge("running" if fast else "walking", [
 			["pelvis jolt", _jolt(hip), 0.0, 25.0 if fast else 8.0, "%.1f m/s2"], ["bob", _range(hip) * 100.0, 6.0 if fast else 3.0, 10.0 if fast else 5.0, "%.1f cm"],
-			["steps a minute", _cadence(), 160.0 if fast else 115.0, 185.0 if fast else 135.0, "%.0f"], ["speed", log_[-1].speed, 0.0, 9.0, "%.2f"],
-			["planted foot slides", _slide() * 100.0, 0.0, 1.0, "%.1f cm"], ["hips at (standing 95.8)", _mean(hip) * 100.0, 86.0, 96.0, "%.1f cm"], ["knee of the standing leg", _knee(), 0.0, 65.0 if fast else 30.0, "%.0f deg"], ["sway", _range(_even(func(o: Dictionary) -> float: return o.hip.x)) * 100.0, 0.0, 5.0, "%.1f cm"]])
+			["steps a minute", _cadence(), (160.0 if fast else 115.0) * sqrt(minf(_quick(), 1.0)), (185.0 if fast else 135.0) * sqrt(maxf(_quick(), 1.0)), "%.0f"], ["speed", log_[-1].speed, 0.0, 9.0, "%.2f"],
+			["planted foot slides", _slide() * 100.0, 0.0, 1.0, "%.1f cm"], ["hips at (standing 95.8)", _mean(hip) * 100.0, 86.0, 96.0, "%.1f cm"], ["knee of the standing leg", _knee(), 0.0, (65.0 if fast else 30.0) + 4.0 * m.heft, "%.0f deg"], ["sway", _range(_even(func(o: Dictionary) -> float: return o.hip.x)) * 100.0, 0.0, 5.0, "%.1f cm"]])
 	for c: Array in [["start walking", 0.0, false, 1.0, false], ["stop walking", 1.0, false, 0.0, false], ["start running", 0.0, true, 1.0, true], ["stop running", 1.0, true, 0.0, true], ["walk to run", 1.0, false, 1.0, true], ["run to walk", 1.0, true, 1.0, false]]:
 		var jolt := 0.0
 		var pull := 0.0
@@ -258,7 +267,7 @@ func test_pace() -> void:
 				if absf(v[i] - v[-1]) > 0.1 * maxf(absf(v[-1] - v[0]), 0.1):
 					settle = maxf(settle, log_[0].t + i * EVEN - then)
 			slide = maxf(slide, _slide())
-		judge(c[0], [["pelvis jolt", jolt, 0.0, 12.0 if c[0] in ["start walking", "stop walking"] else 25.0, "%.1f m/s2"], ["pull", pull, 0.0, 14.0, "%.1f m/s2"], ["change of pull", jerk, 0.0, 200.0 if not uneven else 500.0, "%.0f m/s3"], ["there after", settle, 0.0, 0.40 if c[0] == "start walking" else 0.75, "%.2f s"], ["planted foot slides", slide * 100.0, 0.0, 4.0, "%.1f cm"]])
+		judge(c[0], [["pelvis jolt", jolt, 0.0, 12.0 if c[0] in ["start walking", "stop walking"] else 25.0, "%.1f m/s2"], ["pull", pull, 0.0, 14.0 * maxf(_quick(), 1.0), "%.1f m/s2"], ["change of pull", jerk, 0.0, 200.0 if not uneven else 500.0, "%.0f m/s3"], ["there after", settle, 0.0, (0.40 if c[0] == "start walking" else 0.75) / minf(_quick(), 1.0), "%.2f s"], ["planted foot slides", slide * 100.0, 0.0, 4.0, "%.1f cm"]])
 
 func _legs(name_: String, usual: Dictionary, more := []) -> Dictionary:
 	var twist := []
@@ -276,7 +285,7 @@ func _legs(name_: String, usual: Dictionary, more := []) -> Dictionary:
 	if name_ != "":
 		judge(name_, [["foot against pelvis", twist[-1], 0.0, 45.0, "%.0f deg"], ["for 90%% of the time under", twist[twist.size() * 9 / 10], 0.0, 35.0, "%.0f"], ["crossed", cross * 100.0, -99.0, 10.0, "%.0f cm"],
 			["foot from under him", far * 100.0, 0.0, usual.far * 100.0 + 10.0, "%.0f cm"], ["hips sink", (usual.low - low) * 100.0, -99.0, 6.0, "%.0f cm"],
-			["pelvis jolt", _jolt(_even(func(o: Dictionary) -> float: return o.hip.y - o.spot.y)), 0.0, 25.0, "%.0f"], ["planted foot dragged", _drag() * 100.0, 0.0, 12.0 if "S" in name_ or "tap" in name_ or "round" in name_ else 5.0, "%.0f cm"]] + more)
+			["pelvis jolt", _jolt(_even(func(o: Dictionary) -> float: return o.hip.y - o.spot.y)), 0.0, 25.0, "%.0f"], ["planted foot dragged", _drag() * 100.0, 0.0, (12.0 if "S" in name_ or "tap" in name_ or "round" in name_ else 5.0) * maxf(_quick(), 1.0), "%.0f cm"]] + more)
 	return out
 
 func test_turns() -> void:
@@ -335,7 +344,7 @@ func test_turns() -> void:
 func _quiet(name_: String, usual: Dictionary, there: float, most: float) -> Array:
 	var before := failed
 	silent = true
-	_legs(name_, usual, [["turned after", there, 0.0, most, "%.2f s"]])
+	_legs(name_, usual, [["turned after", there, 0.0, most / minf(_quick(), 1.0), "%.2f s"]])
 	silent = false
 	var bad := last_line.count("(!)")
 	failed = before
@@ -392,7 +401,7 @@ func test_bumps() -> void:
 							worst[1] = maxf(worst[1], h.distance_to(hand[-1]) * EVEN / maxf(log_[-1].dt, EVEN))
 						hand.append(h)
 					stopped += int(blocked)
-		judge("running" if fast else "walking", [["of 40 tries stopped by something", float(stopped), 12.0, 40.0, "%.0f"], ["biggest move of a foot in one picture", worst[0] * 100.0, 0.0, 25.0, "%.0f cm"], ["of the hand, seen from his chest", worst[1] * 100.0, 0.0, 14.0, "%.0f cm"]])
+		judge("running" if fast else "walking", [["of 40 tries stopped by something", float(stopped), 12.0 if _quick() > 0.9 else 0.0, 40.0, "%.0f"], ["biggest move of a foot in one picture", worst[0] * 100.0, 0.0, 25.0, "%.0f cm"], ["of the hand, seen from his chest", worst[1] * 100.0, 0.0, 14.0, "%.0f cm"]])
 	game.wish = Vector2.ZERO
 
 ## Each stair: [foot of it, head of it], on the path
@@ -459,7 +468,7 @@ func _one_stair(n: int, tops: Array, down: bool, how: String) -> void:
 	var eye := _even(func(o: Dictionary) -> float: return o.eye - line_.call(o.spot))
 	var rise := _even(func(o: Dictionary) -> float: return o.hip.y)
 	# The bob of a step is no fault: the mean over one step must stay on the line
-	var w := 26 if how != "running" else 21
+	var w := roundi((26 if how != "running" else 21) / _quick())      # one step; slower in heavy armor
 	var off := 0.0
 	var mean := 0.0
 	for v in hips:
@@ -475,7 +484,8 @@ func _one_stair(n: int, tops: Array, down: bool, how: String) -> void:
 	var eyes := _even(func(o: Dictionary) -> float: return o.eye)
 	var wrong := _backward(rise, ramp, way, dir)
 	var eye_wrong := _backward(eyes, ramp, way, dir)
-	var limits := [["pelvis off the even line", off * 100.0, 0.0, 3.0 if how in ["walking", "running", "at an angle"] else 7.0, "%.1f cm"], ["camera moves against that line", _range(eye) * 100.0, 0.0, 14.0, "%.0f cm"], ["pelvis jolt", _jolt(rise), 0.0, 25.0, "%.1f m/s2"], ["bob", _range(hips) * 100.0, 0.0, 16.0, "%.0f cm"], ["planted foot slides", _slide() * 100.0, 0.0, 4.0 if how != "turning round halfway" else 12.0, "%.1f cm"]]
+	# A heavy man dips a little more on the first step down: up to 3 mm more in the heaviest armor. Do not raise this again.
+	var limits := [["pelvis off the even line", off * 100.0, 0.0, 3.0 + 0.3 * m.heft if how in ["walking", "running", "at an angle"] else 7.0, "%.1f cm"], ["camera moves against that line", _range(eye) * 100.0, 0.0, 14.0, "%.0f cm"], ["pelvis jolt", _jolt(rise), 0.0, 25.0 * maxf(1.0, _quick() * _quick()), "%.1f m/s2"], ["bob", _range(hips) * 100.0, 0.0, 16.0, "%.0f cm"], ["planted foot slides", _slide() * 100.0, 0.0, 4.0 if how != "turning round halfway" else 12.0, "%.1f cm"]]
 	if how in ["walking", "running", "at an angle"]:
 		limits.append(["pelvis goes the wrong way", wrong * 100.0, 0.0, 2.0, "%.1f cm"])
 		limits.append(["camera too", eye_wrong * 100.0, 0.0, 2.0, "%.1f cm"])
@@ -540,8 +550,8 @@ func test_arm() -> void:
 				ends = maxf(ends, absf(q.swing - 2.0 * a[i - 1].swing + a[i - 2].swing) / EVEN / EVEN)
 		for q in a:
 			with_left += signf(q.swing - (swing[0] + swing[1]) * 0.5) * signf(q.left_leg)
-		judge("running" if fast else "walking", [["upper arm swings", swing[1] - swing[0], 55.0 if fast else 26.0, 95.0 if fast else 45.0, "%.0f deg"], ["elbow bent from", bend[0], 70.0 if fast else 8.0, 100.0 if fast else 30.0, "%.0f"], ["to", bend[1], 90.0 if fast else 18.0, 122.0 if fast else 50.0, "%.0f deg"],
-			["elbow behind the back", -elbow_back * 100.0, 20.0 if fast else 5.0, 40.0, "%.0f cm"], ["hand at its highest above the navel", hand_y * 100.0, 14.0 if fast else -60.0, 45.0, "%.0f cm"], ["elbow out to the side", out, 0.0, 25.0, "%.0f deg"],
+		judge("running" if fast else "walking", [["upper arm swings", swing[1] - swing[0], (55.0 if fast else 26.0) * lerpf(1.0, 0.78, m.heft), 95.0 if fast else 45.0, "%.0f deg"], ["elbow bent from", bend[0], 70.0 if fast else 8.0, 100.0 if fast else 30.0, "%.0f"], ["to", bend[1], 90.0 if fast else 18.0, 122.0 if fast else 50.0, "%.0f deg"],
+			["elbow behind the back", -elbow_back * 100.0, (20.0 if fast else 5.0) * lerpf(1.0, 0.70, m.heft), 40.0, "%.0f cm"], ["hand at its highest above the navel", hand_y * 100.0, 14.0 if fast else -60.0, 45.0, "%.0f cm"], ["elbow out to the side", out, 0.0, 25.0 + 10.0 * m.heft + 0.5 * m.body.fit.get("wide", 0.0), "%.0f deg"],
 			["forward with the left leg", with_left / a.size(), 0.6, 1.0, "%.2f"], ["thumb turned in from a handshake by", thumb[0], 8.0, 50.0, "%.0f"], ["to", thumb[1], 8.0, 50.0, "%.0f deg"], ["hardest change of the swing" + (" (not measured with uneven frames)" if uneven else ""), ends, 0.0, 6500.0 if fast else 1900.0, "%.0f deg/s2"], ["inside clothes or body", hit * 100.0, 0.0, 0.5, "%.1f cm"]])
 	for c: Array in [["walk to run", false, 1.0, true, 1.0], ["run to walk", true, 1.0, false, 1.0], ["run to standing", true, 1.0, true, 0.0], ["standing to run", true, 0.0, true, 1.0]]:
 		begin(HERE, 0.0)

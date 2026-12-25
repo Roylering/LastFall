@@ -4,6 +4,8 @@ extends Node3D
 
 const Controls = preload("res://scripts/controls.gd")
 const S = preload("res://scripts/settings.gd")
+const Armory = preload("res://scripts/armory.gd")
+const Wardrobe = preload("res://journey/wardrobe.gd")
 const Wayfarer = preload("res://journey/wayfarer.gd")
 
 const START := Vector3(0.0, 0.0, 128.0)
@@ -38,6 +40,7 @@ var paused := false
 var use_input := true            # tests switch this off and call advance() themselves
 var wish := Vector2.ZERO         # x = right, y = forward, seen from the camera
 var hurry := false
+var wardrobe: CanvasLayer
 
 func _enter_tree() -> void:
 	Controls.setup()
@@ -56,6 +59,9 @@ func _ready() -> void:
 	player.model.setup(player, Color.WHITE, Color.WHITE, Color.WHITE, false)
 	player.add_child(player.model)
 	old.free()
+	if use_input:
+		Armory.remember()
+	player.wear(Armory.worn, Armory.style)
 	trunk = AnimatableBody3D.new()
 	trunk.sync_to_physics = false
 	trunk.collision_mask = 5         # walls and posts
@@ -70,6 +76,9 @@ func _ready() -> void:
 	world.meet(player)
 	eye.setup(self)
 	guide.setup(self)
+	wardrobe = Wardrobe.new()
+	add_child(wardrobe)
+	wardrobe.setup(self)
 	to_village()
 
 func to_village() -> void:
@@ -120,6 +129,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("menu"):
 		get_viewport().set_input_as_handled()
 		pause(true)
+	elif e.is_action_pressed("wardrobe") and stage in [Stage.ROAD, Stage.FACING]:
+		wardrobe.show_it(true)
 	elif e.is_action_pressed("counter"):
 		guide.counter = not guide.counter
 	elif e.is_action_pressed("help") and stage != Stage.TITLE:
@@ -127,7 +138,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		pause(true)                      # the keys are listed in the pause menu, so nothing ever covers the fight
 	elif stage == Stage.TITLE and (e.is_action_pressed("start") or (e is InputEventMouseButton and e.pressed) or (e is InputEventJoypadButton and e.pressed)):
 		set_out()
-	elif stage == Stage.ROAD and e is InputEventMouseMotion and not paused:
+	elif stage == Stage.ROAD and e is InputEventMouseMotion and not paused and not wardrobe.open:
 		eye.turn_by(e.screen_relative)
 
 func pause(on: bool) -> void:
@@ -145,6 +156,9 @@ func advance(dt: float) -> void:
 	if use_input:
 		wish = Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_back", "move_forward")).limit_length(1.0)
 		hurry = Input.is_action_pressed("run")
+		if wardrobe.open:                # he stands still while he changes
+			wish = Vector2.ZERO
+			hurry = false
 	match stage:
 		Stage.TITLE:
 			pose_him(dt)
@@ -159,11 +173,14 @@ func advance(dt: float) -> void:
 			if Vector2(spot.x, spot.z).length() < RING:
 				_begin_duel()
 		Stage.FACING, Stage.DUEL:
-			if stage == Stage.FACING and use_input and (Input.is_action_just_pressed("start") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("guard") or Input.is_action_just_pressed("dodge")):
+			if stage == Stage.FACING and use_input and not wardrobe.open and Engine.get_process_frames() > wardrobe.closed + 1 and (Input.is_action_just_pressed("start") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("guard") or Input.is_action_just_pressed("dodge")):
 				strike_up()
 			if not eye_done and eye.hand_over(dt, duel.camera):
 				eye_done = true
-				duel.camera.make_current()
+				if wardrobe.open:
+					wardrobe.before = duel.camera
+				else:
+					duel.camera.make_current()
 	var from: Camera3D = eye if stage < Stage.FACING or not eye_done else duel.camera
 	world.look(from.global_position)
 	world.mood(player.position, 1.0 - exp(-dt * 0.9))
@@ -176,6 +193,7 @@ var eye_done := false
 func _travel(dt: float) -> void:
 	var goal := lerpf(RUN, RUN_STAIRS, player.model.climbing) if hurry else lerpf(WALK, WALK_STAIRS, player.model.climbing)
 	var way := Vector3(wish.x, 0, -wish.y).rotated(Vector3.UP, eye.yaw)
+	goal *= player.pace                  # what he wears makes him slower or quicker
 	var strength := minf(wish.length(), 1.0)
 	var pace := velocity.length()
 	if strength > 0.15:
@@ -186,12 +204,13 @@ func _travel(dt: float) -> void:
 	else:
 		goal = 0.0
 	# Two springs without any bounce, worked out exactly so that the frame rate makes no difference
-	var turned := _ease(-off, spin, TURN, dt)
-	var most := TURN_MOST * dt
+	var brisk := minf(player.pace, 1.0)                  # heavy armor turns slower; light clothes do not spin him faster than his feet can follow
+	var turned := _ease(-off, spin, TURN * brisk, dt)
+	var most: float = TURN_MOST * brisk * dt
 	var by := clampf(turned.x + off, -most, most)
-	spin = clampf(turned.y, -TURN_MOST, TURN_MOST)
+	spin = clampf(turned.y, -TURN_MOST * brisk, TURN_MOST * brisk)
 	facing = wrapf(facing + by, -PI, PI)
-	var eased := _ease(pace - goal, pull, lerpf(10.0, 6.0, smoothstep(WALK, RUN, maxf(pace, goal))), dt)
+	var eased := _ease(pace - goal, pull, lerpf(10.0, 6.0, smoothstep(WALK, RUN, maxf(pace, goal) / player.pace)) * minf(player.pace, 1.0), dt)
 	pace = maxf(goal + eased.x, 0.0)
 	pull = eased.y
 	if goal == 0.0 and pace < 0.03:
@@ -207,6 +226,7 @@ func _travel(dt: float) -> void:
 	player.position = Vector3(spot.x, player.position.y, spot.z)
 	player.rotation.y = facing
 	var m: Node3D = player.model
+	m.quickness = player.pace
 	# When a wall stops him at once, his legs and arms still need a moment to come to rest
 	m.speed = maxf(gone.length() / maxf(dt, 0.0001), m.speed - 25.0 * dt)
 	m.heading = gone.normalized() if gone.length() > 0.0001 else ahead
@@ -296,7 +316,7 @@ func strike_up() -> void:
 	guide.fight()
 
 func _more_keys() -> void:
-	for k in [["run", [KEY_SHIFT], JOY_BUTTON_LEFT_STICK], ["menu", [KEY_ESCAPE], -1], ["counter", [KEY_F3], -1], ["help", [KEY_H], -1]]:
+	for k in [["run", [KEY_SHIFT], JOY_BUTTON_LEFT_STICK], ["menu", [KEY_ESCAPE], -1], ["counter", [KEY_F3], -1], ["help", [KEY_H], -1], ["wardrobe", [KEY_C], JOY_BUTTON_DPAD_UP], ["other_style", [KEY_X], JOY_BUTTON_Y]]:
 		if InputMap.has_action(k[0]):
 			continue
 		InputMap.add_action(k[0])

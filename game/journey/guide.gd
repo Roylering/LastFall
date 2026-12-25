@@ -5,7 +5,7 @@ const INK := Color("221d1a")
 const BRUSH := preload("res://journey/font/yuji_boku.woff2")      # Yuji Boku, free under the Open Font License
 const PAPER := Color("f3ead5")
 const RED := Color("a8322b")
-const ROAD_KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Mouse", "Look around"]]
+const ROAD_KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Mouse", "Look around"], ["C", "Change armor"]]
 const FIGHT_KEYS := [["Left click", "Light attack, up to 3 in a row"], ["Right click", "Hold to guard. Tap just before a hit to parry"], ["Space", "Dodge"], ["Tab", "Freeze time and queue moves (needs gauge)"], ["Gold flash", "Parry it"], ["Red flash", "Cannot be guarded, so dodge"]]
 
 var journey: Node3D
@@ -92,7 +92,7 @@ func _process(dt: float) -> void:
 		"road": wanted = journey.walked < 9.0
 		"facing": wanted = age > 0.7
 		"fight": wanted = age < 12.0
-	if page != "title" and get_tree().paused:
+	if page != "title" and (get_tree().paused or journey.wardrobe.open):
 		wanted = false
 	shown = move_toward(shown, 1.0 if wanted else 0.0, dt * 2.5)
 	frames.append(dt)
@@ -141,7 +141,10 @@ func _draw_all() -> void:
 	elif page == "fight":
 		_text(Vector2(32, size.y - 18), "H: pause and show the keys", 14, Color(INK, a))
 	else:                            # the road keys, in one quiet line
-		var x := size.x * 0.5 - 245.0
+		var long := -34.0
+		for k in ROAD_KEYS:
+			long += font.get_string_size(k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 28.0 + font.get_string_size(k[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 34.0
+		var x := (size.x - long) * 0.5
 		for k in ROAD_KEYS:
 			var w := font.get_string_size(k[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 18.0
 			canvas.draw_rect(Rect2(x, size.y - 74, w, 30), Color(PAPER, 0.94 * a))

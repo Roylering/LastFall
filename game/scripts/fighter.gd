@@ -36,6 +36,29 @@ var move_dir := Vector2.ZERO  # x = sideways, y = toward the opponent
 var dodge_vector := Vector3.ZERO
 var knock := Vector3.ZERO
 var stats := {}
+var pace := 1.0               # how quick his armor lets him be: 1 = road clothes (see armory.gd)
+var gear := {}                # what his armor does; empty = nothing
+var strikes_with := "cut"     # what his own blows do to armor: cut, thrust or crush
+
+## A heavy man needs longer to recover and to dodge. The square root keeps him under control.
+func drag() -> float:
+	return 1.0 / sqrt(pace)
+
+func dodge_time() -> float:
+	return S.DODGE_TIME * drag()
+
+func through_guard() -> float:
+	return gear.get("through_guard", S.GUARD_DAMAGE)
+
+func shrugs_off() -> float:
+	return gear.get("steady", 0.0)
+
+## The share of a blow that his armor stops
+func protection(kind: String) -> float:
+	var p: float = gear.get(kind, 0.0)
+	if state == State.STAGGERED and p > 0.0:
+		p *= gear.get("while_staggered", 1.0)
+	return p
 
 func reset(start: Vector3) -> void:
 	position = start
@@ -108,17 +131,17 @@ func tick(dt: float) -> void:
 		stagger = maxf(stagger - S.STAGGER_DECAY * dt, 0.0)
 	think(dt)
 	match state:
-		State.IDLE: _walk(walk_speed, dt)
+		State.IDLE: _walk(walk_speed * pace, dt)
 		State.GUARD:
-			_walk(S.GUARD_WALK_SPEED, dt)
+			_walk(S.GUARD_WALK_SPEED * pace, dt)
 			if not guard_held and t > S.PARRY_WINDOW:
 				finish_action()
 		State.ATTACK: _tick_attack(dt)
 		State.ITEM: _tick_item()
 		State.DODGE:
-			position += dodge_vector * S.DODGE_DISTANCE / S.DODGE_TIME * dt
+			position += dodge_vector * S.DODGE_DISTANCE * pace / dodge_time() * dt
 			face_opponent(dt * 8.0)
-			if t >= S.DODGE_TIME:
+			if t >= dodge_time():
 				finish_action()
 		State.HIT, State.PARRIED, State.STAGGERED:
 			if t >= state_length:
@@ -140,6 +163,9 @@ func _walk(speed: float, dt: float) -> void:
 func start_move(id: String) -> void:
 	move_id = id
 	move = S.MOVES[id]
+	if pace != 1.0 and move.has("recover"):
+		move = move.duplicate()
+		move.recover *= drag()        # windups never change: they are the player's timing
 	hit_done = false
 	landed = false
 	if move.has("item"):
@@ -243,15 +269,16 @@ func receive(attacker: Node3D, m: Dictionary) -> void:
 		if parry_ok and press_age <= S.PARRY_WINDOW:
 			_parry(attacker)
 			return
-		hp = maxf(hp - m.damage * S.GUARD_DAMAGE, 0.0)
-		stagger += m.stagger * S.GUARD_STAGGER
+		hp = maxf(hp - m.damage * through_guard(), 0.0)
+		stagger += m.stagger * S.GUARD_STAGGER * (1.0 - shrugs_off())
 		knock = away * 4.0
 		attacker.add_gauge(m.gauge * 0.4)
-		duel.on_event("guard", self, {"damage": m.damage * S.GUARD_DAMAGE})
+		duel.on_event("guard", self, {"damage": m.damage * through_guard()})
 		_check_break()
 		return
 
 	var damage: float = m.damage
+	damage *= 1.0 - protection(m.get("kind", attacker.strikes_with))
 	var is_riposte: bool = attacker.riposte > 0.0
 	if is_riposte:
 		damage *= S.RIPOSTE_DAMAGE
@@ -259,7 +286,7 @@ func receive(attacker: Node3D, m: Dictionary) -> void:
 	if state == State.STAGGERED:
 		damage *= S.STAGGER_DAMAGE
 	else:
-		stagger += m.stagger
+		stagger += m.stagger * (1.0 - shrugs_off())
 	hp = maxf(hp - damage, 0.0)
 	attacker.stats.damage += damage
 	attacker.add_gauge(m.gauge)

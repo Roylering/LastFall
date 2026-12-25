@@ -5,6 +5,7 @@ uniform vec3 glow : source_color = vec3(0.0);
 uniform float hatch = 1.0;
 uniform vec4 hide_past = vec4(0.0); // plane at the mouth of the scabbard: the blade past it is inside
 varying vec3 where;
+uniform vec3 stain : source_color = vec3(0.0);  // a second dye with a sharp brushed edge. Vertex colour alpha 1 = none, 0 = all of it
 uniform float brush = 0.0;       // 1 = cloth: dry-brush shadow edges and a woven grain (needs UVs)
 #include "res://shaders/make_room.gdshaderinc"
 
@@ -27,6 +28,11 @@ void fragment() {
 		float fleck = smoothstep(0.74, 0.90, grain(UV * vec2(70.0, 520.0))) - smoothstep(0.80, 0.95, grain(UV * vec2(420.0, 60.0) + 9.0));
 		float wash = smoothstep(0.42, 0.50, grain(UV * vec2(9.0, 6.0) + 0.6 * grain(UV * 60.0))) - 0.5;
 		base *= 1.0 + brush * (0.07 * fleck + 0.07 * wash);
+	}
+	if (COLOR.a < 0.98) {
+		float wet = 1.0 - COLOR.a + (grain(UV * vec2(190.0, 24.0)) - 0.5) * 0.16 * brush;
+		float soft = max(fwidth(wet) * 0.7, 0.012);
+		base = mix(base, stain * mix(1.0, 0.92 + 0.16 * grain(UV * vec2(60.0, 300.0)), brush), smoothstep(0.5 - soft, 0.5 + soft, wet));
 	}
 	ALBEDO = base;
 	ROUGHNESS = 1.0;

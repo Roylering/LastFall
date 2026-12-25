@@ -13,6 +13,7 @@ const RELEASE := 0.35                     # seconds to pass from the road stance
 
 var roaming := false
 var ground: Node3D                        # the world: knows how high the ground is
+var quickness := 1.0                      # how quick his armor lets him be
 var speed := 0.0                          # metres per second, set by the traveller
 var heading := Vector3.FORWARD            # the way he goes
 var turning := 0.0                        # radians per second
@@ -196,7 +197,7 @@ func _rolled(tilt: float) -> Array:
 
 func _plan_steps(dt: float) -> void:
 	effort = lerpf(effort, clampf(speed / 1.35, 0.0, 1.0), 1.0 - exp(-dt * 14.0))
-	running = lerpf(running, smoothstep(2.0, 3.7, speed), 1.0 - exp(-dt * 12.0))
+	running = lerpf(running, smoothstep(2.0 * quickness, 3.7 * quickness, speed), 1.0 - exp(-dt * 12.0))
 	var turn_ := _frame()
 	var ahead := turn_ * Vector3.BACK
 	var back := turn_.inverse()
@@ -257,7 +258,7 @@ func _plan_steps(dt: float) -> void:
 	var drop: float = ground_ - ground.slope(fighter.position.x + ahead.x * 0.42, fighter.position.z + ahead.z * 0.42)
 	falling = lerpf(falling, clampf(drop, 0.0, 0.10) * (1.0 - climbing) * effort, 1.0 - exp(-dt * 9.0))
 	settled = lerpf(settled, stood * (1.0 - smoothstep(0.0, 0.5, effort)) if steps_near else 0.0, 1.0 - exp(-dt * 6.0))
-	ride = ground_ + settled - falling * 0.8      # downhill the leading foot lands lower: he goes a little lower too
+	ride = ground_ + settled - falling * 0.8 * minf(pow(quickness, 3.0), 1.0)      # downhill the leading foot lands lower: he goes a little lower too
 
 ## The place of a foot in his own directions, if nothing held it: x, turn, z
 func _place_of(k: String, u: float, duty: float, stride_: float) -> Vector3:
@@ -294,6 +295,9 @@ func _one_foot(k: String, dt: float, turn_: Basis, back: Basis, ahead: Vector3, 
 		var behind := LEASH_BEHIND + 0.15 * fast * (1.0 - climbing) - 0.06 * climbing
 		var most := Vector3(LEASH.x, LEASH.y, maxf(LEASH.z + 0.24 * fast, f.get("set_out", 0.0) + 0.12))
 		behind = maxf(behind, f.get("set_out", 0.0) + 0.06)
+		var about := climbing * smoothstep(1.7, 4.0, absf(turning)) * (1.0 - running)      # turning round on a stair he pivots over the foot he just set down
+		most += Vector3(0.16, 0.0, 0.10) * about
+		behind += 0.10 * about
 		var held := Vector3(clampf(e.x, -most.x, most.x), clampf(e.y, -most.y, most.y), clampf(e.z, -behind, most.z))
 		f.pull = clampf(maxf(absf(e.y) / most.y - 0.55, maxf(absf(e.x) / most.x, maxf(e.z / most.z, -e.z / behind)) - 0.6) * 2.2, 0.0, 1.0) if going else 0.0
 		if held != e:
@@ -464,7 +468,7 @@ func _adjust(v: PackedFloat32Array) -> void:
 ## Walking it hangs and swings loosely; running the elbow is bent and goes back past his back, the fist comes up to his chest.
 func _swing_arm(v: PackedFloat32Array, run: float) -> void:
 	var beat := gait * TAU + 0.45 * run        # running, the legs turn round a little before the foot lands
-	var hard := lerpf(1.0, 0.85, climbing) * clampf(lerpf(speed / 1.5, 1.0, run), 0.35, 1.0)      # slow steps, small swing
+	var hard := lerpf(1.0, 0.85, climbing) * clampf(lerpf(speed / 1.5, 1.0, run), 0.35, 1.0) * lerpf(1.0, 0.82, heft)      # slow steps and heavy sleeves, small swing
 	var upper := deg_to_rad(lerpf(4.0, -13.0, run) + lerpf(17.0, 38.0, run) * hard * cos(beat - 0.10))
 	var front := (1.0 + cos(beat - 0.10)) * 0.5                                                   # 1 = far in front, 0 = far behind
 	var passing := sin(beat - 0.10) * sin(beat - 0.10)                                           # 1 = beside his hip: there the fist goes a little higher and outside, clear of coat and knee
@@ -475,6 +479,9 @@ func _swing_arm(v: PackedFloat32Array, run: float) -> void:
 	var right := making_room                                                 # turning right, his hip comes toward the hand: a little more room
 	aside += deg_to_rad(9.0) * right
 	inward -= 0.16 * right
+	var wide: float = body.fit.get("wide", 0.0) * lerpf(1.0, 0.90, run)          # wide plates at his hips: the whole swing goes past outside them
+	aside += deg_to_rad(wide)
+	inward -= 0.022 * wide * (1.0 - run)
 	var a := Vector3(-sin(aside), -cos(aside) * cos(upper), cos(aside) * sin(upper))             # down the upper arm
 	var ahead := Vector3(0, sin(upper), cos(upper)) + Vector3(inward, 0, 0)
 	ahead = (ahead - a * ahead.dot(a)).normalized()                                               # the way the elbow bends

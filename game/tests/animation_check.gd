@@ -7,7 +7,7 @@ extends Node
 ## Numbers only:   godot --headless res://tests/animation_check.tscn
 ## With pictures:  godot res://tests/animation_check.tscn -- --pictures=C:/some/folder [--only=stagger]
 ## Close-ups of his face: add --faces to --pictures. The top row follows his face, the second row shows the whole move.
-## Skip the interrupted moves with --quick.
+## Skip the interrupted moves with --quick. In an armor: wear=heron:1. For tools/armor_builder/cut_test.py: record=<file>.
 ##   Each picture is a film strip of one move: front view on top, side view below, time left to right.
 
 const DT := 1.0 / 120.0
@@ -15,6 +15,7 @@ const TOUCH_LIMIT := 0.006      # metres
 const GRIP_LIMIT := 0.010
 const JUMP_LIMIT := 0.28        # metres in one 120th of a second (a sword tip moves fast)
 
+const Record = preload("res://tests/pose_record.gd")
 var duel
 var p
 var m
@@ -52,6 +53,8 @@ func _ready() -> void:
 	m = p.model
 	tall = m.size
 	st = p.State
+	if who == "ronin":
+		Record.start(load("res://scripts/ronin_model.gd"))
 	m.set_process(false)
 	other.model.set_process(false)
 	other.position = Vector3(0, 0, -30)
@@ -148,6 +151,7 @@ func play(title: String, steps: Array, interrupted := false) -> void:
 	if interrupted and (quick or folder != "") and only == "":
 		return
 	clip = title
+	Record.label = title
 	shots.clear()
 	last_hands.clear()
 	duel.phase = duel.Phase.FIGHT

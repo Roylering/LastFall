@@ -1,6 +1,6 @@
 # Last Fall
 
-A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. This build has its first small world: you start in a village, walk through the forest behind it, and meet Ganzo, a giant with an iron club, in the ruined fort yard among the trees. Sounds are placeholders.
+A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. This build has its first small world: you start in a village, walk through the forest behind it, and meet Ganzo, a giant with an iron club, in the ruined fort yard among the trees. He can wear six armors, each with its own fit, protection and weight. Sounds are placeholders.
 
 ## Play it
 
@@ -20,6 +20,7 @@ Only the duel, in the old practice arena with the columns: open `main.tscn` and 
 | Walk | W A S D | Left stick |
 | Run (on the road) | Hold Shift | Press the left stick |
 | Look around (on the road) | Mouse | Right stick |
+| Change armor (on the road and before the duel) | C; A and D choose, X changes the style, mouse turns him, Enter closes | |
 | Pause, list of keys | Esc or H | |
 | Frame counter on or off | F3 | |
 | Light attack (3-hit combo) | Left click or J | X / Square |
@@ -33,6 +34,24 @@ Only the duel, in the old practice arena with the columns: open `main.tscn` and 
 
 The gamepad on the road has not been tested with a real one.
 
+## Armor
+
+Press **C** in the village. For now he may wear everything, so you can try it all. Later the story and finds along the way unlock it: set `TRY_ALL` in `game/scripts/armory.gd` to `false`, and call `Armory.unlock("red_maple")` where he finds it.
+
+| | Weight | Speed | Stops cut / thrust / crush | Gets through his guard |
+| --- | --- | --- | --- | --- |
+| Bare | 0.5 kg | 108 % | -25 / -25 / -25 % | 35 % |
+| Road Clothes, as before | 4 kg | 100 % | 0 | 25 % |
+| 1 Night Tide | 5.5 kg | 98 % | 5 / 3 / 4 % | 24 % |
+| 2 Temple Bell (hat on or off) | 31 kg | 72 % | 45 / 42 / 30 % | 12 % |
+| 3 Heron, or Thorn | 8.5 kg | 95 % | 16 / 12 / 10 % | 22 % |
+| 4 Red Maple (helmet on or off) | 19.5 kg | 84 % | 40 / 24 / 25 % | 16 % |
+| 5 Moon Bear | 13 kg | 91 % | 14 / 16 / 20 % | 22 % |
+| 6 Paper Names | 1.5 kg | 108 % | -15 / -15 / -15 % | 32 % |
+
+- Weight changes walking, running, stairs, turning, the length of a dodge and how fast he recovers. It never changes how long his blows take to start.
+- Every number is in `game/scripts/armory.gd`. Why they are what they are: `docs/Armor_plan.md`.
+
 ## The road
 
 - About 175 metres: 102 seconds walking (1.7 m/s), 36 running (5 m/s).
@@ -43,13 +62,11 @@ The gamepad on the road has not been tested with a real one.
 
 ### Please judge
 
-1. **The new movement:** walking, running, quick turns, stairs, the right arm. We judged it from still pictures and numbers; only you can feel it in the hand
-2. **The pace:** walking is slower than before (1.7 instead of 2.1 m/s), because 2.1 needed hurried steps. `WALK`, `RUN` and `TURN` at the top of `game/journey/journey.gd`
-3. **The village, the forest and the yard:** size, mood, what is missing
-4. **The four villagers,** the dog and the deer
-5. **Ganzo's entrance:** the fire and smoke behind him, the wait before the fight
-6. **The title lettering** (Yuji Boku, a free brush font)
-7. **The crest on Ganzo's banners,** turned a quarter so it does not read as a letter C
+1. **The six armors:** look, fit, and whether slower and quicker feel right. Press C
+2. **His bare body** and the marks of war on it
+3. **The movement:** walking, running, quick turns, stairs, the right arm. We judged it from still pictures and numbers; only you can feel it in the hand
+4. **The pace:** `WALK`, `RUN` and `TURN` at the top of `game/journey/journey.gd`
+5. **The village, the forest and the yard,** the villagers, Ganzo's entrance, the title lettering
 
 ### Speed on your computer
 
@@ -90,7 +107,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 ## Files
 
 - `CLAUDE.md`: what Claude must know before working on the game
-- `docs/`: the first build plan, and `World_plan.md`: how the world is made and why, and `Movement_plan.md`: how he walks, runs, turns and climbs, and what we learned from other games
+- `docs/`: the first build plan, `Armor_plan.md`: the armors, where they come from and their numbers, `World_plan.md`: how the world is made and why, and `Movement_plan.md`: how he walks, runs, turns and climbs, and what we learned from other games
 - `game/last_fall.tscn`: the game from start to finish; `game/main.tscn`: only the duel
 - `game/journey/`: walking, the camera on the road, the hand-over to the duel, the texts on the screen
 - `game/world/world.tscn`: **the map**. Open it in Godot to move houses, trees, rocks and people by hand; walls and drawing follow by themselves
@@ -98,9 +115,12 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/world/look/`: how the world is painted
 - `tools/world_builder/`: builds every piece and the map from code. It overwrites changes made by hand in `world.tscn`
 - `tools/rebuild.py`: rebuilds a character from code (`tools/ronin_builder/build.py` and `tools/ganzo_builder/build.py` hold their bodies, faces and clothes; the shared tools are in `ronin_builder`)
-- `tools/viewer/`, `tools/viewer_ganzo/`: the pages that show them in a browser
+- `tools/viewer/`, `tools/viewer_ganzo/`: the pages that show them in a browser. Use the online page for the armors: their models are left out of the zip here, and `tools/viewer/armor.py` puts them back
 
 - `game/scripts/settings.gd`: all numbers and moves
+- `game/scripts/armory.gd`: **every number of his armor**, what is unlocked, its story
+- `game/journey/wardrobe.gd`: the page where he changes
+- `game/characters/armor/`: one 3D model per armor; `tools/armor_builder/` builds them from code, one file each
 - `game/scripts/controls.gd`: key bindings
 - `game/scripts/fighter.gd`: rules shared by both fighters
 - `game/scripts/player.gd`, `game/scripts/rival.gd`: input, and the rival's decisions
@@ -139,6 +159,13 @@ He has 30 expressions. Each move wears its own, he blinks by himself, and he bre
 - Close-ups of his face: add `--faces` to the film strip command
 - Ganzo instead of the ronin: add `--who=ganzo`
 
+## Check the armor
+
+- Any test above in an armor: add `wear=red_maple`, or `wear=heron:1` for the second style
+- `res://tests/armor_test.tscn`: protection, weight and simulated duels in every armor
+- Pictures: `res://tests/armor_pictures.tscn -- <folder> wear=moon_bear`, through the fight camera: `res://tests/duel_pictures.tscn -- <folder> wear=moon_bear`
+- Does anything cut on the real surfaces? `animation_check.tscn -- wear=heron record=moves.bin every=12`, then `python3 tools/armor_builder/cut_test.py moves.bin heron`
+
 ## The reviewer agent
 
 `.claude/agents/duel-reviewer.md` is an agent that judges the game the way its director would. In Claude Code, open this folder and say: *Use the duel-reviewer agent on the latest build.*
@@ -147,6 +174,6 @@ To change its taste, edit the lists in that file in plain words.
 ## Made by others
 
 - The dog and the deer: Quaternius, CC0 (free for any use). We rounded and repainted them. `game/world/animals/LICENCE.txt`
-- The title font: Yuji Boku by the Yuji Project Authors, SIL Open Font License. `game/journey/font/LICENSE.txt`
+- The title font, the signs in the wardrobe and the names on the paper coat: Yuji Boku by the Yuji Project Authors, SIL Open Font License. `game/journey/font/LICENSE.txt`
 
 Everything else was made for this game.

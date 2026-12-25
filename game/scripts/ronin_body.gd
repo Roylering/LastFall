@@ -16,6 +16,7 @@ var fist := Vector2(0.092, 0.0215)   # wrist to the middle of the fist: down the
 var bulk := 1.0                 # how thick his hands and arms are
 var has_scabbard := true
 var guards := {"sode": "L"}     # shoulder guard -> the arm it sits on
+var fit := {"boxes": {}, "arms": 0.0, "belt": Vector3.ZERO, "gourd": Vector3.ZERO, "shoulders": 0.0, "guards": {}, "skirt": {}, "slide": 0.022}   # what an outfit adds (see ronin_outfit.gd)
 var handle_points := [-0.13, 0.0, 0.13]
 var weapon_points := [0.24, 0.34, 0.44, 0.54, 0.64, 0.74, 0.84]
 var weapon_start := -0.13       # the end of the handle
@@ -219,6 +220,8 @@ func solve(v: PackedFloat32Array, hair: Basis = Basis()) -> void:
 	_leg("L", 1.0, v, FOOT_L)
 	_leg("R", -1.0, v, FOOT_R)
 	_build_boxes()
+	_fit_boxes()
+	_swing_skirt()
 	_swing_scabbard()
 	_arms_and_sword(v)
 	for i in rot.size():
@@ -298,6 +301,11 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 	var away := clampf(v[RIGHT_FREE], 0.0, 1.0)     # right hand has let go of the sword
 	var drawing := clampf(v[DRAWING], 0.0, 1.0)     # sword is sliding out of the scabbard
 	var left := from + chest * get3(v, LEFT)
+	if fit.belt != Vector3.ZERO:              # a wider or a slimmer waist: the hand that holds the scabbard goes with it
+		var mouth := scabbard_line()
+		var fist_at: Vector3 = left + chest * get_q(v, LEFT_Q) * frame(hand_u.L, hand_z.L).transposed() * hand_c.L - rot[id.hips] * -fit.belt * 1.0
+		var near: float = (fist_at - mouth[0] - mouth[1] * clampf((fist_at - mouth[0]).dot(mouth[1]), 0.0, 0.5)).length()
+		left += rot[id.hips] * fit.belt * (1.0 - smoothstep(0.05, 0.14, near))
 	var right := from + chest * get3(v, RIGHT)
 	var pole := {"R": chest * get3(v, POLE_R), "L": (chest * get3(v, POLE_L)).lerp(chest * get3(v, LEFT_POLE), free)}
 	if drawing > 0.0:         # while the blade is in the scabbard it follows it exactly
@@ -362,8 +370,9 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 				push_left += p * loose
 		# forearms keep clear of each other
 		var gap := _segments(pos[id.forearmR], pos[id.handR], pos[id.forearmL], pos[id.handL])
-		if gap[0] < 0.095 * bulk:
-			var d: Vector3 = gap[1] * (0.095 * bulk - gap[0])
+		var apart: float = 0.095 * bulk + fit.arms * 1.6        # thick sleeves need more room
+		if gap[0] < apart:
+			var d: Vector3 = gap[1] * (apart - gap[0])
 			pole.R += d * 7.0
 			pole.L -= d * 7.0
 		if away < 0.5 and (drawing < 0.02 or v[PULLED] > BLADE_OUT):
@@ -386,6 +395,7 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 	_shoulder_guard()
 	# The gourd hangs on his sash until his left hand takes it
 	_child("gourd", rot[id.hips])
+	pos[id.gourd] += rot[id.hips] * fit.gourd
 	var held := smoothstep(0.0, 1.0, clampf(v[GOURD], 0.0, 1.0))
 	if held > 0.0:
 		var h: Basis = rot[id.handL]
@@ -434,6 +444,7 @@ func weapon_radius(_t: float) -> float:
 ## The scabbard hangs from his sash. It swings away from the leg instead of cutting through the trousers.
 func _swing_scabbard() -> void:
 	_child("saya", rot[id.hips])
+	pos[id.saya] += rot[id.hips] * fit.belt
 	if not has_scabbard:
 		return
 	var o: Vector3 = pos[id.saya]
@@ -442,12 +453,12 @@ func _swing_scabbard() -> void:
 	for n in 12:
 		var spin := Vector3.ZERO
 		var slide := Vector3.ZERO         # it also slides a little where the sash holds it
-		for t in [0.30, 0.38, 0.46, 0.58, 0.70, 0.76]:
+		for t in ([0.30, 0.38, 0.46, 0.58, 0.70, 0.76] if fit.slide <= 0.022 else [0.20, 0.25, 0.30, 0.38, 0.46, 0.58, 0.70, 0.76]):
 			var p: Vector3 = o + down * t
 			var push := Vector3.ZERO
 			for b in boxes:
-				if b[4] in ["thighL", "trouserL", "thighR", "trouserR", "coat tails", "hips"]:
-					var d := _depth(p, b, SCABBARD_ROOM)
+				if b[4] in ["thighL", "trouserL", "thighR", "trouserR", "coat tails", "hips", "skirt"]:
+					var d := _depth(p, b, SCABBARD_ROOM if b[4] != "skirt" else 0.036)
 					# outward and backward only: never forward into the leg
 					push += Vector3(d.x, d.y * 0.3, d.z) * d.w
 			var floor_gap := 0.055 - p.y
@@ -458,7 +469,7 @@ func _swing_scabbard() -> void:
 				slide += Vector3(push.x, 0, push.z) * 0.15
 		if spin.length() < 0.0005 and slide.length() < 0.0005:
 			break
-		slid = (slid + slide).limit_length(0.022)
+		slid = (slid + slide).limit_length(fit.slide)
 		o = pos[id.saya] + slid
 		if spin.length() < 0.0005:
 			continue
@@ -487,6 +498,52 @@ func _build_boxes() -> void:
 		boxes.append([hip, knee, 0.130, 0.145, "thigh" + k])
 		boxes.append([knee, knee.lerp(foot, 0.62), 0.145, 0.150, "trouser" + k])
 
+## An outfit makes some of these boxes larger, and may add its own: {"boxes": {"chest": 0.03}}.
+func _fit_boxes() -> void:
+	for x in fit.get("more", []):
+		_box(x[0], x[1], x[2], x[3], x[4], x[5])
+	for b in boxes:
+		var more: float = fit.boxes.get(b[4], 0.0)
+		b[2] += more
+		b[3] += more
+
+## Hard skirt plates hang from the waist and swing out of the way of the thighs; hands and scabbard keep out of the plates.
+## {"skFL": [length, thickness, middle angle from the front, half width in radians], ...}; without the angle it is cloth.
+func _swing_skirt() -> void:
+	for g in fit.skirt:
+		_child(g, rot[id.hips])
+		var hinge: Vector3 = pos[id[g]]
+		var tilt := Basis()
+		var hips: Basis = rot[id.hips]
+		var out: Vector3 = hips * {"F": Vector3(0, 0, 1), "S": Vector3(1.0 if g.ends_with("L") else -1.0, 0, 0), "B": Vector3(0, 0, -1)}[g[2]]
+		var axis: Vector3 = (hips * Vector3.DOWN).cross(out).normalized()
+		var length: float = fit.skirt[g][0]
+		var thick: float = fit.skirt[g][1]
+		var angle := 0.0
+		for n in 8:
+			var more := 0.0
+			for t in [0.35, 0.55, 0.75, 1.0]:
+				for side in [-0.05, 0.05]:
+					var p: Vector3 = hinge + Basis(axis, angle) * (hips * Vector3(0, -length * t, 0)) + out.cross(hips * Vector3.UP) * side
+					for k in ["L", "R"]:
+						var hip: Vector3 = pos[id["thigh" + k]]
+						var knee: Vector3 = pos[id["shin" + k]]
+						var d := _depth(p, [hip, knee.lerp(hip, -0.06), 0.085, 0.075], thick)
+						more = maxf(more, d.w / (length * t))
+			if more < 0.002:
+				break
+			angle = minf(angle + more * 0.8, 1.9)
+		rot[id[g]] = Basis(axis, angle) * hips
+		if fit.skirt[g].size() > 2:
+			for k in [-0.62, 0.0, 0.62]:
+				var a: float = (fit.skirt[g][2] + fit.skirt[g][3] * k) * (1.0 if g.ends_with("L") else -1.0)
+				var ends: Array = []
+				for t in [0.03, length]:
+					var w: float = fit.get("flare", [0.150, 0.150])[0] + fit.get("flare", [0.150, 0.150])[1] * t - 0.050            # the solid reaches inward, so nothing is ever pushed through the plate
+					ends.append(hinge + rot[id[g]] * (Vector3(sin(a) * 1.22 * w, 1.046 - t, cos(a) * w) - rest[id[g]]))
+				var facing: Vector3 = rot[id[g]] * Vector3(sin(a), 0, cos(a)).normalized()
+				boxes.append([ends[0], ends[1], 0.062, 0.062, "skirt", facing])
+
 func _box(label: String, bone: String, a: Vector3, b: Vector3, ra: float, rb: float) -> void:
 	boxes.append([pos[id[bone]] + rot[id[bone]] * a, pos[id[bone]] + rot[id[bone]] * b, ra, rb, label])
 
@@ -507,7 +564,11 @@ func _out(p: Vector3, radius: float, only_head := false) -> Vector3:
 		if only_head and b[4] != "head":
 			continue
 		var d := _depth(p, b, radius)
-		if d.w > 0.0:
+		var n := Vector3(d.x, d.y, d.z)
+		if d.w > 0.0 and b.size() > 5 and n.dot(b[5]) < 0.0:      # already behind a hard plate: out through its front, never deeper in
+			var behind: float = -n.dot(b[5])
+			o += (n + b[5] * 2.0 * behind) * minf(d.w + 2.0 * (b[2] + radius - d.w) * behind, 0.10)
+		elif d.w > 0.0:
 			o += Vector3(d.x, d.y, d.z) * d.w
 	return o
 
@@ -517,8 +578,8 @@ func arm_boxes() -> Array:
 		var s: Vector3 = pos[id["upperarm" + k]]
 		var e: Vector3 = pos[id["forearm" + k]]
 		var h: Vector3 = pos[id["hand" + k]]
-		o.append([s, e, 0.080 if k == "R" else 0.095, 0.075, "upper arm " + k])
-		o.append([e, e.lerp(h, 0.8), 0.055, 0.045, "forearm " + k])
+		o.append([s, e, (0.080 if k == "R" else 0.095) + fit.shoulders * 0.5, 0.075 + fit.arms, "upper arm " + k])
+		o.append([e, e.lerp(h, 0.8), 0.055 + fit.arms, 0.045 + fit.arms, "forearm " + k])
 	return o
 
 func _out_arms(p: Vector3, radius: float) -> Vector3:

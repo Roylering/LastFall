@@ -38,7 +38,7 @@ func _look(frame: int) -> void:
 		q[m.body.id.hips] = [hq.x, hq.y, hq.z, hq.w]
 		h = turn * h
 		var T: Array = []
-		for b in ["sword", "saya", "gourd", "sode"] + (["sodeR"] if who == "ganzo" else []):
+		for b in ["sword", "saya", "gourd", "sode"] + ["sodeR"]:
 			var o: Vector3 = m.skeleton.get_bone_pose_position(m.body.id[b])
 			T.append([o.x, o.y, o.z])
 		var hp: Vector4 = m.body.scabbard_mouth(m.now)

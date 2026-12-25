@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(BUILDER / f, tmp)
     shutil.copy(ROOT / "tools" / f"{WHO}_builder" / "build.py", tmp)
     subprocess.run([sys.executable, "build.py"], cwd=tmp, check=True)
-    subprocess.run([sys.executable, "-c", "import export; export.write('ronin.glb')"], cwd=tmp, check=True)
+    subprocess.run([sys.executable, "-c", f"import export; export.write('ronin.glb', pieces={WHO == 'ronin'})"], cwd=tmp, check=True)
     shutil.copy(tmp / "ronin.glb", GAME / "characters" / f"{WHO}.glb")
     if not args.godot:
         print("Model updated. Run again with --godot to refresh the viewer.")
@@ -57,12 +57,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 if sum(x * y for x, y in zip(q[j - 1], q[j])) < 0:
                     q[j] = [-x for x in q[j]]
             tracks[bone] = q
-        moved = {n: [f[2][i] for f in frames] for i, n in enumerate(["sword", "saya", "gourd", "sode"] + (["sodeR"] if WHO == "ganzo" else []))}
+        moved = {n: [f[2][i] for f in frames] for i, n in enumerate(["sword", "saya", "gourd", "sode"] + ["sodeR"])}
         clips[name] = ([i / 30 for i in range(len(frames))], tracks, [f[1] for f in frames], moved, [f[6] or {} for f in frames])
     for name, mix in b["expressions"].items():      # each expression is also an animation of its own
         clips["Face " + name.replace("_", " ")] = ([0, 0.5], {}, None, {}, [mix or {}, mix or {}])
     (tmp / "clips.json").write_text(json.dumps(clips))
-    subprocess.run([sys.executable, "-c", "import json,export; export.write('ronin_view.glb', json.load(open('clips.json')))"], cwd=tmp, check=True)
+    subprocess.run([sys.executable, "-c", "import json,export; export.write('ronin_view.glb', json.load(open('clips.json')), pieces=" + str(WHO == "ronin") + ")"], cwd=tmp, check=True)
     shutil.copy(tmp / "ronin_view.glb", VIEWER / f"{WHO}.glb")
     flags = {k: ["".join(str(int(f[n])) for f in r) for n in (3, 4, 5)] for k, r in b["clips"].items()}
     page = (VIEWER / "index.html").read_text(encoding="utf-8")

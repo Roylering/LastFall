@@ -19,6 +19,9 @@ for s,k in((1,'L'),(-1,'R')):
     J['thigh'+k]=('hips',(s*.09,.95,0));J['shin'+k]=('thigh'+k,(s*.135,.52,.012));J['foot'+k]=('shin'+k,(s*.172,.085,-.012))
     J['hairf'+k]=('head',(s*.078,1.60,.0))
 J['sode']=('shoulderL',J['upperarmL'][1])     # the shoulder guard rides on the arm without twisting with it
+J['sodeR']=('shoulderR',J['upperarmR'][1])   # empty on his road clothes; armor with two shoulder guards uses it
+for s,k in((1,'L'),(-1,'R')):                  # six skirt plates hinged at the waist: front, side, back. Empty on his road clothes
+    J['skF'+k]=('hips',(s*.078,1.035,.118));J['skS'+k]=('hips',(s*.158,1.035,.0));J['skB'+k]=('hips',(s*.078,1.035,-.118))
 _a,_b=np.array(J['forearmL'][1]),0
 def _grip():                                   # rest place of the sword: in the right fist
     E_,H=np.array(J['forearmR'][1]),np.array(J['handR'][1]);U=(H-E_)/np.linalg.norm(H-E_);q=-np.cross([0,0,1.],U);q=-q if q[0]*-1>0 else q;Z=np.cross(U,q);Z*=np.sign(Z[2]);return tuple(H+U*.092+q*.0215-Z*.055)
@@ -436,7 +439,7 @@ v,F=mc(gourd,GO-.075,GO+.075,.0026,3600);add('gourd',v,F,'gourd',one('gourd'))
 v,F=mc(lambda p:rbox(p,GO+[0,.063,0],(.0075,.010,.0075),.003),GO-.075,GO+.08,.0022,500);add('stopper',v,F,'cord',one('gourd'))
 v,F=mc(lambda p:np.maximum(np.abs(np.hypot(p[...,0]-GO[0],p[...,2]-GO[2])-.0155)-.0038,np.abs(p[...,1]-GO[1]+.002)-.0045),GO-.075,GO+.08,.0022,1500);add('gourdcord',v,F,'cord',one('gourd'))
 L=[lock([GO+[0,.004,.012],GO+[.012,.045,.004],np.array([-.085,1.075,.135])],.0030,.9,9,6)]
-many('gourdstring',L,'cord',lambda v:(lambda t:{'gourd':1-t,'hips':t})(ss(.02,.07,v[:,1]-GO[1])))
+many('gourdstring',L,'cord',one('gourd'))
 _m=np.array([.0914,1.1205,.1678]);_t=np.array([.3242,-.7649,-.5567]);_q=lambda a:_m+_t*a
 L=[lock([_q(.262)+[.019,.004,.004],_q(.225)+[.030,.012,.010],[.168,1.045,.062],[.166,1.090,.050]],.0042,.9,12,6),lock([_q(.262)+[.004,.010,-.020],_q(.24)+[.012,.030,-.032],[.170,1.050,.018],[.167,1.095,.012]],.0042,.9,12,6),
    lock([_q(.262)+[.019,.004,.004],_q(.30)+[.034,-.020,.010],_q(.36)+[.040,-.050,.012]],.0036,.9,10,6)]
