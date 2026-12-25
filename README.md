@@ -35,19 +35,21 @@ The gamepad on the road has not been tested with a real one.
 
 ## The road
 
-- About 175 metres: 84 seconds walking (2.1 m/s), 38 running (5 m/s).
+- About 175 metres: 102 seconds walking (1.7 m/s), 36 running (5 m/s).
+- On stairs he takes one step at a time walking and two when running.
 - The duel begins where you step onto the duelling ground, 11 metres from its middle. Both men wait until you press Enter or strike.
 - After the duel, R fights again in the yard. Esc, then "Back to the village" starts the walk again.
 - The people do not talk yet. They look up when you pass, and go back to work.
 
 ### Please judge
 
-1. **The pace:** `WALK` and `RUN` at the top of `game/journey/journey.gd`
-2. **The village, the forest and the yard:** size, mood, what is missing
-3. **The four villagers,** the dog and the deer
-4. **Ganzo's entrance:** the fire and smoke behind him, the wait before the fight
-5. **The title lettering** (Yuji Boku, a free brush font)
-6. **The crest on Ganzo's banners,** turned a quarter so it does not read as a letter C
+1. **The new movement:** walking, running, quick turns, stairs, the right arm. We judged it from still pictures and numbers; only you can feel it in the hand
+2. **The pace:** walking is slower than before (1.7 instead of 2.1 m/s), because 2.1 needed hurried steps. `WALK`, `RUN` and `TURN` at the top of `game/journey/journey.gd`
+3. **The village, the forest and the yard:** size, mood, what is missing
+4. **The four villagers,** the dog and the deer
+5. **Ganzo's entrance:** the fire and smoke behind him, the wait before the fight
+6. **The title lettering** (Yuji Boku, a free brush font)
+7. **The crest on Ganzo's banners,** turned a quarter so it does not read as a letter C
 
 ### Speed on your computer
 
@@ -88,7 +90,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 ## Files
 
 - `CLAUDE.md`: what Claude must know before working on the game
-- `docs/`: the first build plan, and `World_plan.md`: how the world is made and why
+- `docs/`: the first build plan, and `World_plan.md`: how the world is made and why, and `Movement_plan.md`: how he walks, runs, turns and climbs, and what we learned from other games
 - `game/last_fall.tscn`: the game from start to finish; `game/main.tscn`: only the duel
 - `game/journey/`: walking, the camera on the road, the hand-over to the duel, the texts on the screen
 - `game/world/world.tscn`: **the map**. Open it in Godot to move houses, trees, rocks and people by hand; walls and drawing follow by themselves
@@ -125,6 +127,8 @@ He has 30 expressions. Each move wears its own, he blinks by himself, and he bre
 ## Check the road
 
 `godot --headless --path game res://tests/journey_test.tscn` walks the whole road by itself: feet, clothes, camera, walls, hand-over. Add `-- feet` or another name for only one part; `walls` and `pushes` take a few minutes.
+
+`godot --headless --path game res://tests/flow_test.tscn` measures how he moves: pace, quick turns, stairs, the right arm, running into houses. `res://tests/flow_pictures.tscn -- <folder> walk run turn_s up1` films it.
 
 ## Check the animations
 

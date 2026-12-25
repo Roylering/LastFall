@@ -49,8 +49,9 @@ The world gets its **own** paint and ink shaders. The shaders the ronin and Ganz
 
 Path, as built (`tools/world_builder/land.py`): start (0,128), (1,112), (0,100), shrine gate (0,92), (4,84), (17,75), first bend (25,63), (17,50), (-3,45), (-16,41), second bend (-20,35), along the outside of the rim (-11,31), (0,29), down the last stairs (3,23), arena (0,14).
 
-- **Length:** about 175 m. He walks at 2.1 m/s (84 seconds) and runs at 5 m/s (38 seconds), slower on stairs. Duel speed unchanged. The first plan said 3.2 m/s; with real steps that looked like hurrying.
+- **Length:** about 175 m. He walks at 1.7 m/s (102 seconds) and runs at 5 m/s (36 seconds), slower on stairs (1.5 and 3.7). Duel speed unchanged. The first plan said 3.2 m/s; with real steps that looked like hurrying.
 - **Heights:** village 1.0. Ground climbs by stone steps to 2.6 at the gate, 3.4 at the first bend, 2.4 at the second, then steps down to **0 in the arena, flat out to 18 m**. Rims round the arena rise to 5 or 6 m at 24 m out. So the arena is a hollow you walk down into.
+- **Stairs:** two, 8 and 11 steps (`STAIRS` in `land.py`). Every tread is 0.78 m deep, one walking step, and each stone reaches 17 cm under the next one, so no gap can show. `stairs.json` holds the straight line that body and camera follow.
 - **Sight, start to gate:** open. The street is 7 m wide, the well stands east of it at (6,113). The red shrine gate is 6 m tall, on a rise: about 100 of 720 pixels from the start. Behind it stands the great cedar, 24 m, a sacred rope round its trunk: about 280 pixels. That is the large landmark.
 - **Sight, forest to arena:** blocked by a bank at both bends, 3 m of earth with rocks and trunks on it. The arena's floor shows for the first time at metre 156, from the top of the last stairs.
 - **Small landmarks:** a lit stone lantern at the gate and at each turn. Medium: small roadside shrine at the first bend.

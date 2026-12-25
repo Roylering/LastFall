@@ -8,7 +8,7 @@ const LOOK := {      # sky low, sky high, mist, mist thickness, sun colour, sun 
 }
 const ARENA := Vector3.ZERO
 const TOP_X := 1.40             # half the size of the measured square over a laid step
-const TOP_Z := 0.36
+const TOP_Z := 0.50
 const TOP_CELL := 0.02
 const TOP_W := 140
 
@@ -22,11 +22,19 @@ var now: Array = []
 var crowd: Node3D
 var stair_area: Array = []       # where there are steps at all
 var stair_top := PackedFloat32Array()
+var ramps: Array = []            # the even lines over the stairs: {line, room}
 var stairs: Array = []           # [turned into the step's own directions, height of its top]
 
 func _ready() -> void:
 	for q in JSON.parse_string(FileAccess.get_file_as_string("res://world/path.json")):
 		path.append(Vector2(q[0], q[1]))
+	for one in JSON.parse_string(FileAccess.get_file_as_string("res://world/stairs.json")):
+		var line := PackedVector3Array()
+		var room := Rect2(one[0][0], one[0][1], 0, 0)
+		for q in one:
+			line.append(Vector3(q[0], q[2], q[1]))
+			room = room.expand(Vector2(q[0], q[1]))
+		ramps.append({"line": line, "room": room.grow(2.1)})
 	ground = (load("res://world/look/ground_map.res") as Texture2D).get_image()
 	rect = (load("res://world/look/ground.tres") as ShaderMaterial).get_shader_parameter("map_rect")
 	for piece in get_node("Path").get_children():
@@ -103,6 +111,30 @@ func keep_in(p: Vector3) -> Vector3:
 	if best.distance_to(at) > 9.0:
 		at = best + (at - best).normalized() * 9.0
 	return Vector3(at.x, p.y, at.y)
+
+## The even line his body and the camera follow: over a stair a straight ramp through the middle of every step.
+## Only his feet read the single steps (height).
+func slope(x: float, z: float) -> float:
+	var earth := soil(x, z)
+	var at := Vector2(x, z)
+	for r in ramps:
+		if not (r.room as Rect2).has_point(at):
+			continue
+		var best := 9.0
+		var h := earth
+		var past := false                 # beyond the foot or the head of the stair the ground counts again
+		var line: PackedVector3Array = r.line
+		for i in line.size() - 1:
+			var a := Vector2(line[i].x, line[i].z)
+			var b := Vector2(line[i + 1].x, line[i + 1].z)
+			var t := clampf((at - a).dot(b - a) / (b - a).length_squared(), 0.0, 1.0)
+			var d := at.distance_to(a.lerp(b, t))
+			if d < best:
+				best = d
+				h = lerpf(line[i].y, line[i + 1].y, t)
+				past = (i == 0 and t <= 0.0) or (i == line.size() - 2 and t >= 1.0)
+		return lerpf(h, earth, smoothstep(0.0, 0.6, best) if past else smoothstep(1.4, 2.1, best))
+	return earth
 
 ## Height of the bare ground at a spot
 func soil(x: float, z: float) -> float:

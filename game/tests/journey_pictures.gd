@@ -36,7 +36,9 @@ func _ready() -> void:
 func step(n := 1) -> void:
 	for i in n:
 		game.advance(DT)
-		game.player.model._process(DT)
+		if not game.player.model.roaming:
+			game.player.model.set_process(false)
+			game.player.model._process(DT)
 		game.rival.model._process(DT)
 
 func shoot(label: String, view: Camera3D = null) -> void:
@@ -315,3 +317,47 @@ func strip_compare() -> void:
 	var head: Vector3 = game.player.model.root.global_transform * game.player.model.body.pos[game.player.model.body.id.head]
 	cam.look_at_from_position(head + game.player.forward() * 0.75 + Vector3(0, 0.06, 0), head + Vector3(0, 0.03, 0))
 	await shoot("compare_5")
+
+## what the player does: W, then suddenly A, S, D, and circles. Camera stays put, as when only keys are pressed
+func strip_keys() -> void:
+	var plan := {"d": [Vector2(0, 1), Vector2(1, 0)], "a": [Vector2(0, 1), Vector2(-1, 0)], "s": [Vector2(0, 1), Vector2(0, -1)]}
+	for fast in [false, true]:
+		for k in plan:
+			game.place(Vector3(0, 0, 118), 0.0)
+			game.wish = plan[k][0]
+			game.hurry = fast
+			for i in 70:
+				game.eye.yaw = 0.0
+				game.eye.untouched = 0.0
+				step()
+			game.wish = plan[k][1]
+			for i in 10:
+				var p := Vector3(game.spot.x, game.player.model.ride + 0.85, game.spot.z)
+				cam.look_at_from_position(p + Vector3(2.2, 0.9, 3.4), p)
+				await shoot("key%s%s_%02d" % ["run" if fast else "walk", k, i])
+				for q in 4:
+					game.eye.yaw = 0.0
+					game.eye.untouched = 0.0
+					step()
+	game.wish = Vector2.ZERO
+
+## the right arm through one whole cycle, from his right side and from the front, no other thing in the way
+func strip_arm() -> void:
+	var m: Node3D = game.player.model
+	for fast in [false, true]:
+		game.place(Vector3(0, 0, 118), 0.0)
+		game.wish = Vector2(0, 1)
+		game.hurry = fast
+		for i in 90:
+			game.eye.yaw = 0.0
+			step()
+		var from: float = m.gait
+		for i in 8:
+			while m.gait < from + i / 8.0:
+				game.eye.yaw = 0.0
+				step()
+			for a in ["side", "front"]:
+				var p := Vector3(game.spot.x, m.ride + 0.95, game.spot.z)
+				cam.look_at_from_position(p + (Vector3(2.7, 0.1, -0.35) if a == "side" else Vector3(0.9, 0.1, -2.6)), p)
+				await shoot("arm%s%s_%02d" % ["run" if fast else "walk", a, i])
+	game.wish = Vector2.ZERO

@@ -104,6 +104,7 @@ func _init() -> void:
 	scene.pack(world)
 	ResourceSaver.save(scene, "res://world/world.tscn")
 	FileAccess.open("res://world/path.json", FileAccess.WRITE).store_string(JSON.stringify(data.path))
+	FileAccess.open("res://world/stairs.json", FileAccess.WRITE).store_string(JSON.stringify(data.stairs))      # the even lines over the steps
 	print("world: ", data.items.size(), " pieces")
 	quit()
 

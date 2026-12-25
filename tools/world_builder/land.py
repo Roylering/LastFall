@@ -10,10 +10,31 @@ _t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(PATH, axis=0), axis=1))]
 LINE = CubicSpline(_t, PATH)(np.linspace(0, _t[-1], 900)); ALONG = np.r_[0, np.cumsum(np.linalg.norm(np.diff(LINE, axis=0), axis=1))]
 _tree = cKDTree(LINE)
 def s_of(i): return ALONG[np.linalg.norm(LINE - PATH[i], axis=1).argmin()]
+# The two stairs: [metre at the foot, metre at the head, height at the foot, height at the head, number of steps]. Every tread is TREAD deep: one calm walking step.
+TREAD = .78
+STAIRS = [(29.08, 29.08 + 8 * TREAD, 1.0, 2.6, 8), (157.8 + 11 * TREAD, 157.8, .185, 2.33, 11)]
 # height of the path itself, by metres walked
-_S = [0, s_of(2) - 1, s_of(3) - 1, s_of(4), s_of(6), s_of(8), s_of(10), s_of(11), s_of(12), s_of(13) + 1, ALONG[-1] - 3, ALONG[-1]]
-_H = [1.0, 1.0, 2.6, 2.8, 3.4, 2.9, 2.6, 2.6, 2.4, .75, .05, 0]
-_climb = PchipInterpolator(_S, _H)
+_S = [0, 29.08, 29.08 + 8 * TREAD, s_of(4), s_of(6), s_of(8), s_of(10), s_of(11), s_of(12), 157.8, 157.8 + 11 * TREAD, 157.8 + 11 * TREAD + .9, 169.2, ALONG[-1]]
+_H = [1.0, 1.0, 2.6, 2.8, 3.4, 2.9, 2.6, 2.6, 2.42, 2.33, .185, .175, 0, 0]      # level with the arena floor before it begins
+_calm = PchipInterpolator(_S, _H)
+def _climb(s):
+    """the stairs rise in a straight line, everything else in a soft one"""
+    h = _calm(s)
+    for a, b, h0, h1, n in STAIRS: h = np.where((s - a) * (s - b) < 0, h0 + (h1 - h0) * (s - a) / (b - a), h)
+    return h
+def under(s, d):
+    """under the steps the earth lies a little lower, so it never shows on a tread"""
+    out = 0.
+    for a, b, *_ in STAIRS: lo, hi = min(a, b), max(a, b); out = out + ss(lo - .1, lo + .4, s) * ss(hi + .1, hi - .4, s)
+    return .08 * out * ss(1.9, 1.35, d)
+def even_line(k, step=.13, beyond=2.2):
+    """the line a body follows over stair k: [x, z, height], through the middle of every tread"""
+    a, b, h0, h1, n = STAIRS[k]; up = 1 if b > a else -1; out = []
+    for u in np.arange(-beyond, n * TREAD + beyond, step):
+        s = a + up * u; L = h0 + (h1 - h0) * np.clip(u / TREAD + .5, 0, n) / n if 0 > (u + TREAD / 2) * (u - n * TREAD) else float(_climb(np.array(s)))
+        out.append([round(float(np.interp(s, ALONG, LINE[:, 0])), 3), round(float(np.interp(s, ALONG, LINE[:, 1])), 3), L])
+    L = np.array([q[2] for q in out]); e = np.pad(L, 3, mode='edge'); L = sum(e[i:i + len(L)] * w for i, w in enumerate((.05, .12, .20, .26, .20, .12, .05)))      # soft at the foot and the head
+    return [[q[0], q[1], round(float(h), 4)] for q, h in zip(out, L)]
 def path(x, z):
     """distance to the path, and metres walked at the nearest point"""
     d, i = _tree.query(np.stack([np.ravel(x), np.ravel(z)], 1)); return d.reshape(np.shape(x)), ALONG[i].reshape(np.shape(x))
@@ -21,7 +42,7 @@ def path(x, z):
 def height(x, z):
     x = np.asarray(x, float); z = np.asarray(z, float); d, s = path(x, z); r = np.hypot(x, z); p3 = np.stack([x, 0 * x, z], -1)
     rough = .55 * noise(p3, .13, 2) + .22 * noise(p3, .37, 5)
-    on = _climb(s)
+    on = _climb(s) - under(s, d)
     # the village: nearly flat
     vill = ss(86, 97, z) * ss(46, 30, np.abs(x)); wild = on + 1.1 + .9 * noise(p3, .06, 8) + rough
     side = ss(2.2, 7.5, d); h = on * (1 - side) + side * wild

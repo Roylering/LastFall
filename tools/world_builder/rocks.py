@@ -110,14 +110,17 @@ def flagstone():
         for j in range(n): (P.line([(o[j, 0], .021, o[j, 1]), ((o[j, 0] + o[j + 1, 0]) / 2, .021, (o[j, 1] + o[j + 1, 1]) / 2), (o[j + 1, 0], .021, o[j + 1, 1])], r.uniform(.8, 1.3), (0, 1, 0), lift=.002, taper=False) if np.hypot(*(o[j + 1] - o[j])) > .05 else 0)
         if r.uniform() < .35: a_, b_ = c[k], c[(k + n // 2) % n]; t = np.linspace(.03, r.uniform(.5, .97), 6)[:, None]; w_ = a_ + (b_ - a_) * t + r.normal(0, .02, (6, 2)); P.line(np.c_[w_[:, 0], np.full(6, .021), w_[:, 1]], .9, (0, 1, 0), lift=.002)
     return P
+TREAD, UNDER = .78, .17        # what you see of a step, and what lies hidden under the next one (keeps the joint closed in a curve)
 def stair():
-    """a laid step: one long dressed stone with a clear front edge, 2.7 m"""
-    P = Piece('stair')
-    for i, (x, w, sd) in enumerate(((-.86, .92, 3), (.06, .90, 8), (.93, .84, 15))):
-        q = rock('s', [chunk((0, 0, 0), (w / 2, .15, .27), 6, sd, [((0, 1, 0), .13), ((0, 0, 1), .25), ((0, 0, -1), .25), ((1, 0, 0), w * .485), ((-1, 0, 0), w * .485), ((0, 1, 1), .255)], lo=.95)], 1., 700, sd, k=.012, cuts=.4, lines=1.)
+    """a laid step, 2.7 m wide: three dressed stones side by side on a rough one. Flat on top right to its back edge, so no foot and no eye finds a hole."""
+    P = Piece('stair'); D = TREAD + UNDER
+    for i, (x, w, sd) in enumerate(((-.90, .90, 3), (.03, .92, 8), (.92, .82, 15))):
+        q = rock('s', [chunk((0, 0, 0), (w * .56, .30, D * .58), 9, sd, [((0, 1, 0), .19), ((0, -1, 0), .20), ((0, 0, 1), D / 2 + (.0, .012, -.008)[i]), ((0, 0, -1), D / 2), ((1, 0, 0), w * .5 - .006), ((-1, 0, 0), w * .5 - .006), ((0, 1, 1), (.19 + D / 2) / 2 ** .5 - .014)], lo=.97)], 1., 900, sd, k=.010, cuts=.4, lines=1.)
         for a in q.s['paint']: a['c'][:, 3] = 0.
-        P.add(q, (x, 0, 0), turn('y', [1.5, -1, 1][i]))
-    return P
+        P.add(q, (x, 0, 0))
+    q = rock('s', [chunk((0, 0, 0), (1.36, .20, D * .5), 6, 21, [((0, 1, 0), .10), ((0, -1, 0), .16), ((0, 0, 1), D / 2 - .05), ((0, 0, -1), D / 2 - .02), ((1, 0, 0), 1.30), ((-1, 0, 0), 1.30)], lo=.97)], 2.7, 300, 21, k=.006, cuts=0., lines=0.)      # behind the joints
+    for a in q.s['paint']: a['c'][:, 3] = 0.
+    P.add(q, (0, .055, 0)); return P
 def lighter(p, share=.26):
     """the same rock for a distance: a quarter of the faces, no inner lines"""
     import fast_simplification as fs
@@ -135,5 +138,5 @@ if __name__ == '__main__':
     for f in (slab, block, split, cluster):
         t = time.time(); p = centred(f()); save(Path(__file__).resolve().parent / 'out' / f'{p.name}_low.glb', lighter(p)); pts[p.name] = np.vstack([a['v'][::3] for a in p.s['paint']]); pts[p.name + '_id'] = np.concatenate([np.full(len(a['v'][::3]), i) for i, a in enumerate(p.s['paint'])]); save(Path(__file__).resolve().parent / 'out' / f'{p.name}.glb', p); lo, hi = p.bounds(); print(p.name, p.tris(), np.round(hi - lo, 2), round(time.time() - t, 1), 's')
     for f in (flagstone, stair): p = centred(f()); save(Path(__file__).resolve().parent / 'out' / f'{p.name}.glb', p); print(p.name, p.tris(), np.round(p.bounds()[1], 3))
-    import json; json.dump({'flagstone': float(centred(flagstone()).bounds()[1][1])}, open(Path(__file__).parent / 'out/flat.json', 'w'))
+    import json; t = centred(stair()); v = np.vstack([a['v'] for a in t.s['paint']]); z1 = t.bounds()[1][2]; top = v[(np.abs(v[:, 2]) < .3) & (v[:, 1] > .8 * v[:, 1].max())]; json.dump({'flagstone': float(centred(flagstone()).bounds()[1][1]), 'stair': float(np.median(top[:, 1])), 'stair_back': float(z1 - TREAD / 2)}, open(Path(__file__).parent / 'out/flat.json', 'w'))
     np.savez(Path(__file__).parent / 'out/points.npz', **pts)        # the placing code measures with these

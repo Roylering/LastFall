@@ -3,8 +3,9 @@ Same seed, same map. Change a number here and run tools/build_world.py."""
 import json
 from rockwork import *
 from land import *
-from land import _climb
+from land import _climb, under
 S = np.random.default_rng(2026)
+FLATS = json.load(open(Path(__file__).parent / 'out/flat.json'))       # heights of the flat faces, measured on the stones (rocks.py)
 ITEMS = []; ANIMALS = []; SMALL = {}          # ITEMS: single pieces. SMALL: plants by the hundred, drawn together
 def ground(x, z): return float(height(np.array(float(x)), np.array(float(z))))
 def put(piece, x, z, turn_=0., size=1., group='Village', solid=None, y=None, tilt=(0, 0), mirror=False, sink=0., stretch=1.):
@@ -70,15 +71,17 @@ def way():
     put('gate', .0, 92.0, 0, group='Path', solid=['two', 2.35, .34]); put('great_cedar', -7.4, 82.0, 20, 1.0, group='Forest', solid=['c', 1.5], sink=.1)
     for x, z, a in ((-3.4, 93.4, 0), (3.4, 93.4, 0), *[beside(m, sd) for m, sd in ((52, 1), (72, -1), (92, 1), (111, 1), (131, -1), (148, 1), (140.5, 1), (158, -1))]): put('lantern', x, z, a, group='Path', solid=['c', .4])
     put('jizo', 29.0, 64.8, -118, group='Path', solid=['c', .7]); put('signpost', 21.7, 69.6, 40, group='Path', solid=['c', .25])
-    HL = height(LINE[:, 0], LINE[:, 1]); w = Work(31)      # stairs: laid stones with a clear front edge, a kerb of rocks on both sides
-    for s0, s1 in ((s_of(2) - 1.0, s_of(3) - 1.0), (s_of(12) + .5, s_of(13) + 3.5)):
-        h0, h1 = float(np.interp(s0, ALONG, HL)), float(np.interp(s1, ALONG, HL)); up = h1 > h0; n = int(round(abs(h1 - h0) / .20)); rise = abs(h1 - h0) / n; q = np.linspace(s0, s1, 600); hq = np.interp(q, ALONG, HL)
-        for i in range(n):
-            y = min(h0, h1) + rise * (i + .5); k = np.abs(ALONG - q[np.abs(hq - y).argmin()]).argmin(); p = LINE[k]; d = unit(LINE[min(k + 4, len(LINE) - 1)] - LINE[max(k - 4, 0)]) * (1 if up else -1); a = np.degrees(np.arctan2(-d[0], -d[1])); o = put('stair', p[0], p[1], a + S.normal(0, 1.2), 1., 'Path', y=y + rise * .5 - .166, mirror=S.uniform() < .5); o['step'] = 1
+    w = Work(31)      # stairs: every tread as deep as a step and reaching under the next one, a kerb of rocks on both sides
+    for foot, head, h0, h1, n in STAIRS:
+        up = 1 if head > foot else -1; rise = (h1 - h0) / n
+        for i in reversed(range(n)) if up < 0 else range(n):      # from the village on, so an extra step at the end moves nothing else
+            if i == 0 and up < 0: kept = S.bit_generator.state
+            s_ = foot + up * (i + .5) * TREAD; p, q = (np.array([np.interp(s_ + e, ALONG, LINE[:, 0]), np.interp(s_ + e, ALONG, LINE[:, 1])]) for e in (0, .1)); d = unit(q - p) * up; a = np.degrees(np.arctan2(-d[0], -d[1])); c = p + d * FLATS['stair_back']
+            S.normal(); o = put('stair', c[0], c[1], a, 1., 'Path', y=h0 + rise * (i + 1) - FLATS['stair'], mirror=S.uniform() < .5); o['step'] = 1
             for sg in (-1, 1): e = p + np.array([-d[1], d[0]]) * sg * S.uniform(1.72, 1.95); w.place('block', e, S.choice(['a', 'b', 'c']), S.uniform(0, 360), S.uniform(.57, .74), .45, 20)
-    rocks(w, 'Path')
+    S.bit_generator.state = kept; rocks(w, 'Path')
 # ---------- arena ----------
-FLAG = .008; TOP = json.load(open(Path(__file__).parent / 'out/flat.json'))['flagstone']
+FLAG = .008; TOP = FLATS['flagstone']
 def arena():
     w = Work(5); w.cliff(24, 348); rocks(w, 'Arena rocks')
     P = lambda a, r: (r * np.sin(np.radians(a)), r * np.cos(np.radians(a)))
@@ -183,6 +186,6 @@ def forest():
     for _ in range(260): a, r = S.uniform(0, 6.28), S.uniform(11.5, 18.6); (small('grass_dry', r * np.cos(a), r * np.sin(a), S.uniform(.5, .95)) if S.uniform() < .5 else small(S.choice(['leaves_red', 'leaves_brown']), r * np.cos(a), r * np.sin(a), S.uniform(.7, 1.3), 1., y=.012))
 if __name__ == '__main__':
     village(); way(); arena(); forest()
-    flat = [i for i in ITEMS if i.get('flat')]; print('highest paving inside the duel circle: %.1f cm' % (100 * max(i['at'][1] + TOP * abs(np.linalg.norm(np.array(i['basis'])[3:6])) for i in flat))); rk = [i for i in ITEMS if i['piece'] in PTS and not i.get('step') and not i.get('flat')]; json.dump(dict(items=ITEMS, animals=ANIMALS, small=SMALL, path=LINE[::6].round(2).tolist()), open(Path(__file__).parent / 'out/layout.json', 'w'))
+    flat = [i for i in ITEMS if i.get('flat')]; print('highest paving inside the duel circle: %.1f cm' % (100 * max(i['at'][1] + TOP * abs(np.linalg.norm(np.array(i['basis'])[3:6])) for i in flat))); rk = [i for i in ITEMS if i['piece'] in PTS and not i.get('step') and not i.get('flat')]; json.dump(dict(items=ITEMS, animals=ANIMALS, small=SMALL, path=LINE[::6].round(2).tolist(), stairs=[even_line(k) for k in range(len(STAIRS))]), open(Path(__file__).parent / 'out/layout.json', 'w'))
     from collections import Counter
     print(len(ITEMS), dict(Counter(i['piece'] for i in ITEMS))); print('small', {k: len(v) for k, v in SMALL.items()}); bad = floating(rk); print('moved off the way:', OPENED); print('floating stones:', len(bad), bad[:5]); print('rock copies from 4 masters:', len(rk) + sum(1 for i in ITEMS if i.get('step') or i.get('flat')))

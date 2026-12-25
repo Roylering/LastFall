@@ -7,10 +7,12 @@ const S = preload("res://scripts/settings.gd")
 const Wayfarer = preload("res://journey/wayfarer.gd")
 
 const START := Vector3(0.0, 0.0, 128.0)
-const WALK := 2.1                # metres per second
+const WALK := 1.7                # metres per second: a calm, long walk
 const RUN := 5.0
-const QUICKEN := 7.0             # metres per second, every second
-const SLOW := 11.0
+const WALK_STAIRS := 1.5         # one tread a step
+const RUN_STAIRS := 3.7          # two treads a step
+const TURN := 11.3               # how briskly he turns to a new direction
+const TURN_MOST := 8.0           # radians per second
 const STEEP := 0.80              # he does not climb ground steeper than this (metres up for each metre forward)
 const RING := S.ARENA_RADIUS     # crossing this circle starts the duel
 
@@ -26,6 +28,9 @@ var player: Node3D
 var rival: Node3D
 var velocity := Vector3.ZERO
 var facing := 0.0
+var aim := 0.0                   # the way he was last told to go; after a short tap he still finishes the turn
+var spin := 0.0                  # radians per second
+var pull := 0.0                  # metres per second, every second
 var spot := Vector3.ZERO         # where he stands on the map; y is the ground under him
 var walked := 0.0
 var trunk: AnimatableBody3D      # the space he takes up
@@ -81,9 +86,12 @@ func to_village() -> void:
 
 ## Puts him somewhere on the road
 func place(at: Vector3, face: float) -> void:
-	spot = Vector3(at.x, world.height(at.x, at.z), at.z)
+	spot = Vector3(at.x, world.slope(at.x, at.z), at.z)
 	facing = face
 	velocity = Vector3.ZERO
+	aim = face
+	spin = 0.0
+	pull = 0.0
 	player.position = spot
 	player.rotation.y = facing
 	trunk.position = spot
@@ -139,11 +147,13 @@ func advance(dt: float) -> void:
 		hurry = Input.is_action_pressed("run")
 	match stage:
 		Stage.TITLE:
+			pose_him(dt)
 			eye.follow(dt)
 			if use_input and wish.length() > 0.5:
 				set_out()
 		Stage.ROAD:
 			_travel(dt)
+			pose_him(dt)
 			_watched_by_ganzo(dt)
 			eye.follow(dt)
 			if Vector2(spot.x, spot.z).length() < RING:
@@ -162,24 +172,31 @@ var eye_done := false
 
 # --- Walking ---
 
+## Speed and direction both ease in and out: he has weight, but he answers at once.
 func _travel(dt: float) -> void:
-	var goal := RUN if hurry else WALK
+	var goal := lerpf(RUN, RUN_STAIRS, player.model.climbing) if hurry else lerpf(WALK, WALK_STAIRS, player.model.climbing)
 	var way := Vector3(wish.x, 0, -wish.y).rotated(Vector3.UP, eye.yaw)
 	var strength := minf(wish.length(), 1.0)
 	var pace := velocity.length()
-	if player.model.climbing > 0.3:
-		goal = 2.8 if hurry else 1.75       # one step at a time
-	var turned := 0.0
 	if strength > 0.15:
-		var want := atan2(-way.x, -way.z)
-		var off := angle_difference(facing, want)
-		var most := lerpf(8.0, 4.6, smoothstep(WALK, RUN, pace)) * dt
-		turned = clampf(off * (1.0 - exp(-dt * 11.0)), -most, most)
-		facing = wrapf(facing + turned, -PI, PI)
+		aim = atan2(-way.x, -way.z)
+	var off := angle_difference(facing, aim)
+	if strength > 0.15:
 		goal *= strength * clampf(cos(off) * 1.25, 0.0, 1.0)      # he turns first, then goes
 	else:
 		goal = 0.0
-	pace = move_toward(pace, goal, (QUICKEN if goal > pace else SLOW) * dt)
+	# Two springs without any bounce, worked out exactly so that the frame rate makes no difference
+	var turned := _ease(-off, spin, TURN, dt)
+	var most := TURN_MOST * dt
+	var by := clampf(turned.x + off, -most, most)
+	spin = clampf(turned.y, -TURN_MOST, TURN_MOST)
+	facing = wrapf(facing + by, -PI, PI)
+	var eased := _ease(pace - goal, pull, lerpf(10.0, 6.0, smoothstep(WALK, RUN, maxf(pace, goal))), dt)
+	pace = maxf(goal + eased.x, 0.0)
+	pull = eased.y
+	if goal == 0.0 and pace < 0.03:
+		pace = 0.0
+		pull = 0.0
 	var ahead := Vector3(-sin(facing), 0, -cos(facing))
 	var before := spot
 	_move(ahead * pace * dt)
@@ -190,9 +207,21 @@ func _travel(dt: float) -> void:
 	player.position = Vector3(spot.x, player.position.y, spot.z)
 	player.rotation.y = facing
 	var m: Node3D = player.model
-	m.speed = gone.length() / maxf(dt, 0.0001)
+	# When a wall stops him at once, his legs and arms still need a moment to come to rest
+	m.speed = maxf(gone.length() / maxf(dt, 0.0001), m.speed - 25.0 * dt)
 	m.heading = gone.normalized() if gone.length() > 0.0001 else ahead
-	m.turning = lerpf(m.turning, turned / maxf(dt, 0.0001), 1.0 - exp(-dt * 8.0))
+	m.turning = spin
+
+## A spring that never swings over: how far off it still is after dt, and how fast it moves
+func _ease(off: float, rate: float, stiff: float, dt: float) -> Vector2:
+	var c := rate + stiff * off
+	var fade := exp(-stiff * dt)
+	return Vector2((off + c * dt) * fade, (rate - stiff * c * dt) * fade)
+
+## He is moved first and posed afterwards, in the same frame; the other way round his legs come one frame late
+func pose_him(dt: float) -> void:
+	if player.model.roaming:
+		player.model._process(dt)
 
 ## Slides along whatever is in the way and does not climb steep banks
 func _move(step: Vector3) -> void:
@@ -214,7 +243,7 @@ func _move(step: Vector3) -> void:
 		step -= wall * minf(step.dot(wall), 0.0)
 		trunk.position += wall * 0.0015
 	var p: Vector3 = world.keep_in(trunk.position)
-	spot = Vector3(p.x, world.height(p.x, p.z), p.z)
+	spot = Vector3(p.x, world.slope(p.x, p.z), p.z)       # body and camera glide over stairs; the feet find the steps
 	trunk.position = spot
 
 func _not_up_a_bank(step: Vector3) -> Vector3:

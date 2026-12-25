@@ -34,8 +34,10 @@ func say(ok: bool, what: String) -> void:
 		failed += 1
 
 func step() -> void:
-	game.advance(DT)
-	m._process(DT)
+	game.advance(DT)                  # on the road this poses him too
+	if not m.roaming:
+		m.set_process(false)
+		m._process(DT)
 
 func _nearest(p: Vector3) -> int:
 	var best := 0
@@ -123,11 +125,13 @@ func test_feet() -> void:
 		var w := {"slide": 0.0, "slide_at": 0.0, "deep_how": "", "above_how": "", "deep": 0.0, "deep_at": 0.0, "above": 0.0, "above_at": 0.0, "jump": 0.0, "jump_at": 0.0, "n": 0, "bad": 0, "all": 0, "sunk": 0, "sunk_planted": 0}
 		var last := {}
 		var time := _on_road(r, func(t):
+			if not m.roaming:
+				return
 			for k in ["L", "R"]:
 				var f: Dictionary = m.feet[k]
 				var p := _foot(k)
 				var gaps := p.map(func(q): return q.y - game.world.height(q.x, q.z))
-				if f.swing < 0.0:
+				if f.swing < 0.0 and f.get("loose", 0.0) < 0.004:
 					w.n += 1
 					var touch: float = minf(minf(gaps[0], gaps[1]), gaps[2])
 					if touch > w.above:
@@ -141,6 +145,8 @@ func test_feet() -> void:
 							s = 0.0
 						if s > 0.15:
 							w.bad += 1
+							if s > 0.4:
+								print("        %.2f %s stance %.2f slide %.2f roll %.0f at %s climb %.2f haste %.2f spin %.1f sink %.3f" % [t, k, f.stance, s, f.roll[2], f.at, m.rising, m.haste, m.turning, m.sink])
 						if s > w.slide:
 							w.slide = s
 							w.slide_at = t
@@ -164,7 +170,7 @@ func test_feet() -> void:
 						w.jump = j
 						w.jump_at = t
 				last[k + "j"] = ankle)
-		say(w.bad * 300 <= w.n, "%s (%.0f s): fastest slide of a planted foot %.2f m/s at %.1f s, %d of %d moments over 0.15" % [r[0], time, w.slide, w.slide_at, w.bad, w.n])
+		say(w.bad * 300 <= w.n and w.slide < 0.6, "%s (%.0f s): fastest slide of a planted foot %.2f m/s at %.1f s, %d of %d moments over 0.15" % [r[0], time, w.slide, w.slide_at, w.bad, w.n])
 		say(w.sunk_planted == 0 and w.sunk * 200 <= w.all and w.deep < 0.12, "     more than 30 mm in ground or stone: %d moments standing, %d stepping, of %d; deepest %.0f mm at %.1f s  %s" % [w.sunk_planted, w.sunk - w.sunk_planted, w.all, w.deep * 1000.0, w.deep_at, w.deep_how if w.deep > 0.035 else ""])
 		say(w.above < 0.10, "     highest planted foot above it %.0f mm at %.1f s  %s" % [w.above * 1000.0, w.above_at, w.above_how if w.above > 0.035 else ""])
 		say(w.jump < 0.42, "     biggest move of a foot in one picture %.0f mm at %.1f s" % [w.jump * 1000.0, w.jump_at])
@@ -178,7 +184,7 @@ func test_body() -> void:
 				var key := "%s in %s" % [o[0], o[1]]
 				if not worst.has(key) or worst[key][0] < o[2]:
 					worst[key] = [snappedf(o[2], 0.001), snappedf(t, 0.1)]
-	for r in [_roads()[0], _roads()[1]]:
+	for r in _roads():
 		worst.clear()
 		_on_road(r, watch)
 		say(worst.is_empty(), "%s: %s" % [r[0], "nothing" if worst.is_empty() else str(worst)])
