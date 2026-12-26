@@ -121,7 +121,7 @@ func _blend(_want: String, _k: float) -> void:
 	animate(get_process_delta_time())
 
 func animate(dt: float) -> void:
-	if fighter.duel.phase == fighter.duel.Phase.PLANNING:
+	if fighter.duel.phase == fighter.duel.Phase.CALM:
 		dt *= fighter.S.PAUSE_TIME_SCALE
 	var st = fighter.State
 	# Before the duel, and after winning it, he stands with the sword in its scabbard.

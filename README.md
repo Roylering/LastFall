@@ -1,6 +1,6 @@
 # Last Fall
 
-A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. This build has its first small world: you start in a village, walk through the forest behind it, and meet Ganzo, a giant with an iron club, in the ruined fort yard among the trees. He can wear six armors, each with its own fit, protection and weight. Sounds are placeholders.
+A fallen soldier, forgotten after vanishing in battle, fights duels to win back his title. This build has its first small world: you start in a village, walk through the forest behind it, and meet Ganzo, a giant with an iron club, in the ruined fort yard among the trees. He can wear six armors, each with its own fit, weight, footwear and way of fighting, and take three of twelve skills into the duel.
 
 ## Play it
 
@@ -18,17 +18,18 @@ Only the duel, in the old practice arena with the columns: open `main.tscn` and 
 | Action | Keyboard and mouse | Gamepad |
 | --- | --- | --- |
 | Walk | W A S D | Left stick |
-| Run (on the road) | Hold Shift | Press the left stick |
+| Run (on the road), as long as his breath lasts | Hold Shift | Press the left stick |
 | Look around (on the road) | Mouse | Right stick |
 | Change armor (on the road and before the duel) | C; A and D choose, X changes the style, mouse turns him, Enter closes | |
+| Choose three skills (on the road and before the duel) | T; mouse or A D W S and Space, Enter closes | D-pad down |
 | Pause, list of keys | Esc or H | |
 | Frame counter on or off | F3 | |
-| Light attack (3-hit combo) | Left click or J | X / Square |
+| Light blows, in a row | Left click or J | X / Square |
 | Guard (hold), parry (tap just before a hit) | Right click or K | LB / L1 |
 | Dodge | Space | B / Circle |
-| Freeze time, then release the queue | Tab | RB / R1 |
-| Queue Heavy Cut, Dash Strike, Potion | 1, 2, 3 or click | X, Y, A |
-| Undo the last queued move | Q or Backspace | B |
+| His three skills | 1, 2, 3 | Hold RB / R1 and press X, Y, A |
+| Drink from the gourd | 4 | Hold RB / R1 and press B |
+| Calm look: time crawls, skills explain themselves | Tab | Tap RB / R1 |
 | Start | Enter | Start |
 | Duel again | R | Back or Start |
 
@@ -54,6 +55,7 @@ Press **C** in the village. For now he may wear everything, so you can try it al
 
 ## The road
 
+- He can run about 70 metres in his road clothes, then he jogs until his breath is back. A stroke of ink beside him shows it. Every armor breathes differently: see the wardrobe.
 - About 175 metres: 102 seconds walking (1.7 m/s), 36 running (5 m/s).
 - On stairs he takes one step at a time walking and two when running.
 - The duel begins where you step onto the duelling ground, 11 metres from its middle. Both men wait until you press Enter or strike.
@@ -77,8 +79,10 @@ Press F3 and read the frames per second in three places: where you start, at the
 - **Gold flash:** the attack can be guarded or parried. **Red flash:** it can only be dodged.
 - **Parry:** press Guard within 0.20 s before the hit. You take no damage, gain 60 gauge, and throw the rival open. Your next hit within 1.3 s is a riposte (x1.75 damage).
 - Pressing Guard again within 0.45 s only guards, so mashing does not parry.
-- **Gauge:** three segments. Each queued move costs one.
-- **Interrupted queue:** the remaining moves are lost, but their gauge is kept.
+- **Gauge:** three segments. Hits, parries and clean dodges fill it; skills cost one, two or three.
+- **Skills** start at once, in real time. Before the duel you pick three of twelve (T). They are Open, Break or Close. A skill that follows a lower beat in time is *linked*: quicker, with an extra. Its slot glows gold. Open, Break, Close in a row: the Close costs one less. The end of a light string, a parry and a clean dodge count as an Open.
+- **Calm look (Tab):** time runs on at 6 %, for six seconds at most.
+- **Every armor has its own way of fighting.** Its name and hint are in the wardrobe and on the screen when the duel begins. All of it, with the reasons: `docs/Combat_design.md`.
 - **Stagger:** a full meter means 3 seconds stunned and x1.5 damage taken. This applies to you too.
 - Ganzo can also parry light attacks, and he learns to guard if you mash.
 
@@ -102,7 +106,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 | `PARRY_WINDOW` | Higher makes parrying easier (0.20 now) |
 | `RIVAL_HP` | Longer or shorter duels |
 | `RIVAL_WAIT` | How long the rival waits between attacks |
-| `PAUSE_TIME_SCALE` | 0 is a full stop; 0.05 is slow motion |
+| `PAUSE_TIME_SCALE` | How fast the duel runs on during the calm look (0.06) |
 
 ## Files
 
@@ -120,11 +124,14 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/scripts/settings.gd`: all numbers and moves
 - `game/scripts/armory.gd`: **every number of his armor**, what is unlocked, its story
 - `game/journey/wardrobe.gd`: the page where he changes
+- `game/journey/breath.gd`: how long he can run (numbers: `armory.gd`, `breath_of`)
+- `game/scripts/skills.gd`: **his twelve skills**; `game/scripts/loadout.gd`: the tree where he picks three
+- `game/scripts/brush.gd`: brush strokes, paper and seals for everything on the screen; `skill_sign.gd`: how one skill is drawn
 - `game/characters/armor/`: one 3D model per armor; `tools/armor_builder/` builds them from code, one file each
 - `game/scripts/controls.gd`: key bindings
 - `game/scripts/fighter.gd`: rules shared by both fighters
-- `game/scripts/player.gd`, `game/scripts/rival.gd`: input, and the rival's decisions
-- `game/scripts/duel.gd`: match flow, freeze and queue
+- `game/scripts/player.gd`: input, skills, the chain, what his armor's style changes. `game/scripts/rival.gd`: the rival's decisions and memory
+- `game/scripts/duel.gd`: match flow, the calm look, everything that flies
 - `game/characters/ronin.glb`: the ronin's 3D model with its skeleton
 - `game/scripts/ronin_moves.gd`: **how he moves**: every pose and its timing, in plain numbers
 - `game/scripts/ronin_faces.gd`: **his facial expressions**: what each one is made of, and which move uses which
@@ -135,6 +142,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/scripts/fighter_model.gd`: what every character model shares
 - `game/scripts/hud.gd`, `arena.gd`, `duel_camera.gd`, `effects.gd`, `sounds.gd`: presentation
 - `game/tests/tests.tscn`: rule checks and simulated duels
+- `game/tests/skill_test.tscn`: every rule of skills, chain, flying things, calm look and armor styles; `breath_test.tscn`: his breath; `keys_test.tscn`: real key presses; `ui_pictures.tscn -- <folder>`: pictures of all screens (needs a screen)
 
 ## His facial expressions
 
@@ -155,7 +163,7 @@ He has 30 expressions. Each move wears its own, he blinks by himself, and he bre
 `game/tests/animation_check.tscn` plays every move at 120 frames per second, also cut off halfway, and lists anything touching his body, clothes or the floor.
 
 - Numbers: `godot --headless --path game res://tests/animation_check.tscn` (add `-- --quick` to skip the interrupted moves)
-- Film strips: `godot --path game res://tests/animation_check.tscn -- --pictures=C:/some/folder --only=heavy_cut`
+- Film strips: `godot --path game res://tests/animation_check.tscn -- --pictures=C:/some/folder --only=falling_bell`
 - Close-ups of his face: add `--faces` to the film strip command
 - Ganzo instead of the ronin: add `--who=ganzo`
 
@@ -177,3 +185,7 @@ To change its taste, edit the lists in that file in plain words.
 - The title font, the signs in the wardrobe and the names on the paper coat: Yuji Boku by the Yuji Project Authors, SIL Open Font License. `game/journey/font/LICENSE.txt`
 
 Everything else was made for this game.
+
+## Sound credits
+
+Every recording in the game is CC0 (public domain): no credit is owed. Ten packs are marked "mirror only" in the credits (16, 17, 19, 29, 30, 31, 42, 46, 47, 49): a mirror calls them CC0, but their own page could not be read by machine. **Open those ten pages once before the game is sold.** We thank the people who gave them all the same, first of all Ben Jaszczak and Brian Nelson of Still North Media (the katana), Versilian Studios (drums, bells, woods), qubodup, OwlishMedia, Kenney, Brandon Morris, artisticdude, Vehicle, rubberduck, AntumDeluge, Thimras, syncopika, isaiah658. The full list with links: `game/audio/CREDITS.md` and `docs/Sound_plan.md`.

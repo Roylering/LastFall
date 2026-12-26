@@ -7,7 +7,7 @@ extends RefCounted
 # Where each number sits in a pose list
 enum { HIP = 0, HYAW = 3, TWIST = 4, LEAN = 5, ROLL = 6, LOOK = 7, NOD = 8, GRIP = 9, POLE_R = 12, POLE_L = 15, FOOT_L = 18, FOOT_R = 23,
 	FREE = 28, LEFT = 29, LEFT_POLE = 32, FLIP = 35, SHEATHED = 36, RIGHT = 37,
-	HPITCH = 40, RIGHT_FREE = 41, DRAWING = 42, GOURD = 43, BLADE_Q = 44, LEFT_Q = 48, RIGHT_Q = 52, PULLED = 56, SPIN = 57, SIZE = 58 }
+	HPITCH = 40, RIGHT_FREE = 41, DRAWING = 42, GOURD = 43, BLADE_Q = 44, LEFT_Q = 48, RIGHT_Q = 52, PULLED = 56, SPIN = 57, HOLD = 58, SIZE = 59 }
 
 # What differs between characters (see ganzo_body.gd)
 var right_on_handle := 0.055    # where the hands sit along the handle, from its middle
@@ -28,6 +28,10 @@ const GUARD_OUT := Vector3(0.8321, 0.5547, 0)
 const BLADE_OUT := 0.70        # pulled this far, the tip has left the scabbard
 const WRIST_ROLL := 0.95        # radians
 const PASSES := 7
+const HOLD_AT := 0.200           # where his left hand holds the scabbard: metres from the middle of the handle, just under the guard
+const HOLD_ROLL := 0.35         # radians his fist is rolled around it, so that the wrist clears his coat
+const FIST_ROOM := 0.040        # from the middle of that fist to its fingers, and a little air
+const HOLD_OUT := Vector3(0.03, 0.0, 0.01)     # his grip draws the scabbard this far off his hip: room for the fingers
 
 var skeleton: Skeleton3D
 var id := {}                    # bone name -> index
@@ -42,6 +46,10 @@ var hand_c := {}                # wrist to the middle of the fist
 var sword_rest: Basis
 var sword_at := Vector3.ZERO
 var sword_basis := Basis()
+var scabbard_lag := 1.0         # share of the way the scabbard swings to its new place in this picture; 1 = at once (set by wayfarer.gd)
+var scabbard_at := Vector3.INF  # seen from his hips
+var scabbard_turn := Quaternion()
+var scabbard_goal := Quaternion()
 var off_handle := 0.0           # how far a hand is from where it should hold (for the checker)
 
 func setup(s: Skeleton3D) -> void:
@@ -110,6 +118,8 @@ func pack(d: Dictionary) -> PackedFloat32Array:
 	v[GOURD] = d.get("gourd", 0.0)
 	v[PULLED] = d.get("pulled", 0.9)
 	v[SPIN] = d.get("spin", 0.0)
+	# His left hand is closed around the scabbard until the tip of the sword has left it, unless the pose says otherwise
+	v[HOLD] = d.get("hold", 1.0 if v[FREE] > 0.5 and (v[SHEATHED] > 0.5 or (v[DRAWING] > 0.5 and v[PULLED] < 0.8)) else 0.0) if has_scabbard else 0.0
 	var left: Dictionary = d.get("left", {"at": [0.28, -0.25, 0.22], "dir": [0.1, -0.8, 0.5], "thumb": [-0.2, 0.5, 0.8]})
 	_torso(v)
 	_put(v, LEFT_POLE, v3(left.get("pole", [0.8, -0.4, -0.8])))
@@ -149,6 +159,13 @@ func scabbard_line() -> Array:
 	var b: Basis = rot[id.saya]
 	var o: Vector3 = pos[id.saya]
 	return [o + b * (Vector3(0.0914, 1.1205, 0.1678) - rest[id.saya]), (b * Vector3(0.3242, -0.7649, -0.5567)).normalized()]
+
+## His left hand around the scabbard: [middle of the fist, turn of the hand]. The scabbard goes through the fist as the handle
+## does in a fight: thumb toward the guard, palm toward his body, knuckles down and forward.
+func holding() -> Array:
+	var l := scabbard_line()
+	var knuckles: Vector3 = (rot[id.saya] * Vector3(0.3, -0.9, 0.6)).rotated(l[1], HOLD_ROLL)
+	return [l[0] + l[1] * HOLD_AT, frame(-l[1], knuckles) * frame(hand_z.L, hand_u.L).transposed()]
 
 ## The part of the blade past this plane is inside the scabbard and must not be seen.
 func scabbard_mouth(v: PackedFloat32Array) -> Vector4:
@@ -222,7 +239,7 @@ func solve(v: PackedFloat32Array, hair: Basis = Basis()) -> void:
 	_build_boxes()
 	_fit_boxes()
 	_swing_skirt()
-	_swing_scabbard()
+	_swing_scabbard(smoothstep(0.0, 1.0, clampf(v[HOLD], 0.0, 1.0)))
 	_arms_and_sword(v)
 	for i in rot.size():
 		var p := parent[i]
@@ -301,11 +318,8 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 	var away := clampf(v[RIGHT_FREE], 0.0, 1.0)     # right hand has let go of the sword
 	var drawing := clampf(v[DRAWING], 0.0, 1.0)     # sword is sliding out of the scabbard
 	var left := from + chest * get3(v, LEFT)
-	if fit.belt != Vector3.ZERO:              # a wider or a slimmer waist: the hand that holds the scabbard goes with it
-		var mouth := scabbard_line()
-		var fist_at: Vector3 = left + chest * get_q(v, LEFT_Q) * frame(hand_u.L, hand_z.L).transposed() * hand_c.L - rot[id.hips] * -fit.belt * 1.0
-		var near: float = (fist_at - mouth[0] - mouth[1] * clampf((fist_at - mouth[0]).dot(mouth[1]), 0.0, 0.5)).length()
-		left += rot[id.hips] * fit.belt * (1.0 - smoothstep(0.05, 0.14, near))
+	var hold := smoothstep(0.0, 1.0, clampf(v[HOLD], 0.0, 1.0))     # left hand is closed around the scabbard
+	var clasp := holding() if hold > 0.0 else []
 	var right := from + chest * get3(v, RIGHT)
 	var pole := {"R": chest * get3(v, POLE_R), "L": (chest * get3(v, POLE_L)).lerp(chest * get3(v, LEFT_POLE), free)}
 	if drawing > 0.0:         # while the blade is in the scabbard it follows it exactly
@@ -333,8 +347,12 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 			var wrist: Vector3 = grip + blade.x * on - hand * hand_c[k]
 			if loose > 0.0:
 				var fb := chest * get_q(v, LEFT_Q if k == "L" else RIGHT_Q) * frame(hand_u[k], hand_z[k]).transposed()
+				var to := left if k == "L" else right
+				if k == "L" and hold > 0.0:
+					fb = fb.orthonormalized().slerp((clasp[1] as Basis).orthonormalized(), hold)
+					to = to.lerp(clasp[0] - clasp[1] * hand_c.L, hold)
 				hand = hand.orthonormalized().slerp(fb.orthonormalized(), smoothstep(0.0, 1.0, loose))
-				wrist = wrist.lerp(left if k == "L" else right, loose)
+				wrist = wrist.lerp(to, loose)
 			want[k] = wrist
 			_arm(k, wrist, hand, pole[k])
 		off_handle = 0.0
@@ -384,7 +402,7 @@ func _arms_and_sword(v: PackedFloat32Array) -> void:
 					spin += (blade.x * t).cross(o) / (t * t)
 					push += o * 0.25
 		grip += push.limit_length(0.12)
-		left += push_left.limit_length(0.12)
+		left += push_left.limit_length(0.12) * (1.0 - hold)      # what holds the scabbard goes where the scabbard goes
 		right += push_right.limit_length(0.12)
 		if spin.length() > 0.0001:
 			blade = Basis(spin.normalized(), minf(spin.length(), 0.5)) * blade
@@ -442,13 +460,16 @@ func weapon_radius(_t: float) -> float:
 	return 0.010
 
 ## The scabbard hangs from his sash. It swings away from the leg instead of cutting through the trousers.
-func _swing_scabbard() -> void:
+func _swing_scabbard(hold := 0.0) -> void:
 	_child("saya", rot[id.hips])
-	pos[id.saya] += rot[id.hips] * fit.belt
+	pos[id.saya] += rot[id.hips] * (fit.belt + HOLD_OUT * hold)
 	if not has_scabbard:
 		return
 	var o: Vector3 = pos[id.saya]
 	var down: Vector3 = rot[id.hips] * Vector3(0.3242, -0.7649, -0.5567)
+	if scabbard_lag < 1.0 and scabbard_at != Vector3.INF:      # it is looked for from where it was, so it never changes to the other side of his knee
+		rot[id.saya] = rot[id.hips] * Basis(scabbard_goal.slerp(Quaternion(), maxf(0.25, scabbard_lag * scabbard_lag)))
+		down = rot[id.saya] * Vector3(0.3242, -0.7649, -0.5567)
 	var slid := Vector3.ZERO
 	for n in 12:
 		var spin := Vector3.ZERO
@@ -476,7 +497,39 @@ func _swing_scabbard() -> void:
 		var turn_by := Basis(spin.normalized(), minf(spin.length(), 0.25))
 		down = turn_by * down
 		rot[id.saya] = turn_by * rot[id.saya]
+	# A hard skirt plate that swings out, or a knee that comes up high, takes the hand on the scabbard along with it
+	if hold > 0.0:
+		var aside := Vector3.ZERO
+		for n in 4:
+			var out := Vector3.ZERO
+			for b in boxes:
+				if b[4] == "skirt":
+					var d := _depth(o + aside + down * (HOLD_AT - 0.146), b, FIST_ROOM)
+					if d.w > 0.0:
+						out += b[5] * (d.w * d.w / (d.w + 0.020)) * maxf(Vector3(d.x, d.y, d.z).dot(b[5]), 0.25)      # it meets him softly, not at once
+				elif b[4] == "thighL":
+					var d := _depth(o + aside + down * (HOLD_AT - 0.146), b, -0.040)
+					if d.w > 0.0:
+						out += Vector3(d.x, 0, d.z) * (d.w * d.w / (d.w + 0.020))
+			aside += out * 0.6
+		o += aside.limit_length(0.09) * hold
 	pos[id.saya] = o
+	if scabbard_lag < 1.0:                # on the road it swings aside with a little weight, and his hand with it
+		var hips: Basis = rot[id.hips]
+		var at_: Vector3 = hips.inverse() * (o - pos[id.hips])
+		var turn_ := (hips.inverse() * (rot[id.saya] as Basis)).orthonormalized().get_rotation_quaternion()
+		scabbard_goal = turn_
+		if scabbard_at == Vector3.INF:
+			scabbard_at = at_
+			scabbard_turn = turn_
+		scabbard_at = scabbard_at.lerp(at_, scabbard_lag)
+		scabbard_turn = scabbard_turn.slerp(turn_, scabbard_lag)
+		o = pos[id.hips] + hips * scabbard_at
+		pos[id.saya] = o
+		rot[id.saya] = hips * Basis(scabbard_turn)
+		down = rot[id.saya] * Vector3(0.3242, -0.7649, -0.5567)
+	else:
+		scabbard_at = Vector3.INF
 	boxes.append([o, o + down * 0.75, 0.022, 0.022, "scabbard"])
 
 # --- HITBOXES ---
@@ -609,6 +662,8 @@ func overlaps(v: PackedFloat32Array) -> Array:
 				continue
 			for q in [[knuckle, 0.046 * bulk, side + " hand"], [e.lerp(h, 0.75), 0.046 * bulk, side + " forearm"], [e.lerp(h, 0.45), 0.046 * bulk, side + " forearm"]]:
 				var d := _depth(q[0], b, q[1])
+				if k == "L" and b[4] in ["scabbard", "hips", "sash", "coat tails", "thighL", "trouserL", "skirt", "rope"]:
+					d.w -= v[HOLD] * 0.10      # his grip on the scabbard lies close at his hip, inside these wide boxes; cut_test.py looks at the real surfaces there
 				if d.w > 0.0:
 					found.append([q[2], b[4], d.w])
 		for q in [[knuckle, 0.040, side + " hand"], [e, 0.045, side + " elbow"], [pos[id["shin" + k]], 0.045, side + " knee"], [pos[id["foot" + k]], 0.050, side + " ankle"]]:

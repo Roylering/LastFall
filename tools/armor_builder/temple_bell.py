@@ -116,6 +116,7 @@ def kote(p, kind='plate'):
 v, F = mc(lambda p: np.maximum(kote(p), .2 - np.abs(p[..., 0])), (-.44, .90, -.10), (.44, 1.22, .10), .0030, 8000); add('kote5', v, F, 'bronzed', weights)
 v, F = mc(lambda p: np.maximum(kote(p, 'rim'), .2 - np.abs(p[..., 0])), (-.44, .90, -.10), (.44, 1.22, .10), .0027, 6500); add('koterim5', v, F, 'iron', weights)
 sh = shinwraps('wrap5')
+import footwear; footwear.bell_boots('bronze', 'iron', 'stud', 'pad')
 def greave(p, kind='plate'):
     m = mirror(p); y = p[..., 1]; a = np.arctan2(m[..., 0] - .150 - .05 * (.35 - y), m[..., 2] + .004) - .15; d = leg(m) - .0235; top = .470
     knee = np.maximum(np.abs(ell(m, K + np.array([.002, .006, .004]), (.074, .070, .080))) - .0060, -(m[..., 2] - .026))
@@ -156,6 +157,8 @@ for p_ in parts:
     elif n_ == 'skirt5': u = u * 1.25; w_ = np.max(top_of([1.046, .895, .750], .115, 4.), 0)
     elif n_ == 'cap5': q = v * [1, 1, 1]; q[:, 0] = np.abs(q[:, 0]); t = (q - G0) @ GD; w_ = np.max([runs(z * 1.1 + .13 * k + x * .3, t - t0, .060, 6. + k) for k, t0 in enumerate((-.03, .078, .128))], 0)
     elif n_ == 'greave5': u = np.arctan2(np.abs(x) - .15, z) * .06 * 2.2 + (x > 0) * .4; w_ = np.max(top_of([.560, .430], .16, 9.), 0)
+    elif n_ == 'bootplate': w_ = runs(x * 1.4 + z * .9, .105 - y, .055, 13.)
+    elif n_ == 'boottoe': w_ = .010 - .10 * np.abs(y - .030) - .012 * (1 + noise(v, 60., 3))
     elif n_ == 'kote5': u = np.arctan2(z, np.abs(x) - .33) * .05 * 2.2; w_ = runs(u, 1.19 - y, .09, 11.)
     stain(p_, w_, .006); p_['uv'] = (np.stack([np.arctan2(x, z) * .17 + .35 * x, y], 1) + 2.).astype(f32); p_['c'] = (np.ones((len(v), 3)) * (1 - .14 * ss(.2, .7, noise(v, 26., 8)))[:, None]).astype(f32)
 skin(ins, where=lambda c: c[:, 1] > .9)

@@ -27,7 +27,7 @@ func _ready() -> void:
 	for one in wear.split(","):
 		var id := one.get_slice(":", 0)
 		var style := int(one.get_slice(":", 1)) if one.contains(":") else 0
-		for shot: Array in [["stand", "", 0.0, "", 0.0, 4.2], ["club", "g_swing", 0.50, "", 0.0, 3.2], ["leap", "", 0.0, "", 0.0, 3.2], ["heavy", "", 0.0, "heavy_cut", 0.42, 2.6], ["guard", "g_smash", 0.55, "GUARD", 0.4, 2.6]]:
+		for shot: Array in [["stand", "", 0.0, "", 0.0, 4.2], ["club", "g_swing", 0.50, "", 0.0, 3.2], ["leap", "", 0.0, "", 0.0, 3.2], ["heavy", "", 0.0, "falling_bell", 0.42, 2.6], ["guard", "g_smash", 0.55, "GUARD", 0.4, 2.6]]:
 			duel.begin()
 			duel.player.wear(id, style)
 			duel.player.position = Vector3(0, 0, shot[5] * 0.5)

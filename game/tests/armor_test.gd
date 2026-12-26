@@ -47,7 +47,11 @@ func _ready() -> void:
 		fresh(); rival_attack("g_swing", func(): pass, 0.1)
 		var want: float = S.MOVES.g_swing.damage * (1.0 - gear.crush)
 		check("%s: a club swing costs %.1f health" % [id, 100.0 - p.hp], absf(100.0 - p.hp - want) < 0.05)
-		fresh(); rival_attack("g_swing", func(): p.press_age = 9.0; p.press_guard(false), 0.4)
+		fresh()
+		if gear.style.get("guard", {}).has("lasts"):       # his guard drops by itself: raised after the parry window, before it falls
+			rival_attack("g_swing", func(): p.press_age = 9.0; p.press_guard(false), 0.34)
+		else:
+			rival_attack("g_swing", func(): p.press_age = 9.0; p.press_guard(false), 0.4)
 		check("%s: blocked, it costs %.2f" % [id, 100.0 - p.hp], absf(100.0 - p.hp - S.MOVES.g_swing.damage * gear.through_guard) < 0.05)
 		# --- simulated duels ---
 		seed(5)
@@ -58,7 +62,7 @@ func _ready() -> void:
 			for i in n:
 				duel.restart()
 				while duel.phase != duel.Phase.OVER and duel.clock < 600:
-					bot(skill, true)
+					bot(skill)
 					duel.step(DT)
 				if duel.phase == duel.Phase.OVER and duel.player_won:
 					wins += 1

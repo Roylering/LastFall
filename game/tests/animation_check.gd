@@ -81,8 +81,8 @@ func _all() -> void:
 	await play("parry", [["GUARD", 0.12], ["PARRY", 0.35], ["IDLE", 0.2]])
 	await play("light_1", [["light1", 0], ["IDLE", 0.3]])
 	await play("light_combo", [["light1", 0.27], ["light2", 0.27], ["light3", 0], ["IDLE", 0.3]])
-	await play("heavy_cut", [["heavy_cut", 0], ["IDLE", 0.3]])
-	await play("dash_strike", [["dash_strike", 0], ["IDLE", 0.3]])
+	await play("falling_bell", [["falling_bell", 0], ["IDLE", 0.3]])
+	await play("first_leaf", [["first_leaf", 0], ["IDLE", 0.3]])
 	await play("potion", [["ITEM", 0.8], ["IDLE", 0.3]])
 	for w in [["forward", Vector3(0, 0, -1)], ["back", Vector3(0, 0, 1)], ["left", Vector3(-1, 0, 0)], ["right", Vector3(1, 0, 0)]]:
 		p.dodge_vector = w[1]
@@ -94,13 +94,13 @@ func _all() -> void:
 	await play("knocked_out", [["HIT", 0.1], ["KO", 1.4]])
 	await play("win", [["IDLE", 0.1], ["WIN", 1.7]])
 	# Real fights interrupt moves halfway
-	for a in ["light1", "light2", "light3", "heavy_cut", "dash_strike"]:
+	for a in ["light1", "light2", "light3", "falling_bell", "first_leaf"]:
 		var length: float = p.S.MOVES[a].windup + p.S.MOVES[a].active
 		for cut in [0.35, 0.7, 1.0, 1.3]:
 			for then in [["HIT", 0.4], ["PARRIED", 0.95], ["STAGGERED", 3.0], ["DODGE", 0.45], ["GUARD", 0.3], ["KO", 0.8]]:
 				await play("%s_cut_off_by_%s" % [a, then[0].to_lower()], [[a, length * cut], then, ["IDLE", 0.3]], true)
 	for a in ["PARRIED", "ITEM", "DODGE", "GUARD", "STAGGERED"]:
-		for then in [["HIT", 0.4], ["STAGGERED", 3.0], ["light1", 0], ["heavy_cut", 0], ["KO", 0.8]]:
+		for then in [["HIT", 0.4], ["STAGGERED", 3.0], ["light1", 0], ["falling_bell", 0], ["KO", 0.8]]:
 			await play("%s_cut_off_by_%s" % [a.to_lower(), then[0].to_lower()], [[a, 0.3], then, ["IDLE", 0.3]], true)
 
 func _ganzo() -> void:

@@ -18,7 +18,7 @@ func _goal() -> Array:
 	var ahead: Vector3 = duel.player.to_opponent()
 	var side := ahead.cross(Vector3.UP)
 	var gap := p.distance_to(r)
-	var planning: bool = duel.phase == duel.Phase.PLANNING
+	var planning: bool = duel.phase == duel.Phase.CALM
 	var back := 2.25 + gap * 0.10
 	var out := 1.55 + gap * 0.06
 	var up := 1.40
@@ -50,7 +50,7 @@ func _process(dt: float) -> void:
 	look_at(look)
 	shake_amount = move_toward(shake_amount, 0.0, dt * 1.1)
 	# While planning, the fighters move right so the menu never covers them
-	aside = lerpf(aside, -0.95 if duel.phase == duel.Phase.PLANNING else 0.0, 1.0 - exp(-dt * 7.0))
+	aside = lerpf(aside, -0.95 if duel.phase == duel.Phase.CALM else 0.0, 1.0 - exp(-dt * 7.0))
 	h_offset = aside + randf_range(-1, 1) * shake_amount * 0.4
 	v_offset = randf_range(-1, 1) * shake_amount * 0.4
-	fov = lerpf(fov, 52.0 if duel.phase == duel.Phase.PLANNING else 56.0, 1.0 - exp(-dt * 7.0))
+	fov = lerpf(fov, 52.0 if duel.phase == duel.Phase.CALM else 56.0, 1.0 - exp(-dt * 7.0))

@@ -1,5 +1,6 @@
 extends Node3D
 ## Rules shared by the player and the rival: health, gauge, attacks, guard, parry, stagger.
+## The functions under "Doors" do nothing special here; player.gd fills them with his skills and the style of his armor.
 
 const S = preload("res://scripts/settings.gd")
 const Model = preload("res://scripts/fighter_model.gd")
@@ -25,8 +26,13 @@ var move := {}
 var hit_done := false
 var landed := false            # the blow has reached the end of its swing (starts a shockwave)
 var gauge_passive := S.GAUGE_PASSIVE
-var queue: Array = []
-var running_queue := false
+var skill := ""               # the skill this move belongs to ("" = none), and whether it is linked (skills.gd)
+var linked := false
+var to_fly: Array = []        # what will still leave his blade in this move
+var serial := 0               # counts blows; all parts of one skill share a number
+var blow := {}                # what the opponent is being struck with at this moment: see _blow()
+var dodged := false           # this dodge has already let something pass
+var blind := 0.0              # seconds in which he sees nothing (the rival, after Heron's clean dodge)
 var guard_held := false
 var press_age := 99.0         # time since Guard was last pressed
 var parry_ok := false
@@ -65,8 +71,10 @@ func reset(start: Vector3) -> void:
 	hp = max_hp
 	gauge = 0.0
 	stagger = 0.0
-	queue.clear()
-	running_queue = false
+	skill = ""
+	linked = false
+	blow = {}
+	blind = 0.0
 	guard_held = false
 	parry_ok = false
 	press_age = 99.0
@@ -85,6 +93,10 @@ func on_opponent_attack(_id: String) -> void:
 
 func set_state(next: State, length := 0.0) -> void:
 	state = next
+	if next != State.ATTACK:
+		to_fly.clear()
+		skill = ""
+		linked = false
 	state_length = length
 	t = 0.0
 
@@ -125,6 +137,7 @@ func tick(dt: float) -> void:
 	press_age += dt
 	pressure_age += dt
 	riposte = maxf(riposte - dt, 0.0)
+	blind = maxf(blind - dt, 0.0)
 	if state != State.KO:
 		add_gauge(gauge_passive * dt)
 	if pressure_age > S.STAGGER_DECAY_DELAY and state != State.STAGGERED:
@@ -134,7 +147,8 @@ func tick(dt: float) -> void:
 		State.IDLE: _walk(walk_speed * pace, dt)
 		State.GUARD:
 			_walk(S.GUARD_WALK_SPEED * pace, dt)
-			if not guard_held and t > S.PARRY_WINDOW:
+			if (not guard_held and t > parry_window()) or t > guard_lasts():
+				guard_held = false
 				finish_action()
 		State.ATTACK: _tick_attack(dt)
 		State.ITEM: _tick_item()
@@ -160,9 +174,10 @@ func _walk(speed: float, dt: float) -> void:
 
 # --- Attacks and commands ---
 
-func start_move(id: String) -> void:
+## m: the move with other numbers than in settings.gd (a linked skill)
+func start_move(id: String, m := {}) -> void:
 	move_id = id
-	move = S.MOVES[id]
+	move = S.MOVES[id] if m.is_empty() else m
 	if pace != 1.0 and move.has("recover"):
 		move = move.duplicate()
 		move.recover *= drag()        # windups never change: they are the player's timing
@@ -171,9 +186,22 @@ func start_move(id: String) -> void:
 	if move.has("item"):
 		set_state(State.ITEM)
 	else:
+		if skill == "":
+			serial += 1
 		set_state(State.ATTACK)
-		opponent.on_opponent_attack(id)
+		to_fly = [move.flying] if move.has("flying") else []
+		if skill == "" and not move.has("quiet"):
+			opponent.on_opponent_attack(id)
 	duel.on_event("move", self, {"id": id})
+
+## What a blow is, for the one who takes it and for everything that counts blows
+func _blow(flying := "") -> Dictionary:
+	return {"what": skill if skill != "" else move_id, "skill": skill, "linked": linked, "serial": serial, "flying": flying,
+		"light": move.has("light"), "opens": move.has("opens"), "cut": 1, "of": 1}
+
+func strike(m: Dictionary, with_: Dictionary) -> void:
+	blow = with_
+	opponent.receive(self, m)
 
 func _tick_attack(dt: float) -> void:
 	var windup: float = move.windup
@@ -185,15 +213,26 @@ func _tick_attack(dt: float) -> void:
 		position += forward() * float(move.lunge) / lunge_time * dt
 	if not hit_done and t >= windup and t < windup + move.active:
 		_try_hit()
-	if state == State.ATTACK and not landed and t >= windup:
+	if state != State.ATTACK:
+		return
+	if not landed and t >= windup:
 		landed = true
 		if move.has("wave"):
-			duel.start_wave(self, move.wave)
-	if state == State.ATTACK and t >= windup + move.active + move.recover:
+			duel.launch(self, move.wave, _blow("quake"))
+		_swung()
+	for f in to_fly.duplicate():
+		if t >= windup + f.after:
+			to_fly.erase(f)
+			_sends(f)
+			duel.launch(self, f, _blow(f.kind))
+	var over := t - windup - float(move.active)
+	if move.has("back") and over > 0.0 and over < 0.22:
+		position -= forward() * float(move.back) / 0.22 * dt
+	if over >= move.recover:
 		if move.has("chain"):
 			start_move(move.chain)
 		else:
-			finish_action()
+			_move_ends()
 
 func _try_hit() -> void:
 	if distance() > move.reach:
@@ -201,7 +240,7 @@ func _try_hit() -> void:
 	if rad_to_deg(forward().angle_to(to_opponent())) > float(move.arc) * 0.5:
 		return
 	hit_done = true
-	opponent.receive(self, move)
+	strike(move, _blow())
 
 func _tick_item() -> void:
 	if not hit_done and t >= S.POTION_TIME * 0.7:
@@ -212,27 +251,58 @@ func _tick_item() -> void:
 	if t >= S.POTION_TIME:
 		finish_action()
 
-func release_queue(commands: Array) -> void:
-	queue = commands.duplicate()
-	if queue.is_empty():
-		return
-	# Light attacks and guarding are cancelled at once; anything else finishes first.
-	if state in [State.IDLE, State.GUARD] or (state == State.ATTACK and move.has("next")):
-		finish_action()
-
 func finish_action() -> void:
-	if queue.is_empty():
-		running_queue = false
-		set_state(State.IDLE)
-		return
-	var id: String = queue.pop_front()
-	if gauge + 0.001 < S.SEGMENT or (id == "potion" and potions <= 0):
-		queue.clear()
-		finish_action()
-		return
-	gauge -= S.SEGMENT
-	running_queue = true
-	start_move(id)
+	set_state(State.IDLE)
+
+# --- Doors: what the ronin's skills and armor styles change ---
+
+func parry_window() -> float:
+	return S.PARRY_WINDOW
+
+func guard_lasts() -> float:
+	return INF
+
+func dodge_safe() -> float:
+	return S.DODGE_INVINCIBLE
+
+func riposte_damage() -> float:
+	return S.RIPOSTE_DAMAGE
+
+func extra_damage() -> float:          # added to the blow he is striking now
+	return 0.0
+
+func answers(_attacker: Node3D) -> bool:      # true: the blow did nothing, he turns it against the attacker
+	return false
+
+func parry_gives() -> Dictionary:      # gauge, and whether it throws the attacker open
+	return {"gauge": S.PARRY_GAUGE, "opens": true}
+
+func _swung() -> void:                 # the wind-up is over
+	pass
+
+func _sends(_flying: Dictionary) -> void:     # something leaves his blade
+	pass
+
+func _move_ends() -> void:
+	finish_action()
+
+func _struck(_damage: float) -> void:  # his blow hit, and was not blocked
+	pass
+
+func _hurt(_lost: float, _blocked: bool) -> void:
+	pass
+
+func _held(_attacker: Node3D) -> void: # he blocked a blow
+	pass
+
+func _parried(_stops: bool) -> void:
+	pass
+
+func _let_pass() -> void:              # a clean dodge
+	add_gauge(S.GAUGE_PERFECT_DODGE)
+
+func _interrupted() -> void:           # knocked out of whatever he was doing
+	pass
 
 # --- Defence ---
 
@@ -242,7 +312,7 @@ func press_guard(can_parry := true) -> void:
 	guard_held = true
 
 func can_defend() -> bool:
-	return not running_queue and (state == State.IDLE or in_recovery())
+	return state == State.IDLE or in_recovery()
 
 func start_guard() -> void:
 	set_state(State.GUARD)
@@ -252,61 +322,78 @@ func start_dodge(dir: Vector2) -> void:
 	if dir.length() < 0.2:
 		dir = Vector2(0, -1)
 	dir = dir.normalized()
+	dodged = false
 	dodge_vector = ahead * dir.y + ahead.cross(Vector3.UP) * dir.x
 	set_state(State.DODGE)
 	duel.on_event("dodge", self, {})
 
+## Nothing can touch him now
+func slips() -> bool:
+	return state == State.DODGE and t <= dodge_safe()
+
 func receive(attacker: Node3D, m: Dictionary) -> void:
 	if state == State.KO:
 		return
-	if state == State.DODGE and t <= S.DODGE_INVINCIBLE:
-		add_gauge(S.GAUGE_PERFECT_DODGE)
-		duel.on_event("perfect_dodge", self, {})
+	if slips():
+		if not dodged:
+			dodged = true
+			_let_pass()
+			duel.on_event("perfect_dodge", self, {})
 		return
+	if answers(attacker):
+		return
+	var b: Dictionary = attacker.blow
 	var away: Vector3 = -to_opponent()
 	pressure_age = 0.0
-	if state == State.GUARD and not m.has("red"):
-		if parry_ok and press_age <= S.PARRY_WINDOW:
-			_parry(attacker)
+	if state == State.GUARD and not m.has("red") and not m.has("guard_break"):
+		if parry_ok and press_age <= parry_window():
+			_parry(attacker, b.get("flying", "") != "")
 			return
 		hp = maxf(hp - m.damage * through_guard(), 0.0)
 		stagger += m.stagger * S.GUARD_STAGGER * (1.0 - shrugs_off())
 		knock = away * 4.0
 		attacker.add_gauge(m.gauge * 0.4)
-		duel.on_event("guard", self, {"damage": m.damage * through_guard()})
+		duel.on_event("guard", self, {"damage": m.damage * through_guard(), "cut": b.get("cut", 1), "of": b.get("of", 1)})
+		_hurt(m.damage * through_guard(), true)
+		if b.get("flying", "") == "":
+			_held(attacker)
 		_check_break()
 		return
 
 	var damage: float = m.damage
 	damage *= 1.0 - protection(m.get("kind", attacker.strikes_with))
-	var is_riposte: bool = attacker.riposte > 0.0
+	var is_riposte: bool = attacker.riposte > 0.0 and b.get("flying", "") == ""
 	if is_riposte:
-		damage *= S.RIPOSTE_DAMAGE
+		damage *= attacker.riposte_damage()
 		attacker.riposte = 0.0
 	if state == State.STAGGERED:
 		damage *= S.STAGGER_DAMAGE
 	else:
 		stagger += m.stagger * (1.0 - shrugs_off())
+	damage += attacker.extra_damage()
 	hp = maxf(hp - damage, 0.0)
 	attacker.stats.damage += damage
 	attacker.add_gauge(m.gauge)
-	duel.on_event("hit", self, {"damage": damage, "riposte": is_riposte, "heavy": m.has("heavy")})
+	duel.on_event("hit", self, {"damage": damage, "riposte": is_riposte, "heavy": m.has("heavy"), "cut": b.get("cut", 1), "of": b.get("of", 1), "broke": state == State.GUARD and m.has("guard_break")})
+	if b.get("skill", "") != "":
+		duel.on_event("skill_hit", self, {"id": b.skill, "damage": damage, "linked": b.linked, "flying": b.flying})
+	_hurt(damage, false)
+	attacker._struck(damage)
 	if hp > 0.0 and state != State.STAGGERED and stagger < S.STAGGER_MAX:
 		var armored: bool = state == State.ATTACK and move.has("armor") and not m.has("heavy")
 		if not armored:
-			if running_queue:
-				queue.clear()  # an interrupted queue is lost, but unused gauge is kept
-				running_queue = false
-			knock = away * (7.0 if m.has("heavy") else 3.0)
+			_interrupted()
+			knock = away * float(m.get("push", 7.0 if m.has("heavy") else 3.0))
 			# A parry's opening is never cut short by the riposte itself.
 			var left := state_length - t if state == State.PARRIED else 0.0
 			set_state(State.HIT, maxf(m.stun, left))
 	_check_break()
 
-func _parry(attacker: Node3D) -> void:
+func _parry(attacker: Node3D, flying := false) -> void:
 	stats.parries += 1
-	var stops: bool = not attacker.move.has("unbroken")
-	add_gauge(S.PARRY_GAUGE * (1.0 if stops else S.DEFLECT_SHARE))
+	var gives := parry_gives()
+	var stops: bool = gives.opens and not flying and not attacker.move.has("unbroken")
+	add_gauge(gives.gauge * (1.0 if stops or not gives.opens else S.DEFLECT_SHARE))
 	if stops:
 		riposte = S.RIPOSTE_TIME
 	parry_ok = false
@@ -315,15 +402,15 @@ func _parry(attacker: Node3D) -> void:
 	set_state(State.IDLE)
 	if stops:
 		attacker.get_parried(-attacker.to_opponent())
-	else:                      # he keeps coming: be ready for the next blow
+	elif not flying:          # he keeps coming: be ready for the next blow
 		attacker.stagger += S.PARRY_STAGGER * S.DEFLECT_SHARE
 		attacker.pressure_age = 0.0
 		attacker._check_break()
+	_parried(stops)
 	duel.on_event("parry", self, {"stops": stops})
 
 func get_parried(away: Vector3) -> void:
-	queue.clear()
-	running_queue = false
+	_interrupted()
 	stagger += S.PARRY_STAGGER
 	pressure_age = 0.0
 	knock = away * 5.0
@@ -332,14 +419,12 @@ func get_parried(away: Vector3) -> void:
 
 func _check_break() -> void:
 	if hp <= 0.0:
-		queue.clear()
-		running_queue = false
+		_interrupted()
 		set_state(State.KO)
 		duel.on_event("ko", self, {})
 	elif stagger >= S.STAGGER_MAX and state != State.STAGGERED:
 		stagger = S.STAGGER_MAX
-		queue.clear()
-		running_queue = false
+		_interrupted()
 		opponent.stats.staggers += 1
 		set_state(State.STAGGERED, S.STAGGER_TIME)
 		duel.on_event("stagger", self, {})

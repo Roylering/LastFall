@@ -124,7 +124,7 @@ func _arm(x: float, cloth: Color, armor: Color) -> Node3D:
 func _process(dt: float) -> void:
 	if fighter.duel == null:
 		return
-	if fighter.duel.phase == fighter.duel.Phase.PLANNING:
+	if fighter.duel.phase == fighter.duel.Phase.CALM:
 		dt *= fighter.S.PAUSE_TIME_SCALE
 	var st = fighter.State
 	var speed := 14.0

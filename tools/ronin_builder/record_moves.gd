@@ -8,8 +8,15 @@ func _all() -> void:
 	for i in m.skeleton.get_bone_count(): names.append(m.skeleton.get_bone_name(i))
 	var L := {"At rest": [["REST", 2.2]], "Draw": [["REST", 0.05], ["IDLE", 0.85]], "Stance": [["IDLE", 2.85]], "Sheathe": [["IDLE", 0.05], ["WIN", 1.5]],
 		"Walk": [["IDLE", 1.52, Vector3(0, 0, -1) * 4.2], ["IDLE", 0.35]], "Slash": [["light1", 0.27], ["light2", 0.0], ["IDLE", 0.3]], "Combo": [["light1", 0.27], ["light2", 0.27], ["light3", 0], ["IDLE", 0.3]],
-		"Heavy cut": [["heavy_cut", 0], ["IDLE", 0.3]], "Dash strike": [["dash_strike", 0], ["IDLE", 0.3]], "Guard": [["GUARD", 1.1], ["IDLE", 0.45]], "Parry": [["GUARD", 0.25], ["PARRY", 0.35], ["IDLE", 0.35]],
+		"Guard": [["GUARD", 1.1], ["IDLE", 0.45]], "Parry": [["GUARD", 0.25], ["PARRY", 0.35], ["IDLE", 0.35]],
 		"Dodge": [["DODGE", 0.45, Vector3(1, 0, 0) * 0.01], ["IDLE", 0.35]], "Drink": [["ITEM", 0.8], ["IDLE", 0.35]], "Hit": [["HIT", 0.4], ["IDLE", 0.35]], "Staggered": [["STAGGERED", 3.0], ["IDLE", 0.35]], "Beaten": [["KO", 3.2]]}
+	if who != "ganzo":          # the twelve skills, as they come
+		var S = load("res://scripts/skills.gd")
+		for id: String in S.ALL:
+			var steps := []
+			for one: String in S.ALL[id].moves: steps.append([one, 0.5 if one == "moon_water" else 0.0])
+			if id == "moon_water": steps.append(["moon_answer", 0])
+			L[S.ALL[id].name] = steps + [["IDLE", 0.3]]
 	if who == "ganzo":
 		L = {"At rest": [["REST", 2.2]], "Draw": [["REST", 0.05], ["IDLE", 0.95]], "Stance": [["IDLE", 2.85]], "Sheathe": [["IDLE", 0.05], ["WIN", 1.3]],
 			"Walk": [["IDLE", 1.80, Vector3(0, 0, -1) * 2.7], ["IDLE", 0.35]], "Club swing": [["g_swing", 0], ["IDLE", 0.3]], "Two swings": [["g_swing", 0.90], ["g_back", 0], ["IDLE", 0.3]],

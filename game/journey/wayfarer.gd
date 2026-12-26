@@ -9,7 +9,10 @@ const TREAD := 0.78                       # depth of a laid step: one walking st
 const GRADE := 0.25                       # how steep the stairs are
 const LEASH := Vector3(0.235, 0.30, 0.30)  # how far a planted foot may be from its place under him: aside, turned (radians), along
 const LEASH_BEHIND := 0.20                # ... and behind it
+const RUSH := 8.0                         # how briskly he leans into a sprint and comes out of it
 const RELEASE := 0.35                     # seconds to pass from the road stance to the fighting stance
+
+signal stepped(foot: String, at: Vector3, run: float, on_stairs: bool)      # a foot comes down on the road
 
 var roaming := false
 var ground: Node3D                        # the world: knows how high the ground is
@@ -36,6 +39,11 @@ var rising := 0.0                         # the same with its direction: 1 = up,
 var in_step := 0.0                        # metres his feet had to reach further to find a tread: a little slower and he falls in with the stairs
 var steps_near := false                   # laid steps under or before him: his feet choose their spot
 var feet := {}
+var winded := 0.0                         # 0 = fresh, 1 = out of breath: his chest works, his mouth opens (set by journey.gd)
+var heave := 0.0
+var bank := 0.0                           # degrees he leans into a curve
+var rush := 0.0                           # 0 = upright, 1 = he throws himself forward into the sprint; comes and goes softer than his feet
+var rushing := 0.0
 var step_dt := 0.0
 var last_pose := PackedFloat32Array()
 var letting_go := 0.0
@@ -54,6 +62,9 @@ func start_roaming(world: Node3D) -> void:
 	speed = 0.0
 	effort = 0.0
 	running = 0.0
+	rush = 0.0
+	rushing = 0.0
+	bank = 0.0
 	rising = 0.0
 	climbing = 0.0
 	going = false
@@ -79,6 +90,9 @@ func start_roaming(world: Node3D) -> void:
 func stop_roaming() -> void:
 	if roaming:
 		roaming = false
+		winded = 0.0
+		if story_face == "worn":
+			express("")
 		set_process(true)
 		letting_go = RELEASE
 
@@ -380,9 +394,12 @@ func _plant(f: Dictionary, at: Vector3, yaw: float) -> void:
 	var g := _sole(at, _frame(), f.yaw - _yaw())
 	f.at = Vector3(at.x, g[0], at.z)
 	f.tilt = g[1]
+	stepped.emit("L" if f == feet.get("L") else "R", f.at, running, on_stairs(f.at))
 
 ## Called with the pose of the moment, just before the bones are placed
 func _adjust(v: PackedFloat32Array) -> void:
+	# The scabbard has a little weight on the road; it fades while he takes his fighting stance
+	body.scabbard_lag = lerpf(1.0, 1.0 - exp(-step_dt * 26.0), 1.0 if roaming else clampf(letting_go / RELEASE, 0.0, 1.0))
 	if not roaming:
 		if letting_go > 0.0 and last_pose.size() == v.size():
 			letting_go -= step_dt
@@ -396,15 +413,30 @@ func _adjust(v: PackedFloat32Array) -> void:
 	var beat := cos((gait - _duty() * 0.5) * TAU * 2.0) * effort      # 1 when a leg is straight under him
 	var run := running * effort
 	# --- body ---
+	bank = lerpf(bank, clampf(-turning * speed * 0.8, -9.0, 9.0), 1.0 - exp(-step_dt * 9.0))
+	# Sprinting he leans from the ankles up: hips ahead of the feet, pelvis tipped, back following, eyes on the road
+	var want := run * lerpf(0.35, 1.0, smoothstep(3.7, 4.7, speed / quickness)) * lerpf(1.0, 0.72, heft) * (1.0 - 0.35 * maxf(-rising, 0.0))
+	var chase := rushing + RUSH * (rush - want)
+	var ease_ := exp(-RUSH * step_dt)
+	rush = want + (rush - want + chase * step_dt) * ease_
+	rushing = (rushing - RUSH * chase * step_dt) * ease_
+	v[Body.HPITCH] += 7.0 * rush
+	heave = fmod(heave + step_dt * lerpf(3.0, 5.6, winded), TAU)
+	var gasp := winded * (1.0 - run)                  # while he runs the stride hides it
+	v[Body.LEAN] += gasp * (3.0 + 1.8 * sin(heave))
+	v[Body.NOD] += gasp * (2.0 - 1.4 * sin(heave - 0.8))
+	v[Body.HIP + 1] += gasp * 0.005 * sin(heave)
+	if story_face in ["", "worn"]:                    # an expression of the story wins
+		express("worn" if winded > 0.55 or (winded > 0.2 and story_face == "worn") else "")
 	v[Body.HYAW] = lerpf(v[Body.HYAW], 0.0, effort) - swing * lerpf(6.0, 9.0, run)
 	v[Body.TWIST] = lerpf(v[Body.TWIST], 0.0, effort) + swing * lerpf(11.0, 20.0, run)
-	v[Body.LEAN] += effort * (lerpf(2.0, 15.0, run) + lerpf(6.0, 4.0, run) * maxf(rising, 0.0) - 2.0 * maxf(-rising, 0.0)) + clampf(pull * 0.9, -7.0, 7.0) - beat * lerpf(-0.6, 1.2, run)
-	v[Body.ROLL] += clampf(-turning * speed * 0.8, -9.0, 9.0) + cos((gait - _duty() * 0.5) * TAU) * 1.5 * effort
+	v[Body.LEAN] += effort * (lerpf(2.0, 15.0, run) + 6.0 * rush + lerpf(6.0, 4.0, run) * maxf(rising, 0.0) - 2.0 * maxf(-rising, 0.0)) + clampf(pull * 0.9, -7.0, 7.0) - beat * lerpf(-0.6, 1.2, run)
+	v[Body.ROLL] += bank + cos((gait - _duty() * 0.5) * TAU) * 1.5 * effort
 	v[Body.LOOK] = lerpf(v[Body.LOOK], clampf(rad_to_deg(turning) * 0.08, -20.0, 20.0), effort)
 	v[Body.NOD] += effort * lerpf(0.5, -3.0, run) - beat * 0.6
 	v[Body.HIP] += cos((gait - _duty() * 0.5) * TAU) * lerpf(0.017, 0.010, run) * effort
 	v[Body.HIP + 1] += (ride - fighter.position.y) + beat * lerpf(0.0195, -0.038, run) * (1.0 - 0.45 * climbing) - effort * (lerpf(0.004, 0.045, run) + climbing * 0.028)
-	v[Body.HIP + 2] += run * 0.03
+	v[Body.HIP + 2] += run * 0.03 + rush * 0.04
 	# When his feet are held back in a turn, the hips stay over them for a moment: his weight moves last
 	var behind := Vector3.ZERO
 	for k in ["L", "R"]:

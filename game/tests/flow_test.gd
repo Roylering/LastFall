@@ -42,12 +42,15 @@ func _ready() -> void:
 			continue
 		uneven = beat == "uneven"
 		print("=== %s frames ===" % beat)
-		for t in ["pace", "turns", "stairs", "arm", "bumps"]:
+		for t in ["pace", "turns", "stairs", "arm", "bumps", "duel"]:
 			if which.is_empty() or t in which:
 				game.stage = game.Stage.ROAD
 				chance.seed = 7
 				Record.label = t
+				held = [0.0, 0.0, 9.0, -9.0]
+				left_jolt = 0.0
 				call("test_" + t)
+				_judge_left_hand(t)
 	print("FLOW: ", "all fine" if failed == 0 else "%d problems" % failed)
 	get_tree().quit(0 if failed == 0 else 1)
 
@@ -57,6 +60,7 @@ func begin(at: Vector3, face: float) -> void:
 	game.wish = Vector2.ZERO
 	game.place(at, face)
 	log_ = []
+	left_seen = []
 	clock = 0.0
 
 func step() -> void:
@@ -87,8 +91,72 @@ func _way(b: String) -> float:
 	var f: Vector3 = m.root.global_transform.basis * ((m.body.rot[m.body.id[b]] as Basis) * Vector3(0, 0, 1))
 	return atan2(f.x, f.z)
 
+## His left hand holds the scabbard all the way: palm on it, the fist closed around it, thumb toward the guard, always at the same place.
+var held := [0.0, 0.0, 9.0, -9.0]                        # worst since the test began: palm from the scabbard's axis, tilt of the fist against it, lowest and highest place along it
+
+var left_seen := []
+var left_jolt := 0.0
+
+func _watch_left_hand() -> void:
+	var b: Object = m.body
+	var line_: Array = b.scabbard_line()
+	var hand: Basis = b.rot[b.id.handL]
+	var palm: Vector3 = b.pos[b.id.handL] + hand * b.hand_c.L - line_[0]
+	var along := palm.dot(line_[1])
+	var from_chest: Vector3 = (b.rot[b.id.chest] as Basis).inverse() * (b.pos[b.id.handL] - b.pos[b.id.chest])
+	left_seen.append(from_chest)
+	if left_seen.size() > 2 and not uneven:
+		left_jolt = maxf(left_jolt, (left_seen[-1] - 2.0 * left_seen[-2] + left_seen[-3]).length() / EVEN / EVEN)
+	held = [maxf(held[0], (palm - line_[1] * along).length()), maxf(held[1], rad_to_deg((hand * b.hand_z.L).angle_to(-line_[1]))), minf(held[2], along), maxf(held[3], along)]
+
+## From the road onto the duelling ground, where he draws: the left hand stays on the scabbard until the blade is out, and never jumps
+func test_duel() -> void:
+	print("INTO THE DUEL")
+	for fast in [false, true]:
+		game.to_village()
+		m.animate(9.0)
+		game.stage = game.Stage.ROAD
+		begin(Vector3(0, 0, game.RING + 3.0), 0.0)
+		game.hurry = fast
+		var guard := 0
+		while game.stage == game.Stage.ROAD and guard < 400:
+			guard += 1
+			game.wish = Vector2(0, 1)
+			game.eye.yaw = 0.0
+			step()
+		var before: Array = held.duplicate()
+		var most := left_jolt
+		left_jolt = 0.0
+		var let_go := 0.0
+		var away := 0.0
+		for i in 75:
+			held = [0.0, 0.0, 9.0, -9.0]
+			_fight_step()
+			if away == 0.0 and held[0] > 0.004:
+				away = i * EVEN
+				let_go = m.now[m.Body.PULLED]
+		judge("running" if fast else "walking", [["the blade is out this far when his left hand lets go", let_go * 100.0, 45.0, 90.0, "%.0f cm"], ["after", away, 0.3, 0.8, "%.2f s"], ["left hand's hardest jolt until both hands hold the sword", left_jolt, 0.0, 120.0, "%.0f m/s2"], ["off the handle", m.body.off_handle * 1000.0, 0.0, 10.0, "%.1f mm"]])
+		held = before
+		left_jolt = most
+	game.to_village()
+	m.animate(9.0)                        # sword away at once
+	game.stage = game.Stage.ROAD
+
+func _fight_step() -> void:
+	m.animate(EVEN)
+	m._apply_pose(EVEN)
+	_watch_left_hand()
+
+func _judge_left_hand(where: String) -> void:
+	judge("left hand on the scabbard (%s)" % where, [["hand's hardest jolt" + (" (not measured with uneven frames)" if uneven else ""), left_jolt, 0.0, 95.0, "%.0f m/s2"], ["palm from its axis at most", held[0] * 1000.0, 0.0, 4.0, "%.1f mm"], ["fist tilted against it", held[1], 0.0, 4.0, "%.1f deg"], ["slips along it", (held[3] - held[2]) * 1000.0, 0.0, 6.0, "%.1f mm"], ["below the guard", (held[2] - 0.137) * 100.0, 4.0, 9.0, "%.1f cm"]])
+
+func _trunk(o: Dictionary) -> float:      # degrees his back leans forward, seen from the side
+	var up: Vector3 = o.neck - o.hip
+	return rad_to_deg(atan2(up.dot(Vector3(-sin(o.facing), 0, -cos(o.facing))), up.y))
+
 func _see(dt: float) -> Dictionary:
-	var o := {"t": clock, "dt": dt, "spot": game.spot, "hip": _to("hips"), "head": _to("head"), "eye": game.eye.global_position.y,
+	_watch_left_hand()
+	var o := {"neck": _to("neck"), "t": clock, "dt": dt, "spot": game.spot, "hip": _to("hips"), "head": _to("head"), "eye": game.eye.global_position.y,
 		"pelvis": _way("hips"), "chest": _way("chest"), "facing": game.facing, "speed": game.velocity.length(), "walked": game.walked, "gait": m.gait, "cam": game.eye.global_transform}
 	var side := Vector3(cos(o.pelvis), 0, -sin(o.pelvis))
 	for k in ["L", "R"]:
@@ -243,7 +311,8 @@ func test_pace() -> void:
 		judge("running" if fast else "walking", [
 			["pelvis jolt", _jolt(hip), 0.0, 25.0 if fast else 8.0, "%.1f m/s2"], ["bob", _range(hip) * 100.0, 6.0 if fast else 3.0, 10.0 if fast else 5.0, "%.1f cm"],
 			["steps a minute", _cadence(), (160.0 if fast else 115.0) * sqrt(minf(_quick(), 1.0)), (185.0 if fast else 135.0) * sqrt(maxf(_quick(), 1.0)), "%.0f"], ["speed", log_[-1].speed, 0.0, 9.0, "%.2f"],
-			["planted foot slides", _slide() * 100.0, 0.0, 1.0, "%.1f cm"], ["hips at (standing 95.8)", _mean(hip) * 100.0, 86.0, 96.0, "%.1f cm"], ["knee of the standing leg", _knee(), 0.0, (65.0 if fast else 30.0) + 4.0 * m.heft, "%.0f deg"], ["sway", _range(_even(func(o: Dictionary) -> float: return o.hip.x)) * 100.0, 0.0, 5.0, "%.1f cm"]])
+			["planted foot slides", _slide() * 100.0, 0.0, 1.0, "%.1f cm"], ["hips at (standing 95.8)", _mean(hip) * 100.0, 86.0, 96.0, "%.1f cm"], ["knee of the standing leg", _knee(), 0.0, (65.0 if fast else 30.0) + 4.0 * m.heft, "%.0f deg"], ["sway", _range(_even(func(o: Dictionary) -> float: return o.hip.x)) * 100.0, 0.0, 5.0, "%.1f cm"],
+			["back leans forward", _mean(_even(_trunk)), 15.0 - 3.0 * m.heft if fast else -3.0, 20.0 if fast else 7.0, "%.1f deg"], ["and sways by", _range(_even(_trunk)), 0.0, 5.0, "%.1f"]])
 	for c: Array in [["start walking", 0.0, false, 1.0, false], ["stop walking", 1.0, false, 0.0, false], ["start running", 0.0, true, 1.0, true], ["stop running", 1.0, true, 0.0, true], ["walk to run", 1.0, false, 1.0, true], ["run to walk", 1.0, true, 1.0, false]]:
 		var jolt := 0.0
 		var pull := 0.0

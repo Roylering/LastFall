@@ -1,171 +1,175 @@
-"""Armor 3, one cut in two skins. Heron: white, feathers, slate-blue ink. Thorn: black, and a family crest pulled apart into thorns.
-Fit: long, wrapped and uneven. A cloth hood like a warrior monk's, wide trousers and rope sandals under it.
+"""Armor 3, one cut in two skins: a shinobi's, close and quiet, with the carving of a cathedral on it.
+Heron: white, a round window on his back that is also a bird. Thorn: black, a pointed window whose middle bar is a spine.
+Fit: short and tight. The cloth is wound round his head and lies low round his neck; nothing hangs behind him but the ends of his sash.
+The signs themselves are drawn in signs.py. The mask (piece "mask") can be pulled down.
 
     python heron.py          both
     python heron.py thorn    one of them
 """
 from bare import *
-C_ = np.pi * .17
-HY = [1.36, 1.41, 1.445, 1.475, 1.505, 1.54, 1.58, 1.63, 1.69]
-HOODW = PI(HY, [.212, .188, .134, .093, .080, .079, .084, .0920, .094]); HOODD = PI(HY, [.158, .148, .128, .110, .100, .100, .106, .112, .112]); HOODZ = PI(HY, [-.006, -.004, .000, .006, .011, .012, .010, .006, .004])
-
-def solid(p):          # the coat's upper part
-    m = mirror(p); y = p[..., 1]; t = (m - E.astype(f32)) @ U.astype(f32); up = (m - S.astype(f32)) @ D.astype(f32)
-    d = smin(trunk(m) - .0170 - .006 * ss(1.18, 1.05, y), arm(m) - .0140 - .014 * ss(-.10, .10, t), .034); return d
-def hoodsolid(p):          # low and close: it follows the skull and the knot of hair, is drawn in at the neck and falls on the shoulders
-    y = p[..., 1]; yc = np.clip(y, 1.36, 1.69); d = tube(p, HOODW(yc).astype(f32), HOODD(yc).astype(f32), HOODZ(yc).astype(f32))
-    skull = smin(ell(p, (0, 1.669, .005), (.0945, .0995, .1165)), ell(p, (0, 1.672, -.098), (.049, .045, .046)), .035); d = smin(np.maximum(d, y - 1.675), skull, .022)
-    d = smin(d, cap(mirror(p), (0, 1.722, .100), (.050, 1.700, .080), .017, .012), .022)                                       # the folded edge over his brow
-    d = smin(d, solid(p) - .0215, .030); a = np.arctan2(p[..., 0], p[..., 2]); k = ss(1.500, 1.455, y); d = d - .0050 * np.exp(-(p[..., 0] / .0042) ** 2) * ss(1.655, 1.690, y) * ss(.115, .080, p[..., 2]); return d - .0060 * k * (np.abs(np.sin(a * 5.5 + 2.2 * np.sin(a * 2))) ** .7 - .5) - .0022 * ss(1.50, 1.56, y) * np.sin((y + .55 * p[..., 2]) * 120 + 2 * np.sin(a))
-OW = PI([1.40, 1.500, 1.530, 1.565, 1.605, 1.645, 1.675, 1.698, 1.75], [-.04, .004, .034, .054, .063, .062, .050, .012, -.03])
-def hole(p): return np.maximum(np.abs(p[..., 0]) - OW(np.clip(p[..., 1], 1.40, 1.75)).astype(f32), .012 - p[..., 2])
-def cowl(p): a = np.arctan2(p[..., 0], p[..., 2]); return 1.412 - .026 * np.cos(a * 2) - .012 * np.cos(a) + .010 * np.sin(a * 3 + .8)      # its lower edge
-def hoodw(v): h = ss(1.470, 1.560, v[:, 1] + .10 * np.maximum(v[:, 2], 0)); w = weights(v); w = {k: q * (1 - h) for k, q in w.items()}; w['head'] = w.get('head', 0) + h * .92; w['neck'] = w.get('neck', 0) + h * .08; return w
-
-def points(a, tips, wide, steep):          # a hem made of long points: [(angle, height)]
-    o = np.full(a.shape, 9., f32)
-    for a0, tip in tips: d = np.abs((a - a0 + np.pi) % (2 * np.pi) - np.pi); o = np.minimum(o, tip + steep * (d / wide) ** 1.35 * wide)
-    return o
-TW = PI([.36, .55, .75, .92, 1.03, 1.12], [.292, .276, .244, .204, .172, .158]); TD = PI([.36, .55, .75, .92, 1.03, 1.12], [.236, .220, .194, .162, .134, .122])
-def flare(p, more=0.):
-    y = p[..., 1]; yc = np.clip(y, .36, 1.12); a = np.arctan2(p[..., 0] / 1.32, p[..., 2]); return tube(p, (TW(yc) + more).astype(f32), (TD(yc) + more).astype(f32), -.012) - .0055 * np.sin(a * 11 + y * 5) * ss(1.0, .80, y), a
-LONG = [(-.80, .64), (-1.28, .53), (-1.78, .46), (-2.28, .41), (-2.76, .385), (np.pi, .44), (2.70, .50), (2.22, .56), (1.72, .62), (1.24, .69), (.80, .77)]
-SHORT = [(-.98, .80), (-1.52, .74), (-2.05, .70), (-2.55, .665), (np.pi, .64), (2.55, .69), (2.05, .735), (1.50, .78), (.98, .835)]
-def tails(tips, more, wide, steep, open_):
-    def cut_(p):
-        d, a = flare(p, more); y = p[..., 1]; hem = points(a, tips, wide, steep); return np.maximum.reduce([(hem - y) * .55, y - 1.085, (open_ - np.abs(a)) * .16])
-    return (lambda p: flare(p, more)[0]), cut_
+import signs, footwear
+from shapely import affinity
+from signs import lancet, bar, both, rim, slats, join, spike
+from head import head as skull_
+WRS = lambda p: (mirror(p) - E.astype(f32)) @ U.astype(f32)
+# ---------- the jacket: a narrow waist, and flat enough on chest and back to carry a sign ----------
+JY = [1.02, 1.07, 1.12, 1.20, 1.29, 1.37, 1.43, 1.48]; JW = PI(JY, [.156, .147, .145, .162, .184, .191, .172, .120]); JD = PI(JY, [.122, .113, .110, .116, .125, .125, .112, .092])
+def body_(p): y = np.clip(p[..., 1], JY[0], JY[-1]); return smin(tube(p, JW(y).astype(f32), JD(y).astype(f32), -.004), trunk(mirror(p)) - .0115, .03)
+QUILT = lambda p: .0019 * (np.abs(np.sin((WIDE(np.abs(p[..., 0])) + .10 * p[..., 1]) * np.pi / .021)) ** .6) * (np.abs(p[..., 0]) < .20)          # padded in narrow channels
+def folds(p): t = WRS(p); a = np.arctan2(p[..., 2], np.abs(p[..., 0]) - .25); return .0030 * np.sin(t * 70 + 2.2 * np.sin(a * 2)) * ss(-.15, -.04, t) * (np.abs(p[..., 0]) > .19)
+def jacket(p): return smin(body_(p), arm(mirror(p)) - .0125 - .006 * ss(-.13, .0, WRS(p)), .034) - folds(p) - QUILT(p)
+# ---------- the hood: one soft cloth, low over the brow, falling in a few deep folds from the nape into the scarf. No beak ----------
+HB = [1.42, 1.46, 1.50, 1.54, 1.58, 1.62, 1.67]
+def headcloth(p, plain=False):
+    y = p[..., 1]; x = p[..., 0]; z = p[..., 2]; yc = np.clip(y, 1.42, 1.67); W_ = np.interp(yc, HB, [.086, .087, .0885, .0890, .0910, .0945, .0985]).astype(f32); D_ = np.interp(yc, HB, [.084, .087, .0940, .1040, .1130, .1180, .1195]).astype(f32); Z_ = np.interp(yc, HB, [.000, -.002, -.004, -.004, .000, .002, .000]).astype(f32)
+    d = np.maximum(tube(p, W_, D_, Z_), y - 1.676); d = smin(d, smin(ell(p, (0, 1.668, .004), (.0985, .0985, .1190)), ell(p, (0, 1.655, -.078), (.066, .070, .064)), .045), .026)
+    d = smin(d, cap(mirror(p), (0, 1.7120, .094), (.052, 1.692, .078), .0165, .0120), .024)                                       # the edge is folded back once and lies low and soft over his brow
+    if plain: return d
+    a = np.arctan2(x, z + .02); b = np.abs(a); low = ss(1.725, 1.590, y) * ss(.60, 1.20, b); q = b * 3.3 + 1.0 * np.sin(y * 15 + (x > 0) * 1.3) + (x > 0) * .7; deep = np.abs(np.sin(q)) ** .55 - .55
+    sag = .0085 * ss(1.9, 2.8, b) * (np.exp(-((y - 1.572 + .05 * (np.pi - b)) / .020) ** 2) - .8 * np.exp(-((y - 1.534 + .05 * (np.pi - b)) / .012) ** 2))                     # its own weight makes it slump at the nape
+    return d - .0170 * low * deep - sag - .0018 * np.sin(a * 6 + y * 45) * ss(1.70, 1.74, y)
+OW = PI([1.40, 1.500, 1.530, 1.565, 1.605, 1.645, 1.678, 1.697, 1.75], [-.04, .006, .036, .053, .0600, .0610, .053, .022, -.03])
+hole = lambda p: np.maximum(np.abs(p[..., 0]) - OW(np.clip(p[..., 1], 1.40, 1.75)).astype(f32), .012 - p[..., 2])
+def headw(v): h = ss(1.485, 1.560, v[:, 1] + .10 * np.maximum(v[:, 2], 0)); w = weights(v); w = {k: q * (1 - h) for k, q in w.items()}; w['head'] = w.get('head', 0) + h * .92; w['neck'] = w.get('neck', 0) + h * .08; return w
+def face_(p): return smin(np.maximum(skull_(p), 1.50 - p[..., 1]), ell(p, (0, 1.539, .070), (.037, .033, .046)), .022)          # with room for an open mouth
+# ---------- the cowl: the rest of the same long cloth, twice round his neck ----------
+def cowl(p):
+    a = np.arctan2(p[..., 0] / 1.15, p[..., 2] - .004); res = 9.
+    for k, (R1, R2, yb, tilt, lean, r) in enumerate(((.106, .100, 1.484, .016, .012, .0245), (.121, .114, 1.461, .010, -.022, .0225))):
+        rr = np.hypot(p[..., 0] / (R1 / .1), (p[..., 2] - .004) / (R2 / .1)) - .1; yc = yb - tilt * np.cos(a) + lean * np.sin(a) - .010 * k * np.cos(a * 2); u = p[..., 1] - yc; ph = np.arctan2(u, rr); q = ph * 2.5 + a * (2.6 if k else -2.2) + 1.1 * np.sin(a * 2 + k) + 2 * k
+        d = np.sqrt((rr + .34 * u) ** 2 + (u * .90) ** 2) - r - .0085 * (np.abs(np.sin(q)) ** .8 - .5) - .0035 * np.sin(a * 4 + 2 * k); res = smin(res, d, .004) if k else d
+    return res.astype(f32)
+def cowlw(v): c = ss(1.50, 1.42, v[:, 1]); return {'chest': .55 + .45 * c, 'neck': .45 * (1 - c)}
+def hang_short(p, more=0.):
+    y = np.clip(p[..., 1], .80, 1.10); W_ = np.interp(y, [.80, .92, 1.03, 1.10], [.222, .199, .170, .158]).astype(f32); D_ = np.interp(y, [.80, .92, 1.03, 1.10], [.176, .158, .134, .122]).astype(f32); return tube(p, W_ + more, D_ + more, -.010)
+SKA = lambda p: np.arctan2(p[..., 0] / 1.28, p[..., 2] + .010)
 
 def make(style):
     dark = style == 'thorn'
-    COLS = dict(BARE, coat3='2a2b30', lin='191a1e', under3='3b3d45', trou='232429', belt3='4b4e58', plate='1b1c20', edge3='9aa0ab', inkA='b9bfca', inkB='6d727e', cord3='7f8592', wrap3='34363d', dim='101115') if dark else \
-        dict(BARE, coat3='e6e0d2', lin='77808d', under3='9aa3ad', trou='b9b4a8', belt3='4c5d73', plate='cfcabd', edge3='5a6c84', inkA='33455f', inkB='7f8fa3', cord3='4c5d73', wrap3='d8d1c0', dim='4a525e')
-    start(COLS, ['coat3', 'lin', 'under3', 'trou', 'belt3', 'wrap3', 'dim'])
-    CW = weights
-    # trousers, shins
-    tr = baggy('trou', [(.36, .010), (.42, .030), (.50, .036), (.62, .036), (.78, .030), (.92, .018), (1.05, .008)]); sh = shinwraps('wrap3', 'cord3')
-    # long tails in two layers, longer on his right
-    for tips, more, wide, steep, open_, nm in ((LONG, .0, .30, .62, .50, 'a'), (SHORT, .016, .29, .60, .62, 'b')):
-        f, c = tails(tips, more, wide, steep, open_)
-        cloth('softtail' + nm, f, c, .0062, (-.34, .36, -.27), (.34, 1.10, .25), .0040, 20000 if nm == 'a' else 14000, 'coat3', tail_weights)
-        p_ = parts[-1]; v = p_['v'].astype(f32); a = np.arctan2(v[:, 0] / 1.32, v[:, 2]); near = v[:, 1] - points(a, tips, wide, steep); out = np.einsum('ij,ij->i', p_['n'], v * [1, 0, 1]) > 0; p_['near'] = near; p_['quill'] = np.min([np.abs((a - a0 + np.pi) % (2 * np.pi) - np.pi) for a0, _ in tips], 0) * .22; p_['outside'] = out
-    # the coat
-    WRS = lambda p: (mirror(p) - E.astype(f32)) @ U.astype(f32)
-    def cut(p): x = np.abs(p[..., 0]); arm_ = np.where(x > .20, 1., 0.); return np.maximum(np.maximum(WRS(p) - .062 - .022 * np.sin(np.arctan2(p[..., 2], x - .30)), (1.060 - p[..., 1]) * (1 - arm_) - 9 * arm_), p[..., 1] - 1.475)
-    folds = lambda p: solid(p) - .0032 * np.sin(WRS(p) * 75 + 2.2 * np.sin(np.arctan2(p[..., 2], np.abs(p[..., 0]) - .25) * 2)) * ss(-.16, -.05, WRS(p)) * (np.abs(p[..., 0]) > .19)
-    cloth('softcoat', folds, cut, .0080, (-.42, 1.03, -.20), (.42, 1.49, .20), .0035, 24000, 'coat3', CW)
-    line = lambda y: np.interp(y, [1.05, 1.15, 1.28, 1.38, 1.46], [-.094, -.082, -.030, .018, .044])
-    band = lambda p: np.maximum.reduce([np.abs(solid(p) + .001) - .0065, np.abs(p[..., 0] - line(p[..., 1])) - .0135, .02 - p[..., 2], 1.06 - p[..., 1], p[..., 1] - 1.46]).astype(f32)
-    v, F = mc(band, (-.13, 1.05, .04), (.10, 1.47, .20), .0028, 4000); add('softband', v, F, 'edge3', CW)
-    # inner sleeve and slim armoured forearm
-    cloth('sleeveinner', lambda p: arm(mirror(p)) - .0075, lambda p: np.maximum(np.maximum(WRS(p) - .205, -.03 - WRS(p)), .2 - np.abs(p[..., 0])), .006, (-.42, .90, -.09), (.42, 1.24, .09), .0032, 8000, 'under3', CW)
-    def slats(p, cords=False):
-        m = mirror(p); q = m - E.astype(f32); t = q @ U.astype(f32); a = np.arctan2(q @ FO.astype(f32), q[..., 2]) - 1.05; d = arm(m) - .0135; k = np.clip(np.round(a / .50), -2, 2); e = np.abs(a - k * .50) * .046 - .0098
-        if cords: return np.maximum(np.abs(d - .003) - .0030, np.minimum(np.abs(t - .068), np.abs(t - .168)) - .0045).astype(f32)
-        point = np.abs(t - .118 - .006 * np.abs(k)) - .076 + .012 * np.abs(k) + np.maximum(np.abs(a - k * .50) * .046, 0) * .9; return np.maximum.reduce([np.abs(d) - .0034, e, point]).astype(f32)
-    v, F = mc(slats, (-.42, .90, -.09), (.42, 1.20, .09), .0025, 11000); add('slats', v, F, 'plate', CW)
-    v, F = mc(lambda p: slats(p, True), (-.42, .90, -.09), (.42, 1.20, .09), .0026, 6000); add('slatcord', v, F, 'cord3', CW)
-    # shoulder mantle: three rows of feathers, or of thorns
-    N = 8 if not dark else 9; HL = np.random.default_rng(11).uniform(.55, 1.15, 40)
-    def rows(p, i):
-        x, y = p[..., 0], p[..., 1]; r = np.hypot(x * .96, np.minimum(y - 1.520, 0)); ph = np.arctan2(np.abs(x), 1.520 - y); k = np.abs(((ph * N / np.pi * 2 + (.5 if i % 2 else 0)) % 1.) - .5) * 2
-        back = ss(.03, -.05, p[..., 2]) * ss(.185, .070, np.abs(x)); n_ = HL[(np.floor(ph * N / np.pi * 2 + (.5 if i % 2 else 0)).astype(int) + 7 * i) % 40]
-        rh = [.170, .215, .258][i] - .128 * back + ((.072 * n_ * (1 - k ** 1.55) - .016) if not dark else (.056 * (1 - k) ** 1.25 - .012)); return r, rh, k
-    for i in (2, 1, 0):
-        lift = .0085 + .0065 * (2 - i)
-        cloth('softmantle%d' % i, lambda p, l=lift: solid(p) - l, lambda p, i=i: np.maximum(rows(p, i)[0] - rows(p, i)[1], p[..., 1] - 1.485), .0058, (-.34, 1.18, -.20), (.34, 1.50, .20), .0032 if not dark else .0027, 13000 if not dark else 17000, 'coat3', CW)
-        p_ = parts[-1]; v = p_['v'].astype(f32); r, rh, k = rows(v, i); p_['near'] = (rh - r).astype(float); p_['quill'] = ((1 - k) if not dark else (1 - k)) * 0 + np.abs(1 - k - 1) * .018; p_['outside'] = np.einsum('ij,ij->i', p_['n'], v - np.array([0, 1.36, 0], f32)) > 0
-    # the hood: a long cloth, wrapped and folded
-    hoodcut = lambda p: np.maximum(cowl(p) - p[..., 1], -hole(p))
-    cloth('softhood', hoodsolid, hoodcut, .0062, (-.25, 1.33, -.23), (.25, 1.80, .19), .0034, 22000, 'coat3', hoodw)
-    cloth('softhoodin', lambda p: hoodsolid(p) + .0072, lambda p: np.maximum(cowl(p) + .012 - p[..., 1], -hole(p) + .003), .0040, (-.25, 1.34, -.23), (.25, 1.80, .19), .0040, 11000, 'dim', hoodw)
-    rim = lambda p: np.maximum.reduce([np.abs(hoodsolid(p) + .003) - .0070, np.abs(hole(p) - .0075) - .0085, .0 - p[..., 2]]).astype(f32)
-    v, F = mc(rim, (-.10, 1.47, -.01), (.10, 1.74, .19), .0028, 8000); add('softrim', v, F, 'lin', hoodw)
-    def wraps(p):      # the cloth goes round three times: from the brow round to the back, crossing, and once round the neck
-        d = hoodsolid(p); x, y, z = p[..., 0], p[..., 1], p[..., 2]; t1 = y - 1.652 + .34 * (z + .13); t2 = y - 1.628 + .10 * (z + .13); t3 = y - 1.500 - .16 * (z - .01) + .10 * x
-        near = ss(.10, -.10, z); l1 = np.maximum(np.abs(d - .0040 + .0012 * np.sin(t1 * 420)) - .0040, np.abs(t1) - .0200 + .0080 * near); l2 = np.maximum(np.maximum(np.abs(d - .0015 + .0012 * np.sin(t2 * 460)) - .0036, np.abs(t2) - .0130 + .0040 * near), z - .02); l3 = np.maximum(np.abs(d - .0030 + .0016 * np.abs(np.sin(t3 * 330))) - .0052, np.abs(t3) - .0125)
-        return np.maximum(np.minimum.reduce([l1, l2, l3]), -hole(p) + .010).astype(f32)
-    v, F = mc(wraps, (-.14, 1.45, -.20), (.14, 1.82, .19), .0027, 16000); add('softwraps', v, F, 'coat3', hoodw)
-    swing = lambda v: (lambda a, b: {'head': 1 - a, 'hair1': a * (1 - b), 'hair2': a * b})(ss(1.645, 1.585, v[:, 1]), ss(1.52, 1.40, v[:, 1]))       # the loose end swings like his hair
-    # tied at the back of the skull with a dark cord; two uneven ends fall from the knot, creased where they were folded
-    KN = np.array([0, 1.650, -.146])
-    crease = lambda f, k: (lambda q: np.array([k * np.sin(q[1] * f), .1, -1.]))
-    ribbon('end', [KN + (.010, -.004, -.004), KN + (.022, -.045, -.018), KN + (.016, -.120, -.024), KN + (.030, -.200, -.030), KN + (.020, -.300, -.032)], .066, .0045, 'coat3', swing, crease(27, .50), 26, (.42, .95))
-    ribbon('end', [KN + (-.010, -.004, -.004), KN + (-.026, -.040, -.016), KN + (-.034, -.100, -.020), KN + (-.030, -.165, -.024)], .050, .0045, 'coat3', swing, crease(33, -.5), 20, (.48, .95))
-    v, F = mc(lambda p: np.minimum.reduce([ell(p, KN + (.022, .006, .001), (.026, .015, .012)), ell(p, KN + (-.022, .002, .001), (.025, .014, .012)), ell(p, KN, (.013, .017, .016))]), (-.06, 1.61, -.18), (.06, 1.69, -.11), .0025, 2600); add('softtie', v, F, 'coat3', hoodw)
-    many('tiecord', [lock([KN + (.0165 * np.sin(q), .0175 * np.cos(q) + dy, -.0165 * abs(np.sin(q)) - .003 + .012 * np.cos(q) ** 2) for q in np.linspace(0, 2 * np.pi, 13)], .0036, 1., 26, 6) for dy in (-.005, .004)] + [lock([KN + (0, -.012, -.016), KN + (s_ * .010, -.050, -.026), KN + (s_ * .006, -.050 - ln, -.032)], .0034, .9, 12, 6) for s_, ln in ((1, .050), (-1, .028))], 'lin', swing)
-    waist = lambda p: smin(trunk(mirror(p)) - .0230, 9. + 0 * p[..., 0], .001)
-    # belt: a broad cloth with a cord round it
-    BY = lambda p: p[..., 1] - 1.098 - .022 * p[..., 0]
-    def belt(p): t = BY(p); return np.maximum(np.abs(waist(p) - .0065 + .0022 * np.abs(np.sin(t * np.pi / .021))) - .0070, np.abs(t) - .0440).astype(f32)
-    v, F = mc(belt, (-.26, 1.03, -.21), (.26, 1.17, .21), .0030, 9000); add('belt', v, F, 'belt3', belt_weights)
-    rope = lambda p: (np.sqrt((waist(p) - .0165) ** 2 + (BY(p) - .004) ** 2) - .0062 - .0012 * np.sin(np.arctan2(p[..., 0], p[..., 2]) * 60 + BY(p) * 400)).astype(f32)
-    v, F = mc(rope, (-.26, 1.06, -.21), (.26, 1.14, .21), .0026, 9000); add('rope', v, F, 'cord3', belt_weights)
-    b = np.array([-.060, 1.100, 0.]); b[2] = march(lambda q: solid(q), np.array([[b[0], b[1], 0.]]), np.array([[0, 0, 1.]]), .3, .018)[0, 2]
-    many('knot', [lock([b + [-.012, .010, 0], b + [.016, .004, .012], b + [.004, -.014, .010], b + [-.016, -.002, .008]], .0062, .9, 14, 7), lock([b, b + [.010, -.050, .012], b + [.006, -.105, .010]], .0052, .9, 10, 7), lock([b, b + [-.016, -.045, .012], b + [-.026, -.085, .008]], .0052, .9, 10, 7)], 'cord3', one('hips'))
-    # two thin locks of his hair fall out of the hood
-    L = [lock([(s * .058, 1.625, .070), (s * .064, 1.560, .100), (s * (.060 + .004 * j), 1.480, .142), (s * (.056 + .010 * j), 1.405 - .02 * j, .152), (s * (.050 + .012 * j), 1.345 - .025 * j, .142)], .0052 - .0010 * j, .6, 16, 6) for s in (1, -1) for j in (0, 1)]
-    many('lock', L, 'hair', lambda v: (lambda k: {'head': 1 - k, 'hairfL': k * (v[:, 0] > 0), 'hairfR': k * (v[:, 0] <= 0)})(ss(1.61, 1.53, v[:, 1])))
-    # ---- colour and drawing ----
-    dye('soft', .09 if not dark else .06, .22 if not dark else .10, .60)
-    STAIN['coat3'] = '9aa0ab' if dark else '4a5f80'
-    for p_ in parts:
-        if p_['name'] == 'end': v = p_['v'].astype(float); low = v[:, 1].min(); stain(p_, low + .030 + .016 * np.sin(v[:, 0] * 260) - v[:, 1], .012)
-    for p_ in parts:
-        if 'near' in p_:       # feathers dipped in slate ink, with a quill; thorns with a thin silver edge
-            n_, q, v = p_['near'], p_['quill'], p_['v'].astype(float); tail_ = p_['name'].startswith('softtail'); fr = noise(v * np.array([1, .14, 1]), 330., 2)
-            if dark: wet = np.maximum(.0062 - n_, np.where(n_ < .085 if tail_ else n_ < .022, .0012 - q, -1.))
-            else: wet = np.maximum((.046 if tail_ else .0170 * np.maximum(0, 1 - q / .013)) * (1 + .9 * fr) + (.030 * np.maximum(0, 1 - q / .022) if tail_ else 0) - n_, np.where(n_ < (.150 if tail_ else .060), (.0016 if tail_ else .0011) - q, -1.))
-            stain(p_, np.where(p_['outside'], wet, -.02), .006 if dark or not tail_ else .012)
-    pj = around(lambda p: trunk(mirror(p)) - .0170 - .006 * ss(1.18, 1.05, p[..., 1]), R=.17, z0=0., r0=.34)
-    tail_pj = lambda more: (lambda uy, off: (lambda th: march(lambda p: flare(p, more)[0], np.stack([0 * th, uy[:, 1], 0 * th - .012], 1), np.stack([np.sin(th) * 1.32, 0 * th, np.cos(th)], 1) / np.linalg.norm(np.stack([np.sin(th) * 1.32, 0 * th, np.cos(th)], 1), axis=1)[:, None], .42, off))(uy[:, 0] / .20))
+    COLS = dict(BARE, coat3='26272c', under3='33353d', trou='1d1e23', belt3='33353d', wind3='2b2c32', scarf3='46293a', line3='a9afba', glass3='0e0f12', cord3='5b5f6a', sole3='15151a', boot3='2a2b32', dim='0d0e10', mask3='474b55', fold3='0f1013', lace3='8b909c') if dark else \
+        dict(BARE, coat3='e6e0d2', under3='3f4957', trou='434b57', belt3='353f4d', wind3='e6e0d2', scarf3='434f60', line3='f1ecdd', glass3='2c3a50', cord3='d9d2c0', sole3='2b3340', boot3='e2dccf', dim='2b3340', mask3='353f4d', fold3='6b6f74', lace3='353f4d')
+    start(COLS, ['coat3', 'under3', 'trou', 'belt3', 'wind3', 'scarf3', 'boot3', 'dim'] + ([] if dark else ['mask3']))
+    # ---- legs: wide at the thigh, tied under the knee, boots with a split toe ----
+    tr = baggy('trou', [(.40, .010), (.432, .013), (.462, .040), (.52, .056), (.62, .060), (.76, .050), (.90, .028), (1.05, .006)], .405, .0110); footwear.tabi('boot3', 'sole3', 'cord3', .392, 0. if dark else 1.3)
+    v, F = mc(lambda p: np.maximum(np.abs(leg(mirror(p)) - .0215) - .0052, np.minimum(np.abs(p[..., 1] - .431), np.abs(p[..., 1] - .441)) - .0046).astype(f32), (-.27, .41, -.13), (.27, .46, .13), .0026, 6000); add('softkneecord', v, F, 'cord3', weights)
+    # ---- short skirts of the jacket: three broad panels with a pointed end, longer on his right ----
+    P_ = [((-1.10, .50), .885, .0), ((1.10, .50), .925, .0), ((np.pi, .66), .905, .0085), ((0., .46), .835, .0085)]
+    def panels(p, k):
+        a = SKA(p); y = p[..., 1]; (a0, hw), tip, more = P_[k]; da = (a - a0 + np.pi) % (2 * np.pi) - np.pi; return np.maximum.reduce([(np.abs(da) - hw) * .19, tip + .040 * (np.abs(da) / hw) - y, y - 1.075])
+    for k in range(4):
+        cloth('softskirt', lambda p, k=k: hang_short(p, P_[k][2]), lambda p, k=k: panels(p, k), .0062, (-.29, .85, -.24), (.29, 1.09, .23), .0034, 7000, 'coat3', tail_weights)
+        r = lambda p, k=k: np.maximum.reduce([np.abs(hang_short(p, P_[k][2]) + .001) - .0062, np.abs(panels(p, k) + .0055) - .0050, p[..., 1] - 1.06]).astype(f32); v, F = mc(r, (-.29, .85, -.24), (.29, 1.09, .23), .0029, 5000); add('softskirtrim', v, F, 'cord3' if dark else 'glass3', tail_weights)
+    # ---- jacket and the sleeves under it ----
+    def cut(p): x = np.abs(p[..., 0]); on = x > .20; return np.maximum.reduce([np.where(on, WRS(p) + .018 + .012 * np.sin(np.arctan2(p[..., 2], x - .28)), -9.), np.where(on, -9., 1.045 - p[..., 1]), p[..., 1] - 1.480])
+    cloth('softcoat', jacket, cut, .0075, (-.42, 1.03, -.19), (.42, 1.49, .19), .0033, 24000, 'coat3')
+    cloth('sleevearm', lambda p: arm(mirror(p)) - .0085 - .0030 * ((WRS(p) / .026 + np.arctan2(p[..., 2], np.abs(p[..., 0]) - .3) / (2 * np.pi)) % 1.), lambda p: np.maximum.reduce([WRS(p) - .206, -.045 - WRS(p), .2 - np.abs(p[..., 0])]), .006, (-.42, .90, -.09), (.42, 1.26, .09), .0029, 13000, 'under3')
+    # ---- the signs, carved: a dark ground, and the bars of the window on it ----
+    for (b, g), where, lo, hi in (((signs.thorn_back if dark else signs.heron_back)(), on_back, (-.22, 1.09, -.19), (.22, 1.48, -.02)), ((signs.thorn_chest if dark else signs.heron_chest)(), on_chest, (-.20, 1.10, .02), (.20, 1.45, .19))):
+        carve('softglass', g, 'glass3', where, body_, .0, .0026, lo, hi, .0029, 9000)
+        carve('cd_relief', b, 'line3', where, body_, .0010, .0088 if dark else .0078, lo, hi, .0021, 30000)
+    # ---- waist: a broad band, laced behind like a corset, with a cord round it ----
+    waist = lambda p: smin(body_(p) - .0010, hang_short(p, .003), .01); BY = lambda p: p[..., 1] - 1.086
+    band = lambda p: np.maximum(np.abs(waist(p) - .0058 + .0016 * np.abs(np.sin(BY(p) * np.pi / .017))) - .0062, np.abs(BY(p)) - .0400).astype(f32); v, F = mc(band, (-.23, 1.03, -.19), (.23, 1.14, .19), .0028, 11000); add('belt', v, F, 'belt3', belt_weights)
+    lace = unary_union([bar([(-.030 * s, y), (.030 * s, y + .0135)], .0052) for y in np.arange(1.050, 1.112, .0135) for s in (1, -1)] + [bar([(s * .036, 1.048), (s * .036, 1.124)], .0060) for s in (1, -1)]); carve('beltlace', lace, 'line3', on_back, lambda p: waist(p) - .0120, -.001, .0046, (-.06, 1.03, -.19), (.06, 1.14, -.08), .0022, 7000, belt_weights)
+    rope = lambda p: (np.hypot(waist(p) - .0148, BY(p) - .004) - .0056 - .0010 * np.sin(np.arctan2(p[..., 0], p[..., 2]) * 60 + BY(p) * 400)).astype(f32); v, F = mc(lambda p: np.maximum(rope(p), np.where(p[..., 2] < 0, .046 - np.abs(p[..., 0]), -9.)).astype(f32), (-.23, 1.06, -.19), (.23, 1.12, .19), .0024, 13000); add('rope', v, F, 'cord3', belt_weights)
+    # the sash is tied over his right hip; two long worn ends fall from the knot
+    KN = np.array([-.098, 1.082, 0.]); KN[2] = float(march(lambda q: waist(q), np.array([[KN[0], KN[1], 0.]]), np.array([[0, 0, -1.]]), .3, .018)[0, 2])
+    v, F = mc(lambda p: np.minimum.reduce([ell(p, KN, (.020, .023, .015)), ell(p, KN + (-.026, .010, .004), (.024, .014, .012)), ell(p, KN + (.024, .012, -.002), (.022, .013, .011))]) - .0016 * np.sin(p[..., 1] * 420 + p[..., 0] * 200), KN - .06, KN + .06, .0025, 2600); add('softsash', v, F, 'scarf3', one('hips'))
+    face2 = lambda q: np.array([q[0] * .9, .05, -.16 + min(0, q[2] + .10)])
+    strap('softsash', [KN + (.002, -.010, -.006), KN + (.010, -.110, -.050), KN + (.004, -.260, -.082), KN + (.022, -.420, -.092), KN + (.012, -.560, -.090)], frayed(.50, .066, .060, 3 + dark), .0040, 'scarf3', tail_weights, face2, .0022)
+    strap('softsash', [KN + (-.012, -.008, -.004), KN + (-.036, -.090, -.040), KN + (-.050, -.200, -.062), KN + (-.046, -.340, -.070)], frayed(.285, .052, .050, 8 + dark), .0040, 'scarf3', tail_weights, face2, .0022)
+    # ---- behind him: Thorn drags the end of his spine, in lacquer. Heron has three narrow tail feathers ----
+    TZ = lambda y: -np.interp(y, [.55, .80, .92, 1.03, 1.10], [.214, .200, .186, .160, .146]); back_ = lambda q: np.array([0, .10, -1.])
     if dark:
-        sigil(pj, tail_pj)
-        for s in (1, -1): shape('cd_sigil', unary_union([thorn([(.110, 1.15 * .05), (.220, .85 * .05), (.360, 1.05 * .05)], .0095, .3, [(.30, 1, .030), (.30, -1, .030), (.52, 1, .022), (.52, -1, .022)]), thorn([(.170, 1.75 * .05), (.260, 1.55 * .05), (.350, 1.75 * .05)], .0065, .3, [(.4, 1, .020)])]), 'inkA', on_limb(s, HIP, K, tr), weights, .0034, .008, limb_axis(s, HIP, K))
-    else: bird(pj, tail_pj)
-    FL = [([(.160, 1.150), (.128, 1.190), (.100, 1.255)], 1.), ([(.215, 1.275), (.170, 1.245), (.130, 1.250)], .9), ([(C_ - .10, 1.150), (C_ - .085, 1.200), (C_ - .060, 1.260)], .9)]
-    ink('cd_fold', FL + mirror2(FL), .0036, 'inkline' if not dark else 'dim', pj, CW, .0030)
-    ins = lambda p: np.minimum.reduce([np.maximum(solid(p) - .004, np.maximum(cut(p), 1.07 - p[..., 1])), np.maximum(tr(p) - .004, np.maximum(p[..., 1] - 1.05, .37 - p[..., 1])), np.maximum(sh(p) - .004, np.maximum(p[..., 1] - .43, .02 - p[..., 1])), np.maximum(arm(mirror(p)) - .0100, np.maximum(WRS(p) - .200, .2 - np.abs(p[..., 0]))), np.maximum(hoodsolid(p), 1.45 - p[..., 1])])
-    skin(ins, where=lambda c: c[:, 1] < 1.40)
-    save(style)
-
-def birdshape():
-    """A heron from above, wings open, neck in an S, legs trailing. It has to read as a plain black shape."""
-    rear = np.array([.34, -.940]); left = np.array([.940, .34]); out_ = []
-    for s, ln in ((1, 1.), (-1, .94)):
-        W0 = np.array([.0, .0]); tip = left * s * .150 * ln - rear * .020; el = left * s * .070 * ln - rear * .036; lead = curve([W0 - rear * .010, el, tip], 40)
-        out_.append(tongue(lead, .030, .010, .8))
-        for q in np.linspace(.10, 1., 11): b = lead[int(q * 39)]; L = np.interp(q, [.1, .45, .75, 1.], [.052, .058, .080, .074]) * ln; d = rear * np.interp(q, [.1, .6, 1.], [1., .95, .30]) + left * s * np.interp(q, [.1, .6, 1.], [.0, .35, .95]); d /= np.linalg.norm(d); e = b + d * L; m = b + d * L * .5 + rear * .004; out_.append(tongue([b - d * .006, m, e], np.interp(q, [.1, .7, 1.], [.0170, .0155, .0125]), .0022, .55))
-    out_ += [tongue([-rear * .040, rear * .010, rear * .066], .034, .010, .5), thorn([-rear * .030, -rear * .060 + left * .012, -rear * .082 - left * .006, -rear * .112 - left * .002], .0120, .30), thorn([-rear * .104 - left * .004, -rear * .122, -rear * .146 + left * .002], .0060, .3),
-             thorn([rear * .050 + left * .004, rear * .100 + left * .004, rear * .160 + left * .010], .0046, .3), thorn([rear * .050 - left * .004, rear * .098 - left * .006, rear * .150 - left * .006], .0046, .3)]
-    return unary_union(out_)
-def bird(pj, tail_pj):
-    """The heron between his shoulder blades; reeds on the tails, where it came from."""
-    from shapely import transform
-    shape('cd_bird', transform(birdshape(), lambda q: np.stack([C_ + q[:, 0] * .96 - .010, 1.226 + q[:, 1] * .80], 1)), 'inkA', pj, belt_weights, .0036, .008)
-    c = np.pi * .20; reeds = [thorn([(c + x, y0), (c + x + b * .3, (y0 + y1) / 2), (c + x + b, y1)], w, .25) for x, y0, y1, b, w in ((-.120, .70, 1.000, .034, .0150), (-.088, .69, .930, -.024, .0120), (-.150, .72, .900, -.036, .0110), (.118, .71, .965, -.030, .0140), (.155, .74, .890, .026, .0100))]
-    shape('cd_bird', unary_union(reeds), 'inkA', tail_pj(.016), tail_weights, .0036, .008)
-
-def crest():
-    """The crest of his house, ring, moon and bar, split down the middle and pushed apart."""
-    ring = Point(0, 0).buffer(.0600, 48).difference(Point(0, 0).buffer(.0500, 48)); moon = Point(-.006, 0).buffer(.037, 40).difference(Point(.013, .006).buffer(.0315, 40)); bar = sbox(.006, -.033, .0135, .033); whole = unary_union([ring, moon, bar])
-    cut_ = [(-.012, .08), (.006, .040), (-.008, .012), (.009, -.016), (-.006, -.044), (.010, -.08)]; from shapely import transform
-    L = whole.intersection(Polygon(cut_ + [(-.09, -.08), (-.09, .08)])); R_ = whole.intersection(Polygon(cut_ + [(.09, -.08), (.09, .08)])); return unary_union([transform(L, lambda q: q + [-.0095, -.004]), transform(R_, lambda q: q + [.0095, .004])])
-def both_sides(H, u0, y0, k=1.):
-    from shapely import transform
-    return unary_union([transform(H, lambda q: np.stack([u0 + q[:, 0] * k, y0 + q[:, 1] * k], 1)), transform(H, lambda q: np.stack([u0 - q[:, 0] * k, y0 + q[:, 1] * k], 1))])
-def sigil(pj, tail_pj):
-    """Our sign: the broken crest, and out of it long straight thorns, mirrored. Heavy on the spine, hair-thin at the ends. No bulbs, no skulls, no crosses."""
-    from shapely import transform
-    # the spine grows up out of the crack in the crest; from the spine, thorns go up and out over his shoulder blades
-    y0 = 1.158; k = .62; shape('cd_sigil', transform(crest(), lambda q: np.stack([C_ + q[:, 0] * k * 1.12, y0 + q[:, 1] * k], 1)), 'inkA', pj, belt_weights, .0036, .006)
-    shape('cd_sigil', thorn([(C_, 1.108), (C_ + .002, 1.220), (C_, 1.368)], .0150, .45), 'inkA', pj, belt_weights, .0036, .007)
-    up = unary_union([thorn([(.003, 1.196), (.060, 1.214), (.150, 1.268)], .0150, .22, [(.34, 1, .036), (.58, 1, .026)]), thorn([(.003, 1.232), (.048, 1.262), (.118, 1.338)], .0150, .22, [(.36, 1, .034), (.60, -1, .024)]), thorn([(.003, 1.272), (.030, 1.304), (.066, 1.372)], .0120, .24, [(.42, -1, .026)]), thorn([(.003, 1.312), (.014, 1.336), (.028, 1.376)], .0070, .26)])
-    shape('cd_sigil', both_sides(up, C_, 0.), 'inkA', pj, belt_weights, .0034, .007)
-    c = np.pi * .20; down = unary_union([thorn([(.004, 1.035), (.034, .960), (.112, .895)], .0120, .25, [(.42, 1, .034), (.62, -1, .026)]), thorn([(.004, .955), (.030, .870), (.098, .790)], .0115, .25, [(.42, 1, .034), (.62, -1, .024)]), thorn([(.004, .870), (.022, .790), (.066, .705)], .0100, .25, [(.45, 1, .028)]), thorn([(.060, 1.030), (.110, .985), (.176, .965)], .0085, .25, [(.45, -1, .024)])])
-    shape('cd_sigil', both_sides(down, c, 0.), 'inkA', tail_pj(.016), tail_weights, .0036, .008); shape('cd_sigil', thorn([(c, 1.050), (c + .003, .900), (c, .640)], .0170, .22), 'inkA', tail_pj(.016), tail_weights, .0040, .008)
+        for i in range(8):
+            y = 1.030 - .058 * i + .0012 * i * i; k = 1.0 - .085 * i; V_ = Polygon([(0, .050 * k + .012), (-.017 * k, .028 * k), (-.040 * k, .036 * k), (-.026 * k, .006 * k), (-.018 * k, -.010), (.018 * k, -.010), (.026 * k, .006 * k), (.040 * k, .036 * k), (.017 * k, .028 * k)]); z = TZ(y); pth = [(0, y + .012, z + .008), (0, y - .015, z - .002), (0, y - .070, TZ(y - .070) - .006)]
+            strap('spinetail', pth, affinity.translate(V_, 0, .010), .0070, 'mask3', tail_weights, back_); strap('cd_spinetail', [np.array(q) + (0, 0, -.0045) for q in pth], affinity.translate(bar([(0, -.004), (0, .042 * k + .010)], .0072 * k), 0, .010), .0030, 'line3', tail_weights, back_)
+        strap('spinetail', [(0, .640, TZ(.64)), (0, .60, TZ(.6) - .002), (0, .545, TZ(.55) - .004)], lancet((0, .0), (0, .088), .020, .3, .6), .0070, 'line3', tail_weights, back_)
+    else:
+        for x, y1, w_, dz in ((-.038, .700, .050, 0.), (.040, .650, .050, .0), (0, .590, .054, -.0090)):
+            ln = 1.040 - y1; pth = [(x, 1.040, TZ(1.04) + dz), (x * 1.15, .92, TZ(.92) - .004 + dz), (x * 1.35, .80, TZ(.80) + dz), (x * 1.5, y1 - .02, TZ(y1) + dz)]; g = unary_union([lancet((0, .0), (0, ln), w_, .72, .72)]); strap('softtail', pth, g, .0046, 'coat3', tail_weights, back_); strap('cd_tail', [np.array(q) + (0, 0, -.0034) for q in pth], unary_union([rim(g, .0048), bar([(0, .05), (0, ln * .88)], .0050)] + [bar([(0, t), (s * .017, t - .034)], .0030) for t in np.arange(.12, ln * .86, .040) for s in (1, -1)]), .0020, 'glass3', tail_weights, back_)
+    for s in (1, -1):          # pleats, pressed once and slept in often
+        PL = [([(.020, x0 * .05), (.170, (x0 + d) * .05), (.330, (x0 + d * 1.6) * .05), (.440, (x0 + d * 1.2) * .05)], k) for x0, d, k in ((-.55, .10, 1.), (.05, .16, 1.15), (.62, .10, .9), (2.55, -.12, 1.), (3.15, -.06, 1.1), (3.75, .10, .9))]; ink('cd_pleat', PL, .0062, 'fold3' if dark else 'glass3', on_limb(s, HIP, K, tr), weights, .0030, limb_axis(s, HIP, K), .05)
+    # ---- the sign climbs the back of the hood ----
+    if dark: hb_ = unary_union([signs.vertebra(y, k) for y, k in zip((1.560, 1.592, 1.624, 1.655, 1.684, 1.710), (1.15, 1.2, 1.15, 1.0, .85, .65))] + [both(spike([(.006, y), (.026, y + .012), (.046, y + .036)], .0062)) for y in (1.592, 1.624, 1.655)]); hg = hb_.buffer(.0036)
+    else: hb_, hg = join(slats([((0, 1.560), (x, y), .034) for x, y in ((-.046, 1.668), (.046, 1.668), (-.024, 1.700), (.024, 1.700))] + [((0, 1.552), (0, 1.728), .034)], .0046))
+    on_hood = lambda p: (-p[..., 0] + 9 * (p[..., 2] > -.02), p[..., 1]); carve('softhoodsign', hg, 'glass3', on_hood, headcloth, .0, .0026, (-.10, 1.53, -.19), (.10, 1.76, -.01), .0027, 5000, headw); carve('cd_hoodsign', hb_, 'line3', on_hood, headcloth, .0010, .0062, (-.10, 1.53, -.19), (.10, 1.76, -.01), .0021, 10000, headw)
+    # ---- head: hood, scarf, sign at the brow, mask ----
+    hcut = lambda p: np.maximum(1.440 - p[..., 1], -hole(p)); cloth('softhead', headcloth, hcut, .0070, (-.14, 1.43, -.19), (.14, 1.79, .16), .0029, 26000, 'wind3' if dark else 'belt3', headw)
+    cloth('softheadin', lambda p: headcloth(p, True) + .0060, lambda p: np.maximum(1.45 - p[..., 1], -hole(p) + .002), .0036, (-.13, 1.44, -.18), (.13, 1.78, .15), .0040, 9000, 'dim', headw)
+    hem = lambda p: np.maximum.reduce([np.abs(headcloth(p, True) + .0015) - .0062, np.abs(hole(p) - .0065) - .0075, .004 - p[..., 2], 1.50 - p[..., 1]]).astype(f32); v, F = mc(hem, (-.10, 1.48, .0), (.10, 1.74, .16), .0026, 8000); add('softhem', v, F, 'wind3', headw)
+    v, F = mc(cowl, (-.17, 1.38, -.17), (.17, 1.56, .16), .0031, 22000); add('softcowl', v, F, 'scarf3', cowlw)
+    # the scarf ends: long, torn, both behind his right shoulder, so his back stays open
+    drop = lambda v: (lambda c, k: {'chest': c * (1 - k), 'spine': (1 - c) * .5 * (1 - k), 'hips': (1 - c) * .5 * (1 - k), 'hair2': k})(ss(1.10, 1.34, v[:, 1]), .22 * ss(1.40, 1.05, v[:, 1])); SK_ = np.array([-.118, 1.474, -.092]); away = lambda q: np.array([-.55, .05, -.85])
+    v, F = mc(lambda p: ell(p, SK_ + (0, 0, .004), (.026, .021, .019)) - .0018 * np.sin(p[..., 0] * 300 + p[..., 1] * 260), SK_ - .05, SK_ + .05, .0026, 1600); add('softcowl', v, F, 'scarf3', cowlw)
+    strap('softscarf', [SK_ + (-.004, -.008, -.006), SK_ + (-.052, -.090, -.030), SK_ + (-.074, -.240, -.044), SK_ + (-.060, -.420, -.060), SK_ + (-.076, -.620, -.066)], frayed(.55, .050, .070, 14 + dark), .0040, 'scarf3', drop, away, .0024)
+    strap('softscarf', [SK_ + (.002, -.010, -.008), SK_ + (-.036, -.080, -.036), SK_ + (-.052, -.170, -.050), SK_ + (-.046, -.300, -.058)], frayed(.23, .040, .050, 21 + dark), .0040, 'scarf3', drop, away, .0024)
+    brow = lambda p: (np.arctan2(p[..., 0], p[..., 2] - .004) * .106, p[..., 1]); hb = lambda p: headcloth(p, True)
+    if dark: g = unary_union([spike([(-.052, 1.700), (-.01, 1.706), (.050, 1.702)], .0085)] + [spike([(x, 1.703), (x + l * .4, 1.703 + h * .5), (x + l, 1.703 + h)], .0085) for x, h, l in ((-.030, .017, -.007), (-.012, .026, -.003), (.006, .038, .004), (.024, .022, .009))]); carve('browmark', g, 'line3', brow, hb, .0045, .0056, (-.12, 1.66, .0), (.12, 1.79, .17), .0019, 7000, one('head'), 1.6)          # a bramble at the brow, not a crown
+    else: b, g = join(slats([((s * .010, 1.710), (s * .060, 1.706 + dy), .012) for s in (1, -1) for dy in (-.006, .007)], .0026), signs.rose(0, 1.711, .0170, 6, .0036, 0, .0)); carve('browground', g, 'glass3', brow, hb, .0040, .0030, (-.12, 1.66, .0), (.12, 1.77, .17), .0022, 4000, one('head'), 2.5); carve('cd_browmark', b, 'line3', brow, hb, .0050, .0046, (-.12, 1.66, .0), (.12, 1.77, .17), .0017, 8000, one('head'), 1.4)
+    if dark:         # black iron, with the pointed slits of a church window to breathe through
+        top = lambda p: 1.609 + .013 * np.cos(np.clip(np.arctan2(p[..., 0], p[..., 2]) * 2.2, -1.5, 1.5)); fm = lambda p: face_(p) - .0095 - .0060 * np.exp(-(p[..., 0] / .010) ** 2) * ss(1.60, 1.54, p[..., 1])
+        slit = Flat(both(unary_union([lancet((.012 + .004 * i, 1.578 - .017 * i), (.052 - .006 * i, 1.596 - .013 * i), .0068, .5, .5) for i in range(3)])))
+        shape_ = lambda p: np.maximum.reduce([np.abs(fm(p)) - .0032, p[..., 1] - top(p), 1.500 - p[..., 1], .050 - p[..., 2]]); v, F = mc(lambda p: np.maximum(shape_(p), -slit(p[..., 0], p[..., 1])).astype(f32), (-.09, 1.49, .0), (.09, 1.66, .15), .0021, 15000); add('maskplate@mask', v, F, 'mask3', one('head'))
+        v, F = mc(lambda p: np.maximum.reduce([np.abs(fm(p) + .0060) - .0014, p[..., 1] - top(p) + .006, 1.505 - p[..., 1], .052 - p[..., 2]]).astype(f32), (-.09, 1.49, .0), (.09, 1.66, .15), .0026, 5000); add('softmaskin@mask', v, F, 'dim', one('head'))
+        v, F = mc(lambda p: np.maximum.reduce([np.abs(fm(p) - .0010) - .0044, np.abs(p[..., 1] - top(p) + .0010) - .0030, .050 - p[..., 2], hole(p) + .0050]).astype(f32), (-.09, 1.60, .0), (.09, 1.66, .15), .0020, 5000); add('maskrim@mask', v, F, 'line3', one('head'))
+    else:            # cloth, drawn over his nose in pleats
+        top = lambda p: 1.611 + .011 * np.cos(np.clip(np.arctan2(p[..., 0], p[..., 2]) * 2.2, -1.5, 1.5)) + .05 * p[..., 0]; fm = lambda p: face_(p) - .0082 - .0042 * ((((p[..., 1] - .55 * np.abs(p[..., 0]) + .10 * p[..., 0]) / .021)) % 1.)
+        cloth('softmask@mask', fm, lambda p: np.maximum.reduce([p[..., 1] - top(p), 1.495 - p[..., 1], .050 - p[..., 2]]), .0045, (-.09, 1.48, .0), (.09, 1.66, .15), .0023, 13000, 'mask3', one('head'))
+    # hair: one lock has come out of the cloth at his left temple
+    many('lock', [lock([(.036 - .004 * j, 1.686, .100), (.047 - .004 * j, 1.662, .104 + .002 * j), (.0530 - .003 * j, 1.630, .096 + .003 * j), (.0535 - .002 * j, 1.600 + .008 * j, .094)], .0042 - .0010 * j, .6, 14, 6) for j in range(3)], 'hair', one('head'))
+    # ---- left shoulder: plates in three layers. Heron: a folded wing. Thorn: iron arches with thorns ----
+    sh_ = lambda p: np.minimum(arm(mirror(p)) - .0125, body_(p) + .004); lo, hi = (.09, 1.12, -.17), (.38, 1.55, .17)
+    w3 = lambda v: (lambda k: {'upperarmL': k, 'shoulderL': (1 - k) * .6, 'chest': (1 - k) * .4})(ss(-.075, .010, (np.asarray(v, float) - S) @ D))
+    for i in (2, 1, 0):
+        if dark: t0 = .024 + .058 * i; hw = .112 - .008 * i; tp = -.078 if i == 0 else t0 - .034; g = Polygon([(-hw, tp), (hw, tp)] + [(x * hw, t0 + .062 - .062 * abs(x) ** 1.35) for x in np.linspace(1, -1, 41)]).buffer(0); b = unary_union([rim(g, .0060), bar([(0, tp + .01), (0, t0 + .058)], .0066)] + [bar([(0, t0 - .012), (s * .040, t0 + .006), (s * .072, t0 + .006)], .0050) for s in (1, -1)])
+        else: n = 5 - (i == 1); b, g = slats([((x * .50, -.066 + .036 * i), (x * 1.12, .060 + .058 * i - .24 * abs(x)), .050) for x in sorted(np.linspace(-.094, .094, n), key=lambda x: -abs(x))], .0048)
+        on = on_arm(1, np.pi * .5); carve('pauldron', g, 'under3' if dark else 'coat3', on, sh_, .0070 + .0095 * (2 - i), .0055, lo, hi, .0027, 9000, w3, 2.0); carve('cd_pauldron', b, 'line3' if dark else 'glass3', on, sh_, .0112 + .0095 * (2 - i), .0048, lo, hi, .0021, 9000, w3)
+    if dark: sp_ = on_limb(1, S, E, lambda p: sh_(p) - .026); many('thorns', [lock([sp_(np.array([[t, a * .05]]), .0)[0], sp_(np.array([[t - .006, a * .05]]), .034 * k)[0], sp_(np.array([[t - .040 * k, a * .05]]), .068 * k)[0]], .0098, 1., 10, 7) for t, a, k in ((.004, 1.57, 1.), (.018, .85, .72), (.018, 2.30, .72), (.062, 1.57, .74))], 'line3', w3)
+    # ---- right shoulder: nothing but mail, drawn as a lattice ----
+    mj = on_limb(-1, S, E, jacket); area = Polygon([(-.012, x) for x in np.linspace(-.015, .150, 12)] + [(.112 + .034 * np.sin((x + .015) / .165 * np.pi), x) for x in np.linspace(.150, -.015, 24)]).buffer(0)
+    shape('cd_mail', unary_union([rim(area, .0040)] + [bar([(-.05 + c, -.03), (.13 + c, -.03 + d * .20)] if d > 0 else [(-.05 + c, .17), (.13 + c, -.03)], .0024) for c in np.arange(-.20, .20, .0215) for d in (1, -1)]).intersection(area), 'cord3' if dark else 'under3', mj, weights, .0022, .008, limb_axis(-1, S, E))
+    # ---- forearms: one long pointed guard outside, laced across the inside ----
+    ab = lambda p: arm(mirror(p)) - .0105
     for s in (1, -1):
-        L = unary_union([thorn([(.090, 1.55 * .05), (.165, 1.25 * .05), (.250, 1.30 * .05)], .0100, .25, [(.32, 1, .028), (.32, -1, .028), (.55, 1, .020)]), thorn([(.130, 2.2 * .05), (.185, 2.0 * .05), (.240, 2.1 * .05)], .0060, .3, [(.45, 1, .018)])]); shape('cd_sigil', L, 'inkA', on_limb(s, S, E, solid), weights, .0034, .007, limb_axis(s, S, E))
+        lo, hi = ((.24, .90, -.09), (.43, 1.24, .09)); lo, hi = (lo, hi) if s > 0 else ((-hi[0], lo[1], lo[2]), (-lo[0], hi[1], hi[2]))
+        if dark: g = lancet((0, .200), (0, -.010), .078, .55, .62); b = unary_union([rim(g, .0056), bar([(0, .196), (0, .010)], .0075)] + [bar([(0, t), (k * .018, t - .012), (k * .036, t - .034)], .0050) for t in (.070, .104, .138, .172) for k in (1, -1)])
+        else: b, g = slats([((0, .198), (-.020, .030), .034), ((0, .198), (.020, .030), .034), ((0, .200), (0, -.012), .038)], .0046)
+        on = on_forearm(s, np.pi * .40); carve('bracer', g, 'glass3', on, ab, .0010, .0050, lo, hi, .0026, 6000, weights, 2.); carve('cd_bracer', b, 'line3', on, ab, .0048, .0046, lo, hi, .0020, 9000)
+        X_ = unary_union([bar([(-.024 * k, t), (.024 * k, t + .022)], .0044) for t in np.arange(.036, .176, .0225) for k in (1, -1)]); carve('sd_lace', X_, 'cord3', on_forearm(s, np.pi * 1.40), ab, .0010, .0040, lo, hi, .0021, 7000)
+    # ---- flanks: the lattice of a paper door, sewn; and a dark hem on the sleeves ----
+    pj = around(body_, R=.17, z0=0., r0=.34); fl = Polygon([(.196, 1.128), (.318, 1.128), (.300, 1.215), (.262, 1.272), (.215, 1.215)]); grid = unary_union([bar([(.16, y), (.36, y + d * .115)], .0030) for y in np.arange(1.00, 1.42, .0225) for d in (1, -1)] + [bar([(u, 1.10), (u, 1.30)], .0026) for u in np.arange(.196, .330, .0196)]).intersection(fl); grid = unary_union([grid, rim(fl, .0050)])
+    shape('cd_flank', both(grid), 'line3' if dark else 'glass3', pj, belt_weights, .0030, .008)
+    hemb = lambda p: np.maximum.reduce([np.abs(jacket(p) + .001) - .0068, np.abs(WRS(p) + .030 + .012 * np.sin(np.arctan2(p[..., 2], np.abs(p[..., 0]) - .28))) - .0095, .2 - np.abs(p[..., 0])]).astype(f32); v, F = mc(hemb, (-.36, 1.10, -.12), (.36, 1.30, .12), .0029, 7000); add('softsleevehem', v, F, 'cord3' if dark else 'belt3', weights)
+    # ---- his right thigh carries the sign once more, falling away downward ----
+    def on_thigh(p): m = p * np.array([-1, 1, 1], f32); y = p[..., 1]; a = np.arctan2(m[..., 0] - np.interp(y, [.45, .95], [.135, .095]).astype(f32), m[..., 2]) - 1.30; return a * .095, y
+    if dark: b = unary_union([spike([(.010, .945), (-.012, .860), (.012, .770), (-.004, .640), (.010, .545)], .0125, [(.12, 1, .030), (.26, -1, .034), (.42, 1, .036), (.58, -1, .032), (.72, 1, .026)])]); g = b.buffer(.0040)
+    else: b, g = join(slats([((0, y), (x, y - .115), .036) for x, y in ((-.026, .660), (.024, .700), (-.024, .750), (.022, .795), (-.014, .850), (.004, .900))], .0052))
+    lo, hi = (-.30, .50, -.17), (-.10, .99, .18); carve('softthigh', g, 'glass3', on_thigh, tr, .0, .0022, lo, hi, .0032, 6000, weights); carve('cd_thigh', b, 'line3', on_thigh, tr, .0008, .0058, lo, hi, .0025, 9000, weights)
+    # ---- shins: a small blade of the same kind on the boot, and cords ----
+    for s in (1, -1):
+        lo, hi = ((.09, .10, .0), (.25, .47, .13)); lo, hi = (lo, hi) if s > 0 else ((-hi[0], lo[1], lo[2]), (-lo[0], hi[1], hi[2])); on = on_shin(s, .1)
+        if dark: g = lancet((0, .130), (0, .422), .074, .62, .55); b = unary_union([rim(g, .0052), bar([(0, .136), (0, .412)], .0070)] + [bar([(0, y), (k * .017, y + .012), (k * .034, y + .036)], .0048) for y in (.190, .235, .280, .325) for k in (1, -1)])
+        else: b, g = slats([((0, .142), (-.018, .388), .036), ((0, .142), (.018, .388), .036), ((0, .134), (0, .420), .040)], .0046)
+        carve('greave', g, 'glass3', on, footwear.shod, .0020, .0052, lo, hi, .0027, 6000, weights, 2.); carve('cd_greave', b, 'line3', on, footwear.shod, .0060, .0046, lo, hi, .0021, 9000)
+    turns = lambda p: np.where(p[..., 1] > .116, np.minimum.reduce([np.abs(((p[..., 1] - .018 - k * .050 * (footwear.SHINC(mirror(p)) - .1)) / .0785397 % 1.) - .5) * .0785 for k in (1, -1)]), 9.); ring_ = lambda p: np.minimum.reduce([np.abs(p[..., 1] - y0 - .004 * np.sin(footwear.SHINC(mirror(p)))) for y0 in (.108, .120)])          # wound crosswise, and it meets itself behind the calf
+    cords = lambda p: np.maximum.reduce([np.abs(footwear.shod(p) - .0030) - .0036, np.minimum(np.maximum(turns(p) * .85, (.66 - np.abs(footwear.SHINC(mirror(p)) - .1)) * .05), ring_(p)) - .0040, p[..., 1] - .372]).astype(f32); v, F = mc(cords, (-.27, .09, -.13), (.27, .39, .13), .0025, 17000); add('softbootcord', v, F, 'lace3', weights)
+    # ---- the panels before and behind him end in the same sign ----
+    for k, (c0, tip) in ((3, (0., .835)), (2, (np.pi, .905))):
+        w_ = lambda p, c0=c0: ((((SKA(p) - c0 + np.pi) % (2 * np.pi)) - np.pi) * .17 * (1 if c0 == 0. else -1), p[..., 1]); bs = lambda p, k=k: hang_short(p, P_[k][2])
+        if dark: b = unary_union([spike([(0, 1.045), (0, .95), (0, tip + .022)], .0115)] + [spike([(0, tip + y), (x * .5, tip + y + .004), (x, tip + y + u)], .0075) for y, x, u in ((.060, .036, .026), (.060, -.036, .026), (.095, .046, .034), (.095, -.046, .034))]); g = b.buffer(.0035)
+        else: b, g = join(slats([((0, tip + .135), (x, tip + .050), .030) for x in (-.034, .034)] + [((0, tip + .140), (0, tip + .026), .034)], .0050))
+        lo, hi = ((-.11, tip, .0), (.11, 1.05, .23)) if c0 == 0. else ((-.11, tip, -.24), (.11, 1.05, .0)); carve('softskirtsign', g, 'glass3', w_, bs, .0, .0022, lo, hi, .0030, 3500, tail_weights); carve('cd_skirtsign', b, 'line3', w_, bs, .0010, .0052, lo, hi, .0023, 6000, tail_weights)
+    # ---- drawing ----
+    hp = lambda uy, off: (lambda th: march(headcloth, np.stack([0 * th, 1.655 + 0 * th, 0 * th], 1), np.stack([np.sin(th) * np.cos(uy[:, 1]), np.sin(uy[:, 1]), np.cos(th) * np.cos(uy[:, 1])], 1), .20, off))(uy[:, 0])
+    HF = [([(2.95, .30), (2.45, .62), (1.70, .80), (.95, .78)], 1.), ([(-2.95, .32), (-2.50, .55), (-1.90, .66), (-1.30, .60)], .9), ([(3.10, .42), (3.00, .85), (2.40, 1.20)], .8), ([(2.85, .16), (2.35, .34), (1.80, .40)], .8), ([(-2.85, .14), (-2.30, .28), (-1.60, .30), (-1.10, .26)], .9), ([(-3.05, .50), (-2.80, .95), (-1.90, 1.22)], .7), ([(1.75, .55), (1.30, .52), (.92, .42)], .7)]
+    pen('cd_headfold', [(pts, .0044 * k) for pts, k in HF], 'fold3', hp, one('head'), .0016, lambda q: np.tile([0, 1.655, 0.], (len(q), 1)))
+    dye('soft', .07 if dark else .08, .10 if dark else .20, .50); dye('belt', .06); dye('softtabi', .10, .10 if dark else .42, .16); dye('softcuff', .05); STAIN['boot3'] = '17181c' if dark else '333b47'
+    for p_ in parts:
+        if p_['name'] == 'softtabi': v = p_['v'].astype(float); m = mirror(v); stain(p_, .098 + .30 * np.maximum(v[:, 2] - .04, 0) - v[:, 1], .004)
+    pj = around(jacket, R=.17, z0=0., r0=.34); FL = [([(.185, 1.150), (.200, 1.200), (.215, 1.262)], .9), ([(.225, 1.135), (.236, 1.180), (.246, 1.235)], .8)]; ink('cd_fold', FL + mirror2(FL), .0034, 'dim' if dark else 'inkline', pj, weights, .0024)
+    ins = lambda p: np.minimum.reduce([np.maximum(jacket(p) - .003, np.maximum(cut(p), 1.05 - p[..., 1])), np.maximum(tr(p) - .004, np.maximum(p[..., 1] - 1.06, .39 - p[..., 1])), np.maximum(footwear.shod(p) - .012, p[..., 1] - .40), np.maximum(arm(mirror(p)) - .0110, np.maximum(WRS(p) - .202, .2 - np.abs(p[..., 0]))), np.maximum(cowl(p) - .02, 1.44 - p[..., 1])])
+    skin(ins, where=lambda c: c[:, 1] < 1.45); save(style)
 
 if __name__ == '__main__':
     for st in (sys.argv[1:] or ['heron', 'thorn']): make(st)

@@ -1,5 +1,7 @@
 # Armor
 
+> Version 7: protection was lowered when each armor got its own way of fighting (`Combat_design.md`), which now carries much of its worth. Heron and Thorn were redesigned, and five armors got footwear of their own.
+
 Six armors, plus his bare body. The clothes he wears now ("Road Clothes") do not change, in look or in numbers: they are the zero line.
 
 ## What the real things tell us
@@ -38,7 +40,7 @@ Only two weights come from real armor: 31 kg and 19.5 kg. The other weights and 
 | 0 | Road Clothes (now) | – | grey-blue, brown | cut crest | 4 kg | 100 % |
 | 1 | **Night Tide** 夜潮 | slim, short, close | grey raw cotton, dark blue ink | the wave climbs up to one shoulder | 5.5 kg | 98 % |
 | 2 | **Temple Bell** 釣鐘 | very wide, round | brown bronze, green streaks | rows of round studs, straw rope with paper strips | 31 kg | 72 % |
-| 3 | **Heron** 白鷺 | long, wrapped, uneven | white, slate-blue ink | folded hood, feather layers | 8.5 kg | 95 % |
+| 3 | **Heron** 白鷺 | short, close, uneven | white, dark blue | indigo hood, a round window of feathers on chest and back | 8.5 kg | 95 % |
 | | **Thorn** 茨 (same cut) | | black, silver ink | mirrored thorns grown out of a crest | | |
 | 4 | **Red Maple** 紅葉 | proud shoulders, narrow waist, layered skirt | red and gold lacing | lacing fades like an autumn tree, big knot of cord | 19.5 kg | 84 % |
 | 5 | **Moon Bear** 月の輪 | heavy on top, light below, shaggy | straw yellow and black fur | the hide with a pale crescent across the shoulders, straw cape to the thighs | 13 kg | 91 % |
@@ -61,11 +63,11 @@ Protection = share of the damage that never reaches him. Through a guard = share
 |---|---|---|---|---|---|
 | Road Clothes | 0 | 0 | 0 | 25 % | 0 |
 | 1 Night Tide | 5 | 3 | 4 | 24 % | 4 |
-| 2 Temple Bell | 45 | 42 | 30 | 12 % | 20 |
+| 2 Temple Bell | 36 | 33 | 12 | 14 % | 20 |
 | 3 Heron / Thorn | 16 | 12 | 10 | 22 % | 4 |
-| 4 Red Maple | 40 | 24 | 25 | 16 % | 12 |
-| 5 Moon Bear | 14 | 16 | 20 | 22 % | 16 |
-| 6 Paper Names | -15 | -15 | -15 | 32 % | -10 |
+| 4 Red Maple | 30 | 16 | 6 | 18 % | 12 |
+| 5 Moon Bear | 8 | 10 | 6 | 23 % | 16 |
+| 6 Paper Names | -10 | -10 | -10 | 32 % | -10 |
 
 Goals, all met: someone who never defends wins fewer than 5 of 100 duels in any armor; Temple Bell is the best shield against Ganzo; Night Tide is barely better than Road Clothes. Wins in percent, 400 simulated duels each:
 

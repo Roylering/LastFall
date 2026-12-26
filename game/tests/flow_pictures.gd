@@ -1,5 +1,5 @@
 extends "res://tests/flow_test.gd"
-## Films how he moves. Needs a screen:  godot res://tests/flow_pictures.tscn -- <folder> <film> [<film> ...] [every=3] [view=side|own|above|front|back|quarter] [size=360x480]
+## Films how he moves. Needs a screen:  godot res://tests/flow_pictures.tscn -- <folder> <film> [<film> ...] [every=3] [view=side|own|above|front|back|quarter|hand|handfront|handback|handtop] [size=360x480]
 ## Films: house runhouse walk run start stop run_start run_stop walk_run run_walk turn_a turn_d turn_s run_a run_d run_s taps hold_a tap_a tap_s tap_d spin up1 down1 up2 down2 runup1 ... half1 cycle runcycle
 ## Beside every picture it notes where hips, head, feet and their directions are, so the curves can be drawn over the strip.
 
@@ -70,13 +70,19 @@ func go(wish: Vector2, seconds: float, fixed := true) -> void:
 func picture() -> void:
 	var o: Dictionary = log_[-1]
 	var at := Vector3(o.spot.x, o.spot.y + (0.84 if not view.begins_with("close") else 1.02), o.spot.z)
-	if view == "own":
+	if view.begins_with("hand"):
+		pass
+	elif view == "own":
 		cam.global_transform = game.eye.global_transform
 		cam.fov = game.eye.fov
 	else:
 		var turn_ := Basis(Vector3.UP, fixed_yaw)
-		var away: Vector3 = {"side": Vector3(4.3, 0.15, 0), "left": Vector3(-4.3, 0.15, 0), "front": Vector3(0.4, 0.2, -4.3), "back": Vector3(0.0, 0.2, 4.3), "above": Vector3(0, 4.6, 0.02), "quarter": Vector3(2.6, 0.9, 3.4), "quarterleft": Vector3(-2.6, 0.9, 3.4), "frontleft": Vector3(-2.0, 0.5, -3.7), "far": Vector3(1.0, 1.6, 7.0), "close": Vector3(3.0, 0.25, -0.2), "closefront": Vector3(0.7, 0.25, -3.0), "closeback": Vector3(0.5, 0.3, 3.0)}[view]
+		var away: Vector3 = {"side": Vector3(4.3, 0.15, 0), "left": Vector3(-4.3, 0.15, 0), "front": Vector3(0.4, 0.2, -4.3), "back": Vector3(0.0, 0.2, 4.3), "above": Vector3(0, 4.6, 0.02), "quarter": Vector3(2.6, 0.9, 3.4), "quarterleft": Vector3(-2.6, 0.9, 3.4), "frontleft": Vector3(-2.0, 0.5, -3.7), "far": Vector3(1.0, 1.6, 7.0), "close": Vector3(3.0, 0.25, -0.2), "closefront": Vector3(0.7, 0.25, -3.0), "closeback": Vector3(0.5, 0.3, 3.0), "closeleft": Vector3(-3.0, 0.25, -0.4), "closefrontleft": Vector3(-1.9, 0.35, -2.2)}[view]
 		cam.look_at_from_position(at + turn_ * away, at, Vector3.UP if view != "above" else turn_ * Vector3.FORWARD)
+	if view.begins_with("hand"):          # his left hand on the scabbard: from the left, the front, the back, above
+		at = m.root.global_transform * (m.body.pos[m.body.id.handL] + m.body.rot[m.body.id.handL] * m.body.hand_c.L)
+		var away: Vector3 = {"hand": Vector3(-0.8, 0.1, -0.35), "handfront": Vector3(-0.35, 0.1, -0.85), "handback": Vector3(-0.5, 0.15, 0.75), "handtop": Vector3(-0.35, 0.8, -0.15)}[view]
+		cam.look_at_from_position(at + Basis(Vector3.UP, fixed_yaw) * away, at)
 	cam.near = 2.9 if view in ["side", "left"] else 0.06      # looks past lanterns that stand in the way
 	cam.make_current()
 	game.world.look(cam.global_position)
@@ -120,6 +126,20 @@ func _shoot_film(f: String) -> void:
 			await go(w, 1.6)
 			filming = true
 			await go(w, 1.9 if not fast else 1.45)
+		"hands":                              # his left hand close by, in every armor of looks=: walking, then running, from three sides
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("looks="):
+					for one in a.trim_prefix("looks=").split(","):
+						game.player.wear(one.get_slice(":", 0), int(one.get_slice(":", 1)) if one.contains(":") else 0)
+						for quick in [false, true]:
+							game.hurry = quick
+							await go(w, 1.1 if not quick else 0.9)
+							for v in ["hand", "handfront", "handback"]:
+								view = v
+								film = "hands_%s_%d_%s" % [one.replace(":", ""), int(quick), v]
+								count = 0
+								await picture()
+						begin(HERE, 0.0)
 		"start", "run_start":
 			await go(still, 0.3)
 			filming = true

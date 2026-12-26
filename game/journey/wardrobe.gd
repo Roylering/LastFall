@@ -4,13 +4,15 @@ extends CanvasLayer
 
 const Armory = preload("res://scripts/armory.gd")
 const Guide = preload("res://journey/guide.gd")
-const KANJI := preload("res://journey/font/yuji_boku_kanji.woff2")      # Yuji Boku, free under the Open Font License
+const Brush = preload("res://scripts/brush.gd")
+const Breath = preload("res://journey/breath.gd")
+const KANJI := Brush.KANJI
 const INK := Guide.INK
 const PAPER := Guide.PAPER
 const RED := Guide.RED
 const BLUE := Color("37536b")
 const BARS := [["cut", "Cut"], ["thrust", "Thrust"], ["crush", "Crush"], ["guard", "Guard"], ["steady", "Steadiness"]]
-const WIDE := 432.0
+const WIDE := 440.0
 
 var journey: Node3D
 var open := false
@@ -22,6 +24,7 @@ var turn_ := 0.0                 # the player may look at him from all sides
 var turning := 0.0
 var drawn_ := {}                 # bars that slide to their new length
 var font: Font
+var worths := {}                 # armor -> what one breath gives (breath.gd)
 var closed := -9                 # the picture in which it was closed: the key that closes it does nothing else
 var before: Camera3D             # the camera that was looking until now
 
@@ -48,6 +51,7 @@ func show_it(on: bool) -> void:
 	if on == open:
 		return
 	open = on
+	journey.duel.sounds.play("open" if on else "close")
 	if on:
 		visible = true
 		shown = 0.0
@@ -77,6 +81,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		choose(at + 1)
 	elif e.is_action_pressed("other_style"):
 		other_style()
+	elif e.is_action_pressed("tree"):
+		show_it(false)
+		journey.loadout.show_it(true)
 	elif e.is_action_pressed("wardrobe") or e.is_action_pressed("start") or e.is_action_pressed("menu"):
 		show_it(false)
 	else:
@@ -120,40 +127,77 @@ func _value(id: String, gear: Dictionary) -> float:
 func _draw_all() -> void:
 	var gear: Dictionary = Armory.ALL[Armory.worn]
 	var a := shown
-	var h := 520.0
-	var o := Vector2(canvas.size.x - WIDE - 44.0 + (1.0 - a) * 30.0, maxf((canvas.size.y - h) * 0.5 - 10.0, 12.0))
-	canvas.draw_rect(Rect2(o, Vector2(WIDE, h)), Color(PAPER, 0.95 * a))
-	canvas.draw_rect(Rect2(o, Vector2(WIDE, h)), Color(INK, a), false, 3.0)
-	canvas.draw_string(KANJI, o + Vector2(WIDE - 24.0 - KANJI.get_string_size(gear.kanji_of[Armory.style] if gear.has("kanji_of") else gear.kanji, HORIZONTAL_ALIGNMENT_LEFT, -1, 58).x, 70), gear.kanji_of[Armory.style] if gear.has("kanji_of") else gear.kanji, HORIZONTAL_ALIGNMENT_LEFT, -1, 58, Color(RED, 0.9 * a))
+	var h := 676.0
+	var o := Vector2(canvas.size.x - WIDE - 36.0 + (1.0 - a) * 30.0, maxf((canvas.size.y - h) * 0.5, 6.0))
+	var ink := Color(INK, a)
+	Brush.paper(canvas, Rect2(o, Vector2(WIDE, h)), a, 2, 3.0)
+	var kanji: String = gear.kanji_of[Armory.style] if gear.has("kanji_of") else gear.kanji
+	var wide := KANJI.get_string_size(kanji, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
+	Brush.kanji(canvas, o + Vector2(WIDE - 24.0 - wide * 0.5, 48), kanji, 54, Color(RED, 0.9 * a))
 	var title: String = gear.styles[Armory.style] if gear.has("styles") and gear.get("styles_rename", false) else gear.name
-	canvas.draw_string(font, o + Vector2(24, 48), title, HORIZONTAL_ALIGNMENT_LEFT, WIDE - 160.0, 28, Color(INK, a))
-	canvas.draw_string(font, o + Vector2(24, 72), "%d of %d" % [at + 1, choices().size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(INK, 0.75 * a))
-	canvas.draw_multiline_string(font, o + Vector2(24, 108), gear.get("story", ""), HORIZONTAL_ALIGNMENT_LEFT, WIDE - 48.0, 17, 3, Color(INK, a))
-	var y := 182.0
+	_say(o + Vector2(24, 46), title, 28, ink)
+	_say(o + Vector2(24, 68), "%d of %d" % [at + 1, choices().size()], 14, Color(INK, 0.7 * a))
+	var y := 98.0
+	y += _lines(o + Vector2(24, y), gear.get("story", ""), 15, Color(INK, 0.85 * a)) + 12.0
+	# How he fights in it
+	Brush.stroke(canvas, o + Vector2(24, y), o + Vector2(WIDE - 24, y), 3.0, Color(INK, 0.55 * a), 5, 0.3)
+	y += 28.0
+	_say(o + Vector2(24, y), gear.style.name, 21, Color(RED, a))
+	var small := KANJI.get_string_size(gear.style.kanji, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+	Brush.kanji(canvas, o + Vector2(WIDE - 24.0 - small * 0.5, y - 8), gear.style.kanji, 24, Color(RED, 0.8 * a))
+	y += 21.0
+	y += _lines(o + Vector2(24, y), gear.style.how, 15, ink) + 8.0
+	# What it stops
+	Brush.stroke(canvas, o + Vector2(24, y), o + Vector2(WIDE - 24, y), 3.0, Color(INK, 0.55 * a), 6, 0.3)
+	y += 25.0
 	var pace := Armory.pace_of(gear.weight)
-	canvas.draw_line(o + Vector2(24, y - 6), o + Vector2(WIDE - 24, y - 6), Color(INK, 0.5 * a), 1.5)
-	canvas.draw_string(font, o + Vector2(24, y + 24), "Weight", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, a))
-	canvas.draw_string(font, o + Vector2(140, y + 24), ("%.1f kg" % gear.weight).replace(".0 ", " "), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, a))
-	canvas.draw_string(font, o + Vector2(236, y + 24), "Speed", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, a))
-	canvas.draw_string(font, o + Vector2(306, y + 24), "%d %%" % roundi(pace * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(BLUE if pace > 1.001 else RED if pace < 0.999 else INK, a))
-	y += 52.0
+	_say(o + Vector2(24, y), "Weight", 16, ink)
+	_say(o + Vector2(124, y), ("%.1f kg" % gear.weight).replace(".0 ", " "), 16, ink)
+	_say(o + Vector2(232, y), "Speed", 16, ink)
+	_say(o + Vector2(292, y), "%d %%" % roundi(pace * 100.0), 16, Color(BLUE if pace > 1.001 else RED if pace < 0.999 else INK, a))
+	y += 10.0
 	for b in BARS:
 		var v := _value(b[0], gear)
 		drawn_[b[0]] = lerpf(drawn_.get(b[0], v), v, 0.18)
-		var w: float = drawn_[b[0]]
-		canvas.draw_string(font, o + Vector2(24, y + 17), b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK, a))
-		var line := Rect2(o + Vector2(140, y + 4), Vector2(200, 13))
-		var full := 0.6 if b[0] != "guard" else 1.0
-		canvas.draw_rect(line, Color(INK, 0.12 * a))
-		canvas.draw_rect(Rect2(line.position, Vector2(line.size.x * clampf(absf(w) / full, 0.0, 1.0), line.size.y)), Color(BLUE if w >= 0.0 else RED, a))
-		canvas.draw_rect(line, Color(INK, a), false, 1.5)
-		canvas.draw_string(font, o + Vector2(352, y + 17), "%d %%" % roundi(v * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(INK if v >= 0.0 else RED, a))
-		y += 32.0
-	canvas.draw_string(font, o + Vector2(24, y + 14), "How much of each blow it stops. Guard: while he blocks.", HORIZONTAL_ALIGNMENT_LEFT, WIDE - 48.0, 14, Color(INK, 0.8 * a))
+		_say(o + Vector2(24, y + 14), b[1], 16, ink)
+		_line(o + Vector2(124, y + 9), 212.0, drawn_[b[0]] / (0.6 if b[0] != "guard" else 1.0), BLUE if drawn_[b[0]] >= 0.0 else RED, a)
+		_say(o + Vector2(352, y + 14), "%d %%" % roundi(v * 100.0), 16, Color(INK if v >= 0.0 else RED, a))
+		y += 23.0
+	y += 6.0
+	# His breath on the road
+	Brush.stroke(canvas, o + Vector2(24, y), o + Vector2(WIDE - 24, y), 3.0, Color(INK, 0.55 * a), 7, 0.3)
+	if not worths.has(Armory.worn):
+		worths[Armory.worn] = Breath.worth(Armory.worn)
+	var one: Dictionary = worths[Armory.worn]
+	drawn_["breath"] = lerpf(drawn_.get("breath", one.metres), one.metres, 0.18)
+	_say(o + Vector2(24, y + 26), "Breath", 16, ink)
+	_line(o + Vector2(124, y + 21), 212.0, drawn_.breath / 140.0, INK, a)
+	_say(o + Vector2(352, y + 26), "%d m" % roundi(one.metres), 16, ink)
+	_say(o + Vector2(24, y + 47), "Runs %d s, then jogs. Fresh again after %d s of walking." % [roundi(one.seconds), roundi(one.full)], 14, Color(INK, 0.85 * a))
+	_lines(o + Vector2(24, y + 65), gear.stamina.trait + ": " + gear.stamina.says if gear.stamina.trait != "" else "", 14, Color(INK, 0.85 * a))
 	var styles: Array = gear.get("styles", [])
 	if styles.size() > 1:
-		canvas.draw_string(font, o + Vector2(24, y + 44), "X  " + "      ".join(styles), HORIZONTAL_ALIGNMENT_LEFT, WIDE - 48.0, 17, Color(INK, a))
-		var x := font.get_string_size("X  " + "      ".join(styles.slice(0, Armory.style)) + ("      " if Armory.style > 0 else ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-		canvas.draw_rect(Rect2(o + Vector2(24 + x, y + 49), Vector2(font.get_string_size(styles[Armory.style], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 3)), Color(RED, a))
-	canvas.draw_line(o + Vector2(24, h - 50), o + Vector2(WIDE - 24, h - 50), Color(INK, 0.5 * a), 1.5)
-	canvas.draw_string(font, o + Vector2(24, h - 20), "A / D  choose      Mouse  turn      C  done", HORIZONTAL_ALIGNMENT_LEFT, WIDE - 48.0, 17, Color(INK, a))
+		var x := 24.0
+		_say(o + Vector2(x, h - 44), "X", 16, Color(RED, a))
+		x += 22.0
+		var letters := 16 if styles.size() < 4 else 13       # many styles: smaller, so they stay on the paper
+		for i in styles.size():
+			_say(o + Vector2(x, h - 44), styles[i], letters, ink)
+			var w := font.get_string_size(styles[i], HORIZONTAL_ALIGNMENT_LEFT, -1, letters).x
+			if i == Armory.style:
+				Brush.stroke(canvas, o + Vector2(x - 2, h - 37), o + Vector2(x + w + 4, h - 37), 4.0, Color(RED, a), 1)
+			x += w + (26.0 if styles.size() < 4 else 14.0)
+	_say(o + Vector2(24, h - 14), "A / D  choose     Mouse  turn     T  skills     C  done", 15, Color(INK, 0.9 * a))
+
+func _say(where: Vector2, text: String, size: int, color: Color) -> void:
+	canvas.draw_string(font, where, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+## Writes over several lines and says how high they are together
+func _lines(where: Vector2, text: String, size: int, color: Color) -> float:
+	canvas.draw_multiline_string(font, where, text, HORIZONTAL_ALIGNMENT_LEFT, WIDE - 48.0, size, 7, color)
+	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, WIDE - 48.0, size).y
+
+func _line(where: Vector2, long: float, part: float, color: Color, a: float) -> void:
+	Brush.stroke(canvas, where, where + Vector2(long, 0), 10.0, Color(INK, 0.13 * a), 2, 0.06)
+	if absf(part) > 0.01:
+		Brush.stroke(canvas, where, where + Vector2(long, 0), 10.0, Color(color, a), 2, 0.10, maxf(absf(part), 0.04))

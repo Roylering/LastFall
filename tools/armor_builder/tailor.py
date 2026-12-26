@@ -140,3 +140,63 @@ def loose(width, depth, upper=.066, elbow=.060, cuff=.064, reach=.20, k=.045, ba
         a = smin(smin(cap(m, S + D * .012, S + D * .12, upper - .012, upper), cap(m, S + D * .10, E, upper, elbow), .02), cap(m, E, E + U * reach, elbow, cuff), .02); d = smin(d, a, k); return smin(d, np.minimum(trunk(m), arm(m)) - .0075, .030).astype(f32)          # and never tighter than he is
     def body_(p): y = np.clip(p[..., 1], ys[0], ys[-1]); return tube(p, w(y).astype(f32), dd(y).astype(f32), back)
     f.body = lambda p: smin(body_(p), trunk(mirror(p)) - .0075, .030); return f
+
+# ---------- carving: flat shapes that stand out of a surface ----------
+class Flat:
+    """A flat drawing as a distance field: < 0 inside. Lets a sign be carved instead of printed."""
+    def __init__(self, geom, res=.0005, pad=.016):
+        import cv2; from scipy.ndimage import distance_transform_edt as edt
+        x0, y0, x1, y1 = geom.bounds; self.o = np.array([x0 - pad, y0 - pad]); self.res = res; w, h = int((x1 - x0 + 2 * pad) / res) + 1, int((y1 - y0 + 2 * pad) / res) + 1; im = np.zeros((h, w), np.uint8); self.box = (x0, y0, x1, y1)
+        f = lambda r: np.round((np.array(r.coords) - self.o) / res * 16).astype(np.int32)
+        for q in getattr(geom, 'geoms', [geom]):
+            if q.geom_type == 'Polygon' and not q.is_empty: one_ = np.zeros_like(im); cv2.fillPoly(one_, [f(q.exterior)] + [f(r) for r in q.interiors], 1, cv2.LINE_8, 4); im |= one_
+        self.d = ((edt(im == 0) - edt(im)) * res).astype(f32); self.pad = pad
+    def __call__(self, u, y):
+        from scipy.ndimage import map_coordinates
+        a, b = (np.asarray(y) - self.o[1]) / self.res, (np.asarray(u) - self.o[0]) / self.res; out = np.maximum.reduce([-a, a - self.d.shape[0] + 1, -b, b - self.d.shape[1] + 1]); return map_coordinates(self.d, [a.ravel(), b.ravel()], order=1, mode='nearest').reshape(np.shape(u)) + np.maximum(out, 0).astype(f32) * self.res
+def carve(name, geom, mat, where, base, lift, high, lo, hi, h=.0025, tris=20000, wf=weights, ridge=1.1, keep=None):
+    """Raises a flat shape out of a surface. where(p) -> its two flat coordinates; base(p) = distance to the surface; it starts `lift` above it and is `high`.
+    ridge: how steeply it rises from its edge (chiselled, not cut out with scissors)."""
+    F2 = Flat(geom)
+    def f(p):
+        u, y = where(p); s = F2(u, y); b = base(p) - lift; d = np.maximum.reduce([b - np.minimum(high, .0012 - s * ridge), -b - .0050, s]); return (d if keep is None else np.maximum(d, keep(p))).astype(f32)
+    v, F = mc(f, lo, hi, h, tris); add(name, v, F, mat, wf); return parts[-1]
+WIDE = lambda x: x * (1 + 2.0 * np.maximum(np.abs(x) - .10, 0))              # follows the curve of his ribs, so a sign keeps its shape where the body turns away
+on_back = lambda p: (WIDE(-p[..., 0]) + 9 * (p[..., 2] > -.012), p[..., 1])          # as you see him from behind: right is his right side
+on_chest = lambda p: (WIDE(p[..., 0]) + 9 * (p[..., 2] < .012), p[..., 1])
+def on_arm(side, mid):
+    """(across, metres below the shoulder joint) on the outside of one upper arm. mid = the angle in the middle, 0 = front, 90 degrees = outside."""
+    def g(p): q = p * np.array([side, 1, 1], f32) - S.astype(f32); a = np.arctan2(q @ OUT.astype(f32), q[..., 2]) - mid; return a * .068, q @ D.astype(f32)
+    return g
+def on_forearm(side, mid):
+    def g(p): q = p * np.array([side, 1, 1], f32) - E.astype(f32); a = np.arctan2(q @ FO.astype(f32), q[..., 2]) - mid; a = (a + np.pi) % (2 * np.pi) - np.pi; return a * .050, q @ U.astype(f32)
+    return g
+def on_shin(side, mid=0., r=.052):
+    def g(p): m = p * np.array([side, 1, 1], f32); y = p[..., 1]; a = np.arctan2(m[..., 0] - .150 - .05 * (.35 - y), m[..., 2] + .004) - mid; a = (a + np.pi) % (2 * np.pi) - np.pi; return a * r, y
+    return g
+def strap(name, path, geom, thick, mat, wf, face, wave=0., g=.012):
+    """A flat piece of cloth (shape: x across, y = metres along the path) laid along a line through the air, closed on all sides."""
+    from shapely import constrained_delaunay_triangles
+    pts = np.array(path, float); t = np.linspace(0, 1, len(pts)); q = CubicSpline(t, pts)(np.linspace(0, 1, 160)); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; T = np.gradient(q, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; N = np.array([face(o) for o in q], float); N -= T * np.einsum('ij,ij->i', N, T)[:, None]; N /= np.linalg.norm(N, axis=1)[:, None]; B = np.cross(T, N)
+    def lay(uv, w): i = np.clip(uv[:, 1], 0, s[-1]); a = lambda M: np.stack([np.interp(i, s, M[:, k]) for k in range(3)], 1); return a(q) + a(B) * uv[:, :1] + a(N) * (w + wave * np.sin(uv[:, 0] * 130 + uv[:, 1] * 9) * np.minimum(uv[:, 1] * 8, 1))[:, None]
+    V = []
+    x0, y0, x1, y1 = geom.bounds
+    for j in range(int(y0 // g), int(y1 // g) + 1):
+        for i in range(int(x0 // g), int(x1 // g) + 1):
+            c = geom.intersection(sbox(i * g, j * g, (i + 1) * g, (j + 1) * g))
+            for r in getattr(c, 'geoms', [c]):
+                if r.geom_type != 'Polygon' or r.area < 1e-9: continue
+                for t_ in constrained_delaunay_triangles(r).geoms:
+                    k = np.array(t_.exterior.coords)[:3]; e1, e2 = k[1] - k[0], k[2] - k[0]; k = k if e1[0] * e2[1] - e1[1] * e2[0] > 0 else k[::-1]; V += [lay(k, np.full(3, thick / 2)), lay(k[::-1], np.full(3, -thick / 2))]
+    for r in getattr(geom, 'geoms', [geom]):
+        e = np.array(r.exterior.segmentize(g).coords); e = e if r.exterior.is_ccw else e[::-1]
+        for a, b in zip(e[:-1], e[1:]): A_, B_ = lay(np.array([a, b]), np.full(2, thick / 2)), lay(np.array([a, b]), np.full(2, -thick / 2)); V += [np.array([A_[0], B_[0], A_[1]]), np.array([A_[1], B_[0], B_[1]])]
+    V = np.vstack(V); F = np.arange(len(V)).reshape(-1, 3); mid = np.cross(V[1] - V[0], V[2] - V[0]) @ N[0]
+    if mid < 0: F = F[:, ::-1]
+    side_ = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); side_ /= np.maximum(np.linalg.norm(side_, axis=1), 1e-12)[:, None]; near = np.argmin(((V[F].mean(1)[:, None] - q[None, ::4]) ** 2).sum(-1), 1) * 4; up_ = np.einsum('ij,ij->i', side_, N[near]); kind = np.where(up_ > .6, 0, np.where(up_ < -.6, 1, 2 + np.arange(len(F))))          # front, back, and every bit of the edge for itself
+    key = np.hstack([np.round(V[F].reshape(-1, 3), 5), np.repeat(kind, 3)[:, None]]); _, i, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); add(name, V[F].reshape(-1, 3)[i], inv.reshape(-1, 3), mat, wf); return parts[-1]
+def frayed(length, wide, end, seed, tongues=3, narrow=.75):
+    """The outline of a long worn strip: narrow where it is tied, torn into uneven tongues at the end."""
+    q = np.random.default_rng(seed); y = np.linspace(0, length, 24); w = wide / 2 * np.interp(y / length, [0, .2, 1], [narrow, 1, .92]) * (1 + .05 * np.sin(y * 60 + seed)); L = [(-a, b) for a, b in zip(w, y)]; R = [(a, b) for a, b in zip(w, y)][::-1]; tip = []; e = np.sort(np.r_[-1, q.uniform(-.55, .55, tongues - 1), 1]) * w[-1]
+    for i in range(tongues): tip += [((e[i] * .35 + e[i + 1] * .65), length + end * q.uniform(.35, 1.))] + ([(e[i + 1], length - end * q.uniform(.5, 1.6))] if i < tongues - 1 else [])
+    return Polygon(L + tip + R).buffer(0)

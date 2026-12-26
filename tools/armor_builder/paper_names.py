@@ -38,6 +38,7 @@ v, F = mc(bulge, (-.24, 1.07, -.20), (.02, 1.17, .20), .0030, 6000); add('softbu
 def shorts(p): m = mirror(p); y = p[..., 1]; a = np.arctan2(m[..., 0] - .125, m[..., 2]); return smin(leg(m), trunk(m) + .002, .05) - .0120 - .0030 * np.sin(y * 90 + 2.5 * np.sin(a)) * ss(.62, .50, y)
 cloth('softtrousers', shorts, lambda p: np.maximum(p[..., 1] - 1.05, .455 - p[..., 1]), .006, (-.29, .43, -.19), (.29, 1.07, .19), .0040, 15000, 'trou7')
 sh = shinwraps('wrap7', 'cord7', .405, .0060)
+import footwear; footwear.paper_sandals('cord7', 'paperl', 'paper', .110)
 # paper cord round the waist: white, twisted, with two folded slips
 BY = lambda p: p[..., 1] - 1.075 - .015 * p[..., 0]
 def cordw(p):

@@ -5,14 +5,15 @@ const KEYS := {
 	"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
 	"attack": [KEY_J], "guard": [KEY_K], "dodge": [KEY_SPACE],
-	"pause_queue": [KEY_TAB], "command_1": [KEY_1], "command_2": [KEY_2], "command_3": [KEY_3],
-	"undo": [KEY_BACKSPACE, KEY_Q], "start": [KEY_ENTER], "restart": [KEY_R],
+	"calm": [KEY_TAB], "skill_1": [KEY_1], "skill_2": [KEY_2], "skill_3": [KEY_3], "gourd": [KEY_4],
+	"shoulder": [], "pad_skill_1": [], "pad_skill_2": [], "pad_skill_3": [], "pad_gourd": [], "start": [KEY_ENTER], "restart": [KEY_R],
 }
 const MOUSE := {"attack": MOUSE_BUTTON_LEFT, "guard": MOUSE_BUTTON_RIGHT}
 const PAD := {
 	"attack": JOY_BUTTON_X, "guard": JOY_BUTTON_LEFT_SHOULDER, "dodge": JOY_BUTTON_B,
-	"pause_queue": JOY_BUTTON_RIGHT_SHOULDER, "command_1": JOY_BUTTON_X, "command_2": JOY_BUTTON_Y,
-	"command_3": JOY_BUTTON_A, "undo": JOY_BUTTON_B, "start": JOY_BUTTON_START, "restart": JOY_BUTTON_BACK,
+	# Right shoulder: a tap is the calm look; held, X Y A are the three skills and B the gourd (player.gd)
+	"shoulder": JOY_BUTTON_RIGHT_SHOULDER, "pad_skill_1": JOY_BUTTON_X, "pad_skill_2": JOY_BUTTON_Y,
+	"pad_skill_3": JOY_BUTTON_A, "pad_gourd": JOY_BUTTON_B, "start": JOY_BUTTON_START, "restart": JOY_BUTTON_BACK,
 }
 const STICK := {
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],

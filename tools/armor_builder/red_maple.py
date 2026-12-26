@@ -6,9 +6,9 @@ Fit: proud shoulders, narrow waist, a layered skirt. One of the two shoulder gua
 from bare import *
 GREY = 'grey' in sys.argv[1:]
 C_ = np.pi * .17; T = .05
-CO = dict(BARE, lacq='26201f', lacq2='1b1716', gold='b8892f', gold2='8e6a28', l0='c6953a', l1='c0752f', l2='b8502a', l3='a93527', l4='86241f', l5='641a1b', cloth4='6e2a24', trou4='2c2524', silk='b08a42', leather='4a2d22', cream='d8c9a4', rope4='b8892f', white4='e8dfc8')
+CO = dict(BARE, lacq='26201f', lacq2='1b1716', gold='b8892f', gold2='8e6a28', l0='c6953a', l1='c0752f', l2='b8502a', l3='a93527', l4='86241f', l5='641a1b', cloth4='6e2a24', trou4='2c2524', silk='b08a42', leather='4a2d22', cream='d8c9a4', rope4='b8892f', white4='e8dfc8', fur4='2a2220')
 if GREY: CO.update({k: ('8f8f8c' if k not in ('lacq', 'lacq2') else '6f6f6d') for k in CO if k not in BARE})
-start(CO, ['cloth4', 'trou4', 'silk', 'leather', 'cream'])
+start(CO, ['cloth4', 'trou4', 'silk', 'leather', 'cream', 'fur4'])
 LACE = PI([0, .2, .42, .62, .82, 1.], [0, 1, 2, 3, 4, 5])                       # height along the whole armor -> which leaf colour
 def leaf(y): return 'l%d' % int(np.clip(np.round(np.interp(y, [.60, .74, .90, 1.10, 1.28, 1.44], [5, 4.2, 3.4, 2.4, 1.3, 0])), 0, 5))
 
@@ -114,6 +114,7 @@ def tekko(p, kind='plate'):      # three small plates over the back of the hand,
 for k_, nm, mt, tr_ in (('plate', 'tekko', 'lacq', 4000), ('rim', 'tekkorim', 'gold2', 3500)):
     v, F = mc(lambda p: np.maximum(tekko(p, k_), .2 - np.abs(p[..., 0])), (-.46, .80, -.07), (.46, .98, .07), .0022, tr_); add(nm, v, F, mt, lambda v: {'handL': (v[:, 0] > 0) * 1., 'handR': (v[:, 0] <= 0) * 1.})
 sh = shinwraps('trou4')
+import footwear; footwear.maple_boots('lacq', ('l3', 'l3', 'l2', 'l1'), 'gold', 'fur4', 'leather')
 def suneate(p, kind='plate'):
     m = mirror(p); y = p[..., 1]; a = np.arctan2(m[..., 0] - .150 - .05 * (.35 - y), m[..., 2] + .004) - .22; d = leg(m) - .0205; top = .455 + .030 * np.cos(np.clip(a, -1.4, 1.4) * 1.1)
     if kind == 'rim': return np.maximum(np.abs(d) - .0062, np.minimum.reduce([np.maximum(np.abs(y - top) - .0042, np.abs(a) - 1.30), np.maximum(np.abs(y - .125) - .0042, np.abs(a) - 1.30)])).astype(f32)
