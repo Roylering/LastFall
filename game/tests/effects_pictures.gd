@@ -86,6 +86,7 @@ func _one(name_: String, apart: float, seconds: float) -> void:
 	duel.effects.advance(0.0)
 	duel.hud._process(DT)
 	RenderingServer.render_loop_enabled = true
+	duel.get_parent().world.look(duel.camera.global_position, true)
 	for i in 2:
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg(folder.path_join(name_ + ".jpg"), 0.92)

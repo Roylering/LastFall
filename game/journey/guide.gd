@@ -15,6 +15,7 @@ const FIGHT_KEYS := [["Left click", "Light blows, in a row"], ["Right click", "H
 var journey: Node3D
 var canvas: Control
 var box: VBoxContainer
+var picture: Control             # the picture sheet beside it
 var volume: Control              # the sound sheet of the pause menu
 var counter := false
 var page := "title"
@@ -26,6 +27,7 @@ var font: Font
 var frames: Array = []
 var numbers := ""
 var numbers_age := 9.0
+var last_state := []              # what was drawn last
 
 func setup(j: Node3D) -> void:
 	journey = j
@@ -62,6 +64,9 @@ func setup(j: Node3D) -> void:
 	volume = Volume.new()
 	add_child(volume)
 	volume.setup(j.get_node("Duel").sounds)
+	picture = preload("res://journey/graphics_sheet.gd").new()
+	add_child(picture)
+	picture.setup(j)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if get_tree().paused and (e.is_action_pressed("menu") or e.is_action_pressed("help")):
@@ -92,6 +97,7 @@ func _turn_to(p: String) -> void:
 func menu(on: bool) -> void:
 	box.visible = on
 	volume.visible = on
+	picture.visible = on
 	volume.sounds.play("open" if on else "close")
 
 func _process(dt: float) -> void:
@@ -118,12 +124,16 @@ func _process(dt: float) -> void:
 		for f in frames:
 			all += f
 			worst = maxf(worst, f)
-		numbers = "%d frames per second   slowest %.1f ms   %d draw calls   %.1f million triangles" % [roundi(frames.size() / maxf(all, 0.0001)), worst * 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000000.0]
+		numbers = "%d frames per second, slowest %.1f ms\n%d draw calls, %.1f million triangles" % [roundi(frames.size() / maxf(all, 0.0001)), worst * 1000.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1000000.0]
 	if frames.size() > 40 and numbers_age < dt * 1.5:
 		frames.clear()
 	elif frames.size() > 400:
 		frames = frames.slice(200)
-	canvas.queue_redraw()
+	# Drawn again only when something on it changes
+	var state := [canvas.size, get_tree().paused, counter, numbers if counter else "", page, journey.stage, shown, Skills.chosen, journey.Armory.worn, journey.Armory.style, Engine.get_process_frames() if breath_shown > 0.0 else 0]
+	if state != last_state:
+		last_state = state.duplicate(true)
+		canvas.queue_redraw()
 
 func _text(at: Vector2, text: String, size: int, color: Color, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	canvas.draw_string_outline(font, at, text, align, width, size, 8, Color(PAPER, color.a))
@@ -132,8 +142,8 @@ func _text(at: Vector2, text: String, size: int, color: Color, width := -1.0, al
 func _draw_all() -> void:
 	var size := canvas.size
 	if counter:
-		canvas.draw_rect(Rect2(0, size.y - 26, size.x, 26), Color(PAPER, 0.9))
-		canvas.draw_string(font, Vector2(12, size.y - 8), numbers + "      F3 hides this", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, INK)
+		canvas.draw_rect(Rect2(size.x * 0.5 - 160, 4, 320, 64), Color(PAPER, 0.9))      # between the two health bars: covers nothing
+		canvas.draw_multiline_string(font, Vector2(size.x * 0.5 - 160, 20), numbers + "\nF3 hides this", HORIZONTAL_ALIGNMENT_CENTER, 320, 14, -1, INK)
 	if get_tree().paused:
 		canvas.draw_rect(Rect2(Vector2.ZERO, size), Color(PAPER, 0.62))
 		_brush(Vector2(0, 128), "Last Fall", 72, INK, size.x)
@@ -156,7 +166,7 @@ func _draw_all() -> void:
 		_what_he_brings(Vector2(32, size.y - 238), a)
 		_text(Vector2(0, size.y - 28), "Press Enter or strike when you are ready", 22, Color(INK, a), size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	elif page == "fight":
-		_text(Vector2(32, size.y - 18), "H: pause and show the keys", 14, Color(INK, a))
+		_text(Vector2(size.x - 332, size.y - 18), "H: pause and show the keys", 14, Color(INK, a), 300, HORIZONTAL_ALIGNMENT_RIGHT)      # bottom right: his skills are on the left
 	else:                            # the road keys, in one quiet line
 		var long := -34.0
 		for k in ROAD_KEYS:
@@ -176,8 +186,10 @@ func _what_he_brings(o: Vector2, a: float) -> void:
 	Brush.paper(canvas, Rect2(o, Vector2(430, 176)), a, 6)
 	canvas.draw_string(Brush.WORDS, o + Vector2(18, 32), style.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(RED, a))
 	canvas.draw_multiline_string(font, o + Vector2(18, 53), style.hint, HORIZONTAL_ALIGNMENT_LEFT, 396, 15, 2, Color(INK, a))
+	Brush.begin(canvas)
 	for i in Skills.chosen.size():
 		Sign.draw(canvas, o + Vector2(50 + i * 92, 118), Skills.chosen[i], 28.0, {"alpha": a})
+	Brush.end()
 	canvas.draw_string(font, o + Vector2(302, 108), "C  armor", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(INK, a))
 	canvas.draw_string(font, o + Vector2(302, 134), "T  skills", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(INK, a))
 
@@ -191,13 +203,15 @@ func _draw_breath() -> void:
 	var at := breath_at.round()
 	var a := breath_shown
 	var long := 128.0
+	Brush.begin(canvas)
 	Brush.stroke(canvas, at - Vector2(5, 0), at + Vector2(long + 8, 0), 19.0, Color(PAPER, 0.80 * a), 3, 0.05)
 	Brush.stroke(canvas, at, at + Vector2(long, 0), 9.0, Color(INK, 0.16 * a), 3, 0.10)
 	var color := INK.lerp(RED, 1.0 if b.dry else smoothstep(30.0, 12.0, b.left)).lerp(Color("d99a22"), b.gift)
 	Brush.stroke(canvas, at, at + Vector2(long, 0), 10.0, Color(color, a), 3, 0.10, maxf(b.left / 100.0, 0.03))
 	if b.dry:                             # from here he runs again by himself
 		var x: float = at.x + long * journey.Armory.BREATH_AGAIN / 100.0
-		canvas.draw_line(Vector2(x, at.y - 9), Vector2(x, at.y + 9), Color(INK, 0.7 * a), 2.0, true)
+		Brush.line(canvas, Vector2(x, at.y - 9), Vector2(x, at.y + 9), Color(INK, 0.7 * a), 2.0)
+	Brush.end()
 
 func _brush(at: Vector2, text: String, size: int, color: Color, width: float) -> void:
 	canvas.draw_string_outline(BRUSH, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, size, 14, Color(PAPER, color.a * 0.85))

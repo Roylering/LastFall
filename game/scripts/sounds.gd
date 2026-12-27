@@ -51,6 +51,7 @@ var last_time := {}                       # id -> when
 var quiet_until := {}                     # a voice needs time between two cries
 var cues := {}                            # fighter -> what his blow still has to say
 var feet := {}                            # fighter -> phase of his steps
+var soon: Array = []                      # [when, id, who]: a man cries out a moment after he is struck
 var flights: Array = []                   # what is in the air: [duel.gd wave, the player that sounds with it]
 var duck := 0.0                           # dB, now
 var duck_to := 0.0
@@ -249,6 +250,12 @@ func _process(dt: float) -> void:
 				_steps_in_duel(who)
 			if "waves" in duel:
 				_what_flies(duel.waves)
+	for i in range(soon.size() - 1, -1, -1):
+		if clock >= soon[i][0]:
+			var c: Array = soon[i]
+			soon.remove_at(i)
+			if is_instance_valid(c[2]):
+				play(c[1], c[2].position + Vector3(0, 1.75 if c[2].name == "Rival" else 1.5, 0))
 	sunk = move_toward(sunk, 1.0 if calm_on else 0.0, dt / (0.35 if calm_on else 0.22))
 	hush = move_toward(hush, 1.0 if get_tree().paused else 0.0, dt * 4.0)
 	duck_time -= dt
@@ -283,17 +290,37 @@ func step(at: Vector3, ground: String, leaves: float, run: float, loud := 1.0) -
 	if leaves > 0.05:
 		play("step_leaves", at, hard * leaves)
 	play(SOLE.get(worn, "sole_straw"), at, hard)
-	rustle(at + Vector3(0, 0.9, 0), lerpf(0.55, 1.1, run) * loud)
+	_clothes_move(at + Vector3(0, 0.9, 0), run, loud)
 
-## Cloth, plates, scabbard and gourd answer a movement
+## His clothes speak every few steps, never in time with his feet, or they would wear the player down.
+## TOUCH: steps until the next touch, least and most, walking and then running.
+const TOUCH := {"wear_bronze": [3.5, 7.5, 2.0, 4.5], "wear_lacquer": [2.5, 6.0, 1.6, 3.6], "wear_cloth": [1.4, 3.2, 1.0, 2.2], "wear_straw": [1.6, 3.6, 1.0, 2.4], "wear_paper": [2.4, 5.5, 1.4, 3.2]}
+var until_touch := 2.0
+var until_rattle := 6.0
+var until_gourd := 9.0
+
+func _clothes_move(at: Vector3, run: float, loud: float) -> void:
+	var w: String = WEAR.get(wearing.worn, "wear_cloth")
+	until_touch -= 1.0
+	until_rattle -= 1.0
+	until_gourd -= 1.0
+	if until_touch <= 0.0 and w != "":
+		var t: Array = TOUCH[w]
+		until_touch += randf_range(lerpf(t[0], t[2], run), lerpf(t[1], t[3], run))
+		play(w, at, lerpf(0.75, 1.1, run) * loud * randf_range(0.7, 1.0))
+	if until_rattle <= 0.0:
+		until_rattle = randf_range(5.0, 14.0)
+		play("rattle", at, lerpf(0.7, 1.0, run) * loud)
+	if until_gourd <= 0.0:
+		until_gourd = randf_range(9.0, 24.0)
+		play("gourd", at, loud)
+
+## One sure touch of what he wears: a dodge, a sharp turn, a swing. Not more than one every quarter of a second
 func rustle(at: Vector3, loud := 1.0) -> void:
 	var w: String = WEAR.get(wearing.worn, "wear_cloth")
-	if w != "":
+	if w != "" and clock - last_time.get(w, -9.0) > 0.25:
 		play(w, at, loud)
-	if randf() < 0.45:
-		play("rattle", at, loud)
-	if randf() < 0.22:
-		play("gourd", at, loud)
+		until_touch = maxf(until_touch, 1.5)
 
 ## In the duel the legs follow the ground he covers (ronin_model.gd, _walk_cycle): a foot lands at every half turn
 func _steps_in_duel(who: Node3D) -> void:
@@ -341,7 +368,7 @@ func event(kind: String, who: Node3D, info: Dictionary) -> void:
 					play("hit_heavy" if hard else "hit", chest)
 				if info.riposte:
 					play("deflect", chest, 0.5)
-				_cry(who, "ganzo_hurt", 0.9 if hard else 0.35, 0.8)
+				_cry(who, "ganzo_hurt", 0.85 if hard else 0.30, 0.9, 0.05)
 			else:
 				play("crush" if hard else "hit", chest)
 				if not hard:
@@ -349,11 +376,11 @@ func event(kind: String, who: Node3D, info: Dictionary) -> void:
 				var s: Array = STRUCK.get(wearing.worn, ["", 0.0])
 				if s[0] != "":
 					play(s[0], chest, s[1])
-				_cry(who, "ronin_hurt", 0.95 if hard else 0.7, 0.5)
+				_cry(who, "ronin_hurt", 0.95 if hard else 0.6, 0.6, 0.06)
 		"guard":
 			play("guard_iron" if theirs else "guard", clash)
 			if not theirs:
-				play(WEAR.get(wearing.worn, "wear_cloth"), chest, 1.2)
+				rustle(chest, 1.0)
 				_cry(who, "ronin_effort", 0.4, 1.0)
 		"parry":
 			if theirs:
@@ -393,10 +420,13 @@ func event(kind: String, who: Node3D, info: Dictionary) -> void:
 			_cry(who, "ganzo_down" if theirs else "ronin_down", 1.0, 0.0)
 
 ## A cry, with a chance, and never two on top of each other
-func _cry(who: Node3D, id: String, chance: float, pause: float) -> void:
+func _cry(who: Node3D, id: String, chance: float, pause: float, wait := 0.0) -> void:
 	if pause > 0.0 and (clock < quiet_until.get(who, 0.0) or randf() > chance):
 		return
 	quiet_until[who] = clock + 0.35 + pause
+	if wait > 0.0:
+		soon.append([clock + wait, id, who])
+		return
 	play(id, who.position + Vector3(0, 1.75 if who.name == "Rival" else 1.5, 0))
 
 func _begin_blow(who: Node3D, id: String) -> void:
@@ -410,15 +440,13 @@ func _begin_blow(who: Node3D, id: String) -> void:
 	if GATHER.has(id):
 		var g: Array = GATHER[id]
 		play(g[0], who.position + Vector3(0, 1.2, 0), 1.0, 0.0, -1, maxf(g[1] - m.windup, 0.0))
-	cues[who] = {"id": id, "swing": swing, "at": maxf(m.windup - swing[1], 0.0), "cry": -1.0 if quiet else maxf(m.windup - 0.10, 0.0), "land": m.windup + 0.045 if id in TO_GROUND else -1.0, "met": false}
+	cues[who] = {"id": id, "swing": swing, "at": maxf(m.windup - swing[1], 0.0), "cry": -1.0 if quiet else maxf(m.windup - (float(Bank.ALL.ganzo_strong.peak) if theirs and heavy else 0.10), 0.0), "land": m.windup + 0.045 if id in TO_GROUND else -1.0, "met": false}
 	if theirs and m.get("red", false):
 		play("red_warning", who.position + Vector3(0, 1.4, 0))
 	if theirs and m.has("wave"):
-		cues[who].cry = 0.12
+		cues[who].cry = maxf(m.windup - float(Bank.ALL.ganzo_roar.peak), 0.05)      # his great effort ends when the club comes down
 	elif not theirs and heavy and m.windup > 0.3 and not GATHER.has(id):
 		play("ready", who.position + Vector3(0, 1.1, 0))
-	if theirs:
-		play("wear_lacquer", who.position + Vector3(0, 1.3, 0), 0.8, -4.0)
 
 ## A blow speaks by the fighter's own clock, so it is right in the hit-stop and in slow time too
 func _speak_blow(who: Node3D) -> void:
@@ -446,7 +474,8 @@ func _speak_blow(who: Node3D) -> void:
 		if c.id in LEAFY:
 			play("leaf_cut", chest)
 		if not theirs:
-			play(WEAR.get(wearing.worn, "wear_cloth"), who.position + Vector3(0, 1.0, 0), 0.9)
+			if heavy or randf() < 0.3:
+				rustle(who.position + Vector3(0, 1.0, 0), 0.8)
 	if c.land >= 0.0 and who.t >= c.land:
 		c.land = -1.0
 		if not c.met:                     # the club found nobody: it finds the earth

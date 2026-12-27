@@ -17,18 +17,36 @@ func burst(at: Vector3, color: Color, count: int) -> void:
 	var mat := _flat(color)
 	for i in count:
 		var bit := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.05, 0.05, randf_range(0.15, 0.42))
-		mesh.material = mat
-		bit.mesh = mesh
+		bit.mesh = _splinter()
+		bit.material_override = mat
+		var size := Vector3(0.05, 0.05, randf_range(0.15, 0.42))
 		add_child(bit)
 		var dir := Vector3(randf_range(-1, 1), randf_range(-0.4, 1), randf_range(-1, 1)).normalized()
 		bit.position = at + dir * 0.1
 		bit.look_at(at + dir * 2.0 + Vector3(0.001, 0, 0))
+		bit.scale = size
 		var tw := create_tween()
 		tw.tween_property(bit, "position", at + dir * randf_range(0.6, 1.5), 0.28).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-		tw.parallel().tween_property(bit, "scale", Vector3(0.05, 0.05, 0.05), 0.28)
+		tw.parallel().tween_property(bit, "scale", size * 0.05, 0.28)
 		tw.tween_callback(bit.queue_free)
+
+## One box for all splinters, so a clash does not have to make eighteen
+static func _splinter() -> Mesh:
+	if not shapes.has("splinter"):
+		var m := BoxMesh.new()
+		m.size = Vector3.ONE
+		shapes["splinter"] = m
+	return shapes["splinter"]
+
+## Lumps of broken ground: sixteen kinds, made once
+static func _lump(i: int) -> Mesh:
+	var id := "lump%d" % (i % 16)
+	if not shapes.has(id):
+		var size := lerpf(0.08, 0.20, fposmod(i * 0.618, 1.0))
+		var n := Kit.box(Vector3(size, size * lerpf(0.8, 1.6, fposmod(i * 0.377, 1.0)), size), Color("a8987a") if i % 3 else Color("8a795c"), 0.016)
+		shapes[id] = n.mesh
+		n.free()
+	return shapes[id]
 
 func ring(at: Vector3) -> void:
 	if DisplayServer.get_name() == "headless":
@@ -68,23 +86,23 @@ func wave(at: Vector3) -> Node3D:
 	edge.name = "edge"
 	node.add_child(edge)
 	for i in ROCKS:
-		var size := randf_range(0.08, 0.20)
-		var rock := Kit.box(Vector3(size, size * randf_range(0.8, 1.6), size), Color("a8987a") if i % 3 else Color("8a795c"), 0.016)
+		var rock := MeshInstance3D.new()
+		rock.mesh = _lump(randi() % 16)
 		rock.rotation = Vector3(randf_range(-0.5, 0.5), randf() * TAU, randf_range(-0.5, 0.5))
 		rock.set_meta("angle", TAU * (i + randf_range(-0.3, 0.3)) / ROCKS)
 		rock.set_meta("back", randf_range(-0.15, 0.45))
 		rock.set_meta("high", randf_range(0.05, 0.34))
 		node.add_child(rock)
+	var dark := _flat(Color("2a211a"))
 	for i in 9:                    # cracks where the club struck
 		var crack := MeshInstance3D.new()
-		var line := BoxMesh.new()
 		var length := randf_range(0.7, 1.9)
-		line.size = Vector3(randf_range(0.012, 0.030), 0.006, length)
-		line.material = _flat(Color("2a211a"))
-		crack.mesh = line
+		crack.mesh = _splinter()
+		crack.material_override = dark
 		var a := TAU * i / 9.0 + randf_range(-0.25, 0.25)
 		crack.rotation.y = a
 		crack.position = Vector3(sin(a), 0, cos(a)) * (length * 0.5 + 0.1) + Vector3(0, 0.012, 0)
+		crack.scale = Vector3(randf_range(0.012, 0.030), 0.006, length)
 		crack.name = "crack%d" % i
 		node.add_child(crack)
 	return node

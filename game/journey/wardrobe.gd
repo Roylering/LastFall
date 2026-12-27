@@ -2,7 +2,9 @@ extends CanvasLayer
 ## Where he changes his armor. C opens it on the road; left and right choose, X changes the style, C or Enter closes it.
 ## All numbers come from scripts/armory.gd.
 
+const Whole = preload("res://scripts/whole_body.gd")
 const Armory = preload("res://scripts/armory.gd")
+const Outfit = preload("res://scripts/ronin_outfit.gd")
 const Guide = preload("res://journey/guide.gd")
 const Brush = preload("res://scripts/brush.gd")
 const Breath = preload("res://journey/breath.gd")
@@ -30,6 +32,7 @@ var before: Camera3D             # the camera that was looking until now
 
 func setup(j: Node3D) -> void:
 	journey = j
+	Whole.single = false
 	layer = 6
 	font = ThemeDB.fallback_font
 	canvas = Control.new()
@@ -48,6 +51,7 @@ func choices() -> Array:
 	return Armory.ORDER.filter(func(id): return Armory.may_wear(id))
 
 func show_it(on: bool) -> void:
+	Whole.single = on                          # looked at from close by: every part as it was made
 	if on == open:
 		return
 	open = on
@@ -63,12 +67,24 @@ func show_it(on: bool) -> void:
 		before = get_viewport().get_camera_3d()
 		_look(1.0)
 		view.make_current()
+		_fetch()
 	else:
 		visible = false
 		closed = Engine.get_process_frames()
 		if before:
 			before.make_current()
 		Armory.note_down()
+
+## The armors to the left and right are loaded while he looks at this one
+func _fetch() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var all := choices()
+	for k: int in [1, -1]:
+		var id: String = all[posmod(at + k, all.size())]
+		for path in Outfit.files_of(id, 0):
+			if not ResourceLoader.has_cached(path):
+				ResourceLoader.load_threaded_request(path)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not open or get_tree().paused:
@@ -93,6 +109,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func choose(i: int) -> void:
 	var all := choices()
 	at = posmod(i, all.size())
+	_fetch()
 	journey.player.wear(all[at], 0)
 
 func other_style() -> void:

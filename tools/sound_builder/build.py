@@ -1,6 +1,6 @@
 """Builds every sound of the game. python3 build.py [id ...]
 Writes game/audio/<group>/<id>_<n>.wav (short) or .ogg (long), game/audio/bank.gd and sources_used.json."""
-import json, os, subprocess, sys, re
+import json, os, shutil, subprocess, sys, re
 import numpy as np
 import dsp
 from dsp import *
@@ -41,6 +41,47 @@ OWL = "sound-effects-pack"
 IMP = "medieval-sound-effects-weapon-impacts"
 TEX = "medieval-sound-effects-weapon-textures"
 
+KEPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kept")       # sounds he has approved: copied byte for byte, never built again
+ADV = "voice-clip-pack-male-adventurer-rpg"      # Brandon Song: a deep, real voice (speaks at 90 Hz, vocal tract 18 cm). Ganzo
+EMO = "pain-sounds-by-emopreben"                 # Lasse Buehrmann: hoarse, held back
+STR = "15-vocal-male-strainhurtpainjump-sounds"
+
+
+def leaves(length, shape, seed, close=0.10):
+    """Nothing but real dry leaves: takes of a hand in autumn leaves, laid one over the other as they were recorded.
+    shape(0..1): how many leaves move. close: seconds between two takes where most are moving"""
+    r = np.random.default_rng(seed)
+    y = np.zeros(int((length + 2.5) * SR))
+    fs = [trim(hp(load(f), 300), on=-30, off=-44) for f in src("20-rustles-dry-leaves", r"")]
+    at, last = 0.0, -1
+    while at < length:
+        w = max(shape(at / length), 0.0)
+        k = r.integers(len(fs))
+        if k == last:
+            k = (k + 1) % len(fs)
+        last = k
+        a = fs[k]
+        a = fade(a[:int(min(len(a) / SR, r.uniform(0.35, 1.1)) * SR)], 0.03, 0.18)
+        i = int(at * SR)
+        y[i:i + len(a)] += a / (np.abs(a).max() + 1e-9) * w * r.uniform(0.6, 1.0)
+        at += close / max(w, 0.12) * r.uniform(0.6, 1.4)
+    return trim(shelf(lp(y, 12500, 1), 6500, -5), on=-34, off=-46, tail=0.12)      # a step away from the hand that recorded them
+
+
+def light(name, start, length, a=0.02, b=0.3, low=3000):
+    """Light: a rack of tiny real chimes, only the finest part of it. Hundreds of glints, no pitch, no chord."""
+    return fade(hp(load(src("vcsl", r"^windchimes_%s$" % name)[0], start, length), low), a, b)
+
+
+def body(i):
+    """A dull blow on a clothed body: three recordings, no built tone under it"""
+    p = [trim(lp(y, 2400), on=-9, pre=0.002) for y in best(src("37-hitspunches", r"hit(0[1-9]|1[0-9]|28)"), 8, most=0.40)]
+    t = best(src("40-wet-towel-clubpoundhitattack-sounds", r"-(0[1-9]|1[0-9]|2[0-9])$"), 8, most=0.30)
+    t = [trim(y, on=-9, pre=0.002) for y in t]
+    c = every("rpg-sound-pack", r"^cloth(-heavy)?$", most=0.35)
+    return mix((ring(p, i), 0), (lp(ring(t, i), 3800), -4, 0.0), (lp(ring(c, i), 5000), -9, 0.004))
+
+
 # =============================================================== his steps
 def soles():
     return [hp(x, 50) for x in every(OWL, r"^(step[1-4]|hard-footstep[134])$", on=-16, off=-45, tail=0.03, most=0.30)]
@@ -72,11 +113,11 @@ def _():
     return [mix((ring(b, i), 0), (ring(a, i), -2)) for i in range(5)]
 
 
-@sound("step_leaves", "steps", "Steps", -26, vary=1.5, near=2.5, reach=22)
+@sound("step_leaves", "steps", "Steps", -28, vary=1.5, near=2.5, reach=22)
 def _():        # laid over the ground sound where leaves lie
     r = every("20-rustles-dry-leaves", r"(09|1[0-9]|20|0[1-3])$", on=-24, most=0.42)
     r = sorted(r, key=lambda y: len(y))[:8]
-    return [hp(trim(decay(y, 0.9, 0.12), on=-10), 350) for y in r]
+    return [shelf(lp(hp(trim(decay(y, 0.9, 0.12), on=-10), 350), 9000, 1), 6000, -5) for y in r]
 
 
 @sound("sole_straw", "steps", "Steps", -31, vary=1.5, near=2.0, reach=12, rank=0)
@@ -93,10 +134,10 @@ def _():        # yukigutsu: thick straw, it creaks and packs together
     return [bp(mix((ring(c, i), 0), (ring(d, i), -7, 0.02)), 150, 4200) for i in range(5)]
 
 
-@sound("sole_iron", "steps", "Steps", -25, vary=0.8, near=2.5, reach=20, rank=0)
-def _():        # heavy armor: the ground takes a man and thirty kilograms
-    a, m = every(KEN, r"impact_soft_heavy", off=-40, most=0.35), every("footsteps-leather-cloth-armor", r"step_metal", most=0.25)
-    return [mix((lp(ring(a, i), 260), 0), (bp(ring(m, i), 900, 6000), -10, 0.02)) for i in range(5)]
+@sound("sole_iron", "steps", "Steps", -28, vary=0.8, near=2.5, reach=20, rank=0)
+def _():        # heavy armor: only the weight. The plates speak for themselves, and seldom
+    a = every(KEN, r"impact_soft_heavy", off=-40, most=0.35)
+    return [lp(ring(a, i), 260) for i in range(5)]
 
 
 @sound("sole_bare", "steps", "Steps", -31, vary=1.2, near=2.0, reach=10, rank=0)
@@ -107,55 +148,63 @@ def _():
 
 
 # =============================================================== what he wears
-@sound("wear_cloth", "gear", "Steps", -33, vary=2.0, near=2.0, reach=12, rank=0)
+@sound("wear_cloth", "gear", "Steps", -36, vary=2.0, near=2.0, reach=12, rank=0)
 def _():
     c = every("50-rpg-sound-effects", r"^cloth[1-4]$", most=0.45) + every("rpg-sound-pack", r"^cloth(-heavy)?$", most=0.4)
     big = load(src(OWL, r"blanket-movement-5$")[0])
     c += [trim(big[int(a * SR):int((a + 0.5) * SR)], most=0.45) for a in (1.9, 2.6, 3.4)]
-    return [fade(bp(y, 250, 9000), 0.03, 0.12) for y in c]
+    return [fade(bp(y, 200, 5200), 0.03, 0.12) for y in c]
 
 
-@sound("wear_lacquer", "gear", "Steps", -31, vary=1.5, near=2.0, reach=14, rank=0)
-def _():        # small lacquered plates on silk cords: dry, wooden, many
-    w = every("100-cc0-metal-and-wood-sfx", r"wood_misc_0[1-8]|wood_hit_0[5-9]", most=0.22)
-    a = every("rpg-sound-pack", r"^armor-light$", most=0.4) + every("rpg-sound-pack", r"^chainmail[12]$", most=0.4)
+@sound("wear_lacquer", "gear", "Steps", -36, vary=1.5, near=2.0, reach=14, rank=0)
+def _():        # small lacquered plates on silk cords: dry and wooden, two or three touches, no more
+    w = every("100-cc0-metal-and-wood-sfx", r"wood_misc_0[1-8]|wood_hit_0[5-9]", most=0.16)
+    c = every("rpg-sound-pack", r"^cloth$", most=0.35)
     r = np.random.default_rng(3)
     out = []
-    for i in range(6):
-        p = [(hp(pitch(ring(w, i * 3 + k), r.uniform(5, 10)), 900), -r.uniform(2, 11), r.uniform(0, 0.16)) for k in range(6)]
-        out.append(bp(mix(*p, (hp(ring(a, i), 700), -6, 0.01)), 600, 8500))
+    for i in range(9):
+        p = [(pitch(ring(w, i * 3 + k), r.uniform(2, 5)), -r.uniform(0, 7), 0.01 + r.uniform(0.03, 0.07) * k) for k in range(2 + i % 2)]
+        out.append(fade(lp(bp(mix(*p, (c[0], -7)), 250, 3600), 4200), 0.006, 0.10))
     return out
 
 
-@sound("wear_bronze", "gear", "Steps", -29, vary=1.0, near=2.5, reach=18, rank=0)
-def _():        # Temple Bell: thick bronze plates knock softly, and hum a little
-    k = every("metal-impact-sounds", r"bong1|clink2|clink3|thud", most=0.5)
+def bronze_plates(top, t60):
+    """top: Hz above which nothing is heard. t60: how long a plate may ring"""
+    k = every("metal-impact-sounds", r"clink1_0|clink3|thud3|thud2", most=0.40) + every("68-workshop-sounds", r"dull ping$|clink thud$", most=0.40)
+    c = every("rpg-sound-pack", r"^cloth(-heavy)?$", most=0.35) + every("50-rpg-sound-effects", r"^dropLeather$", most=0.35)
     r = np.random.default_rng(5)
     out = []
-    for i in range(6):
-        f = [311, 349, 415, 466, 370, 330][i]
-        hum = modes([[f, 1, .7, 3], [f * 2.02, .6, .45, 4], [f * 2.71, .5, .3, 0], [f * 4.1, .3, .16, 0], [f * 6.3, .2, .09, 0]], 0.7, 2500, i)
-        out.append(mix((hum, 0), (bp(ring(k, i), 300, 5000), -5), (hum * 0.7, -9, r.uniform(0.07, 0.14))))
+    for i in range(10):
+        a, b = [fade(decay(lp(hp(pitch(ring(k, i + j), -r.uniform(1, 4)), 200), top), t60, 0.02), 0.008, 0.06) for j in (0, 2)]
+        p = [(a, 0, 0.02), (lp(ring(c, i), 1800), -5, 0.0)]
+        if i % 3 == 0:
+            p.append((b, -6, 0.02 + r.uniform(0.07, 0.13)))
+        out.append(lp(mix(*p), top * 1.2))
     return out
 
 
-@sound("wear_straw", "gear", "Steps", -32, vary=2.0, near=2.0, reach=12, rank=0)
+@sound("wear_bronze", "gear", "Steps", -38, vary=1.0, near=2.5, reach=14, rank=0)
+def _():        # Temple Bell: a small thick plate touches another through cloth and leather. Tok. Dark, soft, over at once
+    return bronze_plates(2300, 0.22)
+
+
+@sound("wear_straw", "gear", "Steps", -36, vary=2.0, near=2.0, reach=12, rank=0)
 def _():        # Moon Bear: fur over straw
     r = every("20-rustles-dry-leaves", r"(04|07|09|10|1[1-9])$", most=0.5)
-    return [fade(bp(decay(y, 0.8, 0.15), 250, 3800), 0.04, 0.15) for y in r[:6]]
+    return [fade(bp(decay(y, 0.8, 0.15), 200, 2400), 0.04, 0.15) for y in r[:6]]
 
 
-@sound("wear_paper", "gear", "Steps", -31, vary=1.5, near=2.0, reach=14, rank=0)
+@sound("wear_paper", "gear", "Steps", -36, vary=1.5, near=2.0, reach=14, rank=0)
 def _():        # Paper Names: oiled letters
     p = every("various-paper-sound-effects", r"(?i)paper_(sound|crushed)", most=0.6) + [trim(y, most=0.4) for y in takes(load(src(OWL, r"^crumples1$")[0]), 0.1)[:3]]
-    return [fade(bp(y[:int(0.42 * SR)], 500, 9000), 0.02, 0.15) for y in p[:7]]
+    return [fade(bp(y[:int(0.42 * SR)], 300, 3600), 0.02, 0.15) for y in p[:7]]
 
 
-@sound("rattle", "gear", "Steps", -36, vary=1.5, near=2.0, reach=10, rank=0)
+@sound("rattle", "gear", "Steps", -40, vary=1.5, near=2.0, reach=10, rank=0)
 def _():        # sword in its scabbard: the guard ticks against the wooden mouth
     k = best(src("fantasy-weapons-and-apparel-sfx-library", r"belt-buckle|sheath-squeeze-0[1-3]"), 5, most=0.16)
     c = every("vcsl", r"wood_click_pp_rr[123]", most=0.10)
-    return [mix((hp(ring(k, i), 900), 0), (pitch(ring(c, i), 5 + i), -5, 0.01)) for i in range(5)]
+    return [lp(mix((hp(ring(k, i), 500), 0), (pitch(ring(c, i), i), -4, 0.01)), 4200) for i in range(5)]
 
 
 @sound("gourd", "gear", "Steps", -35, vary=1.5, near=2.0, reach=8, rank=0)
@@ -236,27 +285,24 @@ def bodies(n, lo=60.0):
 
 
 @sound("hit", "duel", "Fight", -17, vary=0.8, near=5, reach=50, rank=2)
-def _():        # the blade bites through cloth into the man
-    w = best(src("40-wet-towel-clubpoundhitattack-sounds", r"-(0[1-9]|1[0-9]|2[0-9])$"), 7, most=0.30)
-    c = best(src("50-rpg-sound-effects", r"^(knifeSlice2?|chop)$") + src(TEX, r"^Dagger Sheath Fast$"), 7, most=0.22)
-    b = bodies(6)
-    return [mix((hp(decay(ring(w, i), 0.35), 200), 0), (hp(ring(c, i), 1200), -4, 0.0), (b[i], -3), (rush(0.16, 0.015, 900, 5200, i, 1.2), -9, 0.0)) for i in range(6)]
+def _():        # the blade bites through cloth into the man. All recorded
+    c = best(src("50-rpg-sound-effects", r"^(knifeSlice2?|chop)$") + src(TEX, r"^Dagger Sheath Fast$"), 7, most=0.20)
+    return [mix((body(i), 0), (hp(ring(c, i), 900), -6)) for i in range(6)]
 
 
 @sound("hit_heavy", "duel", "Fight", -13, vary=0.6, near=6, reach=60, rank=3)
 def _():
-    w = best(src("12-wet-towel-hittingfallingpunching-floor-sounds", r"") + src("40-wet-towel-clubpoundhitattack-sounds", r"-(3[0-9]|40)$"), 5, most=0.45)
-    k = best(src("deep-bone-crackbreak-sfx", r"Break (2|4|6|9)$"), 5, most=0.30)
-    b = bodies(5, 50)
-    return [outside(warm(mix((hp(ring(w, i), 120), 0), (bp(ring(k, i), 250, 6000), -7, 0.012), (b[i], 0), (rush(0.2, 0.02, 700, 4500, 7 + i, 1.2), -8)), 1.8), -24) for i in range(5)]
+    w = [trim(y, on=-9, pre=0.002) for y in best(src("12-wet-towel-hittingfallingpunching-floor-sounds", r""), 5, most=0.45)]
+    k = every(KEN, r"impact_soft_heavy", off=-40, most=0.4)
+    c = best(src(TEX, r"^Dagger Sheath Fast$") + src("50-rpg-sound-effects", r"^knifeSlice2?$"), 5, most=0.22)
+    return [mix((body(i + 2), 0), (lp(ring(w, i), 4000), -1), (ring(k, i), 0), (hp(ring(c, i), 900), -7)) for i in range(5)]
 
 
 @sound("crush", "duel", "Fight", -14, vary=0.6, near=6, reach=60, rank=3)
-def _():        # Ganzo's iron meets a body: no edge, all weight
-    p = best(src("37-hitspunches", r"hit(1[0-9]|2[0-9]|3[0-7])"), 5, most=0.4)
-    m = best(src(IMP, r"^Mace Spear Haft$"), 5, most=0.25)
-    b = bodies(5, 46)
-    return [warm(mix((lp(ring(p, i), 3500), 0), (b[i], 1), (bp(pitch(ring(m, i), -8), 200, 3500), -8), (thump(41, 0.5, 2.0, i, 0.4), -1)), 1.7) for i in range(5)]
+def _():        # iron meets a clothed body: no edge, all weight, and dull
+    k = every(KEN, r"impact_soft_heavy", off=-40, most=0.4)
+    w = best(src("12-wet-towel-hittingfallingpunching-floor-sounds", r""), 5, most=0.40)
+    return [lp(mix((body(i), 0), (ring(k, i), 1), (lp(ring(w, i), 2200), -3)), 4200) for i in range(5)]
 
 
 # What the blow meets on him, laid over hit and crush
@@ -268,15 +314,10 @@ def _():
     return [mix((hp(ring(w, i), 250), 0), (hp(ring(m, i), 1200), -8), (hp(pitch(a[0], i - 2), 800), -7, 0.03)) for i in range(5)]
 
 
-@sound("on_bronze", "duel", "Fight", -14, vary=0.7, near=6, reach=60, rank=2)
-def _():        # the bell on his chest answers
-    b = best(src("33-metal-clang-sounds-cast-iron-pans", r""), 5, most=0.8)
-    out = []
-    for i in range(5):
-        f = [196, 208, 185, 220, 175][i]
-        r = modes([[f, 1, 2.2, 1.3], [f * 1.63, .7, 1.5, 2.1], [f * 2.05, .8, 1.2, 1.6], [f * 2.66, .55, .8, 3], [f * 3.4, .4, .5, 0], [f * 5.1, .3, .3, 0], [f * 7.7, .2, .15, 0]], 1.8, 1800, i)
-        out.append(outside(mix((r, 0), (bp(pitch(ring(b, i), -5), 180, 5000), -5)), -24))
-    return out
+@sound("on_bronze", "duel", "Fight", -19, vary=0.7, near=6, reach=50, rank=2)
+def _():        # a blow on bronze over padding: a dull clank that is over at once
+    b = every("metal-impact-sounds", r"bong1|clink3", most=0.55) + best(src("68-workshop-sounds", r"dull ping$|clink thud$|low hammering"), 3, most=0.5)
+    return [mix((fade(decay(lp(hp(ring(b, i), 160), 2600), 0.7, 0.03), 0.001, 0.15), 0), (body(i), -3)) for i in range(5)]
 
 
 @sound("on_straw", "duel", "Fight", -19, vary=1.2, near=4, reach=30, rank=1)
@@ -512,63 +553,68 @@ def throats(pack, pat, n, f0, size, low=90, slow=1.0, most=0.7):
     return [lp(hp(fade(trim(voice(y, f0, size, slow), on=-24, off=-40)[:int(most * SR)], 0.004, 0.09), low), 7500) for y in v[:n]]
 
 
-@sound("ronin_effort", "voices", "Voices", -25, vary=0.8, near=3, reach=30, rank=1)
-def _():        # short, through closed teeth. He does not shout
-    return throats("15-vocal-male-strainhurtpainjump-sounds", r"(01|03|04|06|09|11)$", 6, 0.56, 1.12, most=0.32)
+@sound("ronin_effort", "voices", "Voices", -25, vary=0.35, near=3, reach=30, rank=1)
+def _():        # his two approved ones, and the same two a hair lower and later. Nothing else fits this man
+    a, b = [load(os.path.join(KEPT, "ronin_effort_%d.wav" % k)) for k in (2, 3)]
+    return [a, b, fade(pitch(a, -0.45), 0.012, 0.05), fade(pitch(b, -0.4)[int(0.018 * SR):], 0.012, 0.07)]
 
 
-@sound("ronin_strong", "voices", "Voices", -21, vary=0.5, near=4, reach=40, rank=2)
+@sound("ronin_strong", "voices", "Voices", -22, vary=0.35, near=4, reach=40, rank=2)
+def _():        # the same man, from the same recording, a little longer
+    v = [fade(trim(same_man(trim(load(src(STR, k)[0]), on=-30, off=-38)), on=-24, off=-40), 0.004, 0.09) for k in (r"04$", r"02$")]
+    v = [lp(hp(y, 90), 7500) for y in v]
+    return [v[0], v[1], pitch(v[0], -0.4)]
+
+
+@sound("ronin_hurt", "voices", "Voices", -21, vary=0.4, near=4, reach=40, rank=2)
+def _():        # a hoarse, held-back groan with breath in it. Not one step of processing but cutting
+    a, b = plain(src(EMO, r"Track 5")[0]), plain(src(EMO, r"Track 1")[0])
+    return [a, b, fade(pitch(a, 0.5)[int(0.05 * SR):], 0.012, 0.08), pitch(b, -0.5)]
+
+
+@sound("ronin_down", "voices", "Voices", -21, vary=0.0, near=4, reach=40, rank=3)
 def _():
-    return throats("male-gruntyelling-sounds", r"^(1yell9|1yell16|3yell4|1yell14)$", 4, 0.62, 1.10, most=0.55)
-
-
-@sound("ronin_hurt", "voices", "Voices", -20, vary=0.7, near=4, reach=40, rank=2)
-def _():
-    return throats("15-vocal-male-strainhurtpainjump-sounds", r"(02|05|07|10|13|15)$", 6, 0.58, 1.12, most=0.5)
-
-
-@sound("ronin_down", "voices", "Voices", -20, vary=0.0, near=4, reach=40, rank=3)
-def _():
-    return throats("male-gruntyelling-sounds", r"^(yell3|2yell2)$", 2, 0.50, 1.12, slow=1.1, most=1.1)
+    return [plain(src(EMO, r"Track 3")[0]), plain(src(EMO, r"Track 5")[0], semis=-0.6)]
 
 
 # =============================================================== voices: Ganzo
-@sound("ganzo_effort", "voices", "Voices", -21, vary=0.6, near=6, reach=55, rank=1)
+def strain(name, peak, semis=0.0):
+    """A great effort of Ganzo's: the strain first, the release at `peak` seconds, so that it meets the blow"""
+    x = plain(src(ADV, "^%s$" % name)[0], semis=semis)
+    e = env(x, 25)
+    return fade(x[max(int(np.argmax(e) - peak * SR), 0):], 0.05, 0.06)
+
+
+@sound("ganzo_effort", "voices", "Voices", -21, vary=0.4, near=6, reach=55, rank=1)
+def _():        # a big man of forty, as he was recorded
+    return [plain(src(ADV, "^attack%d$" % k)[0]) for k in (1, 5, 8)]
+
+
+@sound("ganzo_strong", "voices", "Voices", -18.5, vary=0.3, near=7, reach=70, rank=2, peak=0.40)
 def _():
-    return throats("rpg-sound-pack", r"^ogre[1-5]$", 5, 0.95, 1.04, 60, most=0.6)
+    return [strain("attackbig%d" % k, 0.40) for k in (0, 1, 2, 5)]
 
 
-@sound("ganzo_strong", "voices", "Voices", -19, vary=0.4, near=7, reach=70, rank=2)
+@sound("ganzo_hurt", "voices", "Voices", -20.5, vary=0.4, near=6, reach=55, rank=2)
 def _():
-    return throats("male-gruntyelling-sounds", r"^(1yell7|3yell11|yell7|3yell2)$", 4, 0.46, 1.28, 60, 1.1, 1.0)
+    return [plain(src(ADV, "^hurt%d$" % k)[0]) for k in (2, 0, 6, 9)]
 
 
-@sound("ganzo_hurt", "voices", "Voices", -21, vary=0.6, near=6, reach=55, rank=2)
+@sound("ganzo_roar", "voices", "Voices", -16, vary=0.2, near=8, reach=90, rank=3, peak=0.78)
+def _():        # before the earth breaks: he lifts with his whole body
+    return [strain("attackbig0", 0.78), strain("attackbig1", 0.60)]
+
+
+@sound("ganzo_scoff", "voices", "Voices", -25, vary=0.3, near=6, reach=45, rank=2)
+def _():        # no laugh: a short breath out through the nose. He is not impressed
+    b = best(src(OWL, r"^breath-male$"), 6, most=0.42)
+    return [hp(fade(b[i], 0.01, 0.15), 200) for i in (1, 3)]
+
+
+@sound("ganzo_down", "voices", "Voices", -17, vary=0.0, near=8, reach=70, rank=3)
 def _():
-    return throats("rpg-sound-pack", r"^giant[1-5]$", 5, 0.95, 1.03, 60, most=0.6)
-
-
-@sound("ganzo_roar", "voices", "Voices", -15.5, vary=0.3, near=8, reach=90, rank=3)
-def _():        # before the earth breaks
-    r = throats("male-gruntyelling-sounds", r"^(yell5|yell11)$", 2, 0.44, 1.30, 60, 1.05, 1.5)
-    return [outside(warm(y, 1.6), -20) for y in r]
-
-
-@sound("ganzo_laugh", "voices", "Voices", -17, vary=0.3, near=7, reach=60, rank=2)
-def _():
-    y = trim(load(src(OWL, r"^laugh1$")[0]), most=1.3)
-    return [outside(lp(hp(voice(y, f, s, 1.35), 60), 6000), -22) for f, s in ((0.50, 1.25), (0.44, 1.30))]
-
-
-@sound("ganzo_breath", "voices", "Voices", -29, vary=0.8, near=4, reach=18, rank=0)
-def _():
-    b = best(src(OWL, r"^breath-male$"), 8, most=1.0)
-    return [lp(pitch(y, -5), 3200) for y in b[2:7]]
-
-
-@sound("ganzo_down", "voices", "Voices", -14, vary=0.0, near=8, reach=70, rank=3)
-def _():
-    return [outside(y, -21) for y in throats("male-gruntyelling-sounds", r"^(yell13|1yell3)$", 2, 0.45, 1.28, 60, 1.25, 1.7)]
+    b = best(src(OWL, r"^breath-male$"), 6, most=0.7)
+    return [mix((plain(src(ADV, "^hurt9$")[0]), 0), (hp(b[0], 150), -11, 0.50)), plain(src(ADV, "^hurt5$")[0])]
 
 
 @sound("step_ganzo", "steps", "Steps", -20, vary=0.8, near=5, reach=40, rank=1)
@@ -657,13 +703,12 @@ def _():
     return [outside(fade(clean(hp(trim(z, most=1.8), 1300), 14), 0.01, 0.1), -15, "forest", 3) for z in birds()[:10]]
 
 
-@sound("crow", "land", "World", -28, vary=0.8, near=14, reach=110, rank=0, far=True)
-def _():
-    a = clean(hp(load(src("crow-caw", r"")[0]), 350), 14, 10)
-    b = takes(clean(hp(load(src("crow", r"")[0]), 300), 14, 10), 0.03, -20)
-    a, b = fade(trim(a), 0.01, 0.1), [fade(trim(z), 0.01, 0.08) for z in b[:2]]
-    r = [mix((a, 0), (pitch(a, -0.4), -1.5, 0.78), (pitch(a, -0.8), -4, 1.60)), mix((b[0], 0), (b[-1], -1, 0.62)), pitch(a, -1.5), mix((pitch(b[-1], -1), 0), (pitch(b[0], -1.3), -1, 0.70), (pitch(b[-1], -1.6), -3, 1.45)), mix((pitch(a, 0.6), 0), (pitch(a, 0.2), -2, 0.85))]
-    return [outside(lp(z, 6500), -9, "forest", 4) for z in r]
+@sound("crow", "land", "World", -30, vary=0.5, near=14, reach=110, rank=0, far=True)
+def _():        # real ravens and a real flock, a long way off. Rough, between 1 and 3 kHz, never a clear pitch
+    r = clean(hp(load(src("superpowers-assets-sound-effects", r"^raven-2$")[0]), 700), 10, 15)
+    a, b = r[int(0.27 * SR):int(0.90 * SR)], r[int(1.12 * SR):int(1.80 * SR)]
+    f = clean(hp(load(src("crows-singing", r"^Crows$")[0]), 900), 8, 20)
+    return [fade(r[int(0.27 * SR):int(1.80 * SR)], 0.02, 0.10), fade(a, 0.02, 0.12), fade(b, 0.02, 0.12), fade(f[int(4.1 * SR):int(6.6 * SR)], 0.35, 0.8), fade(f[int(6.9 * SR):int(9.1 * SR)], 0.35, 0.8)]
 
 
 @sound("bamboo", "land", "World", -28, vary=1.5, near=6, reach=40, rank=0)
@@ -856,81 +901,90 @@ def bronze(f0, length, seed, t60=2.6, hard=1700):
 B2 = dict(near=6, reach=60)
 
 
-@sound("leaf_gather", "skills", "Fight", -23, vary=0.6, rank=2, **B2)
-def _():        # the leaves begin to turn round him
-    return [mix((leafstorm(0.95, lambda u: u ** 1.8 * min((1 - u) * 9, 1), 10 + i), 0), (rush(0.95, 0.84, 160, 1400, i, 2.4, 0.4), -2)) for i in range(3)]
+@sound("leaf_gather", "skills", "Fight", -24, vary=0.4, rank=2, **B2)
+def _():        # leaves stir round his feet, more and more
+    return [fade(leaves(0.84, lambda u: 0.10 + 0.9 * u ** 1.6, 10 + i, 0.16)[:int(0.95 * SR)], 0.05, 0.08) for i in range(3)]
 
 
-@sound("leaf_cut", "skills", "Fight", -20, vary=0.8, rank=2, **B2)
-def _():        # a swing that takes leaves with it
-    return [mix((leafstorm(0.60, lambda u: np.exp(-((u - 0.27) / 0.16) ** 2) + 0.25 * np.exp(-u * 4), 20 + i, 420), 0), (rush(0.40, 0.15, 500, 3600, 30 + i, 2.3), -2)) for i in range(4)]
+@sound("leaf_cut", "skills", "Fight", -22, vary=0.8, rank=2, **B2)
+def _():        # a handful of leaves goes with the blade
+    return [fade(leaves(0.30, lambda u: 1.0 - 0.5 * u, 20 + i, 0.07)[:int(0.55 * SR)], 0.004, 0.25) for i in range(5)]
 
 
-@sound("leaf_gust", "skills", "Fight", -14.5, vary=0.5, near=7, reach=70, rank=3)
-def _():        # Red Gust: a whole hillside at once
-    return [outside(mix((leafstorm(1.35, lambda u: min(u / 0.07, 1) * np.exp(-u * 2.3), 40 + i, 700), 0), (rush(1.35, 0.13, 150, 1700, 50 + i, 1.5, 0.9), 1), (thump(48, 0.5, 1.8, i, 0.4), -4)), -22) for i in range(3)]
+@sound("leaf_gust", "skills", "Fight", -15.5, vary=0.4, near=7, reach=70, rank=3)
+def _():        # Red Gust: a whole hillside of leaves, and only leaves
+    return [leaves(1.25, lambda u: min(0.4 + u * 6, 1) * (1 - u) ** 0.8, 40 + i, 0.13) for i in range(3)]
 
 
-@sound("leaf_storm", "skills", "Fight", -14, vary=0.2, near=8, reach=80, rank=3)
-def _():        # Last Fall: every leaf comes down, 8 cuts in 1.4 s, then the last one
+@sound("leaf_storm", "skills", "Fight", -15.5, vary=0.2, near=8, reach=80, rank=3)
+def _():        # Last Fall: a dry gust lifts them, they come down, the last ones settle
+    return [leaves(2.6, lambda u: min(0.25 + u * 5, 1) if u < 0.5 else max(1 - (u - 0.5) * 2, 0.05) ** 1.4, 60 + i, 0.17) for i in range(2)]
+
+
+@sound("leaf_touch", "skills", "Fight", -21, vary=1.0, near=5, reach=45, rank=1)
+def _():        # leaves strike him: leaves and nothing else
+    return [fade(leaves(0.10, lambda u: 1.0, 80 + i, 0.05)[:int(0.28 * SR)], 0.002, 0.08) for i in range(6)]
+
+
+def edge(i, length):
+    """Steel, very close: a real katana leaves its sheath slowly; only the air on its edge is kept"""
+    x = load(src(TEX, r"^Katana Draw Slow$")[0], 0.35 + 1.9 * i, length)
+    return hp(x, 2600)
+
+
+@sound("moon_draw", "skills", "Fight", -25, vary=0.0, rank=2, **B2)
+def _():        # light gathers on the blade: tiny chimes far away that come nearer, and air on steel. No tone, no chord
     out = []
-    for i in range(2):
-        body = leafstorm(2.4, lambda u: min(u / 0.12, 1) * (1 - 0.35 * u) * np.clip((1 - u) * 2.6, 0, 1), 60 + i, 900)
-        out.append(outside(mix((body, 0), (rush(2.4, 0.55, 110, 900, 70 + i, 0.9, 0.9), 0), (bronze(155.6, 2.4, i, 2.0, 700), -13, 0.05)), -20))
+    for i, (n, t) in enumerate((("asc1", 0.42), ("desc1", 1.65))):
+        c = light(n, t, 1.75, 0.55, 0.60, 4200)
+        out.append(mix((c, 0), (fade(edge(i, 1.15), 0.7, 0.25), -9, 0.0)))
     return out
 
 
-@sound("leaf_touch", "skills", "Fight", -20, vary=1.2, near=5, reach=45, rank=1)
-def _():        # one of many small cuts
-    c = best(src("50-rpg-sound-effects", r"^(knifeSlice2?|chop)$"), 5, most=0.14)
-    return [mix((hp(ring(c, i), 1500), 0), (leafstorm(0.22, lambda u: np.exp(-u * 6), 80 + i, 900), -1), (thump(90, 0.12, 1.4, i, 0.08), -5)) for i in range(6)]
+@sound("moon_still", "skills", "Fight", -23, vary=0.3, rank=3, **B2)
+def _():        # Moon in Water: a real drop, and a wet glass that has just been let go
+    d = load(src("dripping-water-loop", r"atmos")[0])
+    t = sorted(takes(hp(d, 700), 0.10, -14, least=0.03), key=lambda y: -loud(y))[:4]
+    g = every("vcsl", r"^glass(1_D#4|2_F#4)_Slow_1_Decay$", most=0.35)
+    return [mix((trim(t[i], most=0.35), 0), (trim(t[i + 1], most=0.30), -9, 0.21), (hp(ring(g, i), 300), -19, 0.02)) for i in range(3)]
 
 
-@sound("moon_draw", "skills", "Fight", -23, vary=0.2, rank=2, **B2)
-def _():        # light gathers along the blade
-    return [mix((shimmer(1.5, 523.25, 3 + i, 16, 0.55), 0), (rush(1.5, 1.1, 300, 5200, 5 + i, 2.6), -6)) for i in range(2)]
-
-
-@sound("moon_still", "skills", "Fight", -22, vary=0.0, rank=3, **B2)
-def _():        # Moon in Water: one drop, and the surface is quiet
+@sound("moon_answer", "skills", "Fight", -14, vary=0.3, near=7, reach=70, rank=3)
+def _():        # and the water strikes back: a real splash, a real blade
+    w = every("6-short-water-splashes", r"splash-0[1-4]", most=0.5)
+    k = best(src(TEX, r"^Katana Swing$"), 3, on=-22, most=0.30)
+    s = steel(6)
     out = []
-    for i in range(2):
-        t = np.arange(int(0.12 * SR)) / SR
-        drop = np.sin(2 * np.pi * np.cumsum(620 + 900 * (t / 0.12) ** 1.6 + 60 * i) / SR) * np.exp(-t * 34) * np.minimum(t / 0.002, 1)
-        out.append(outside(mix((drop, 0), (drop * 0.6, -9, 0.16), (shimmer(1.6, 392, 11 + i, 6, 0.1, 2.0), -9, 0.03), (lp(modes([[98, 1, 2.2, .7], [147, .5, 1.8, .9]], 1.5, 900, i), 500), -8)), -15))
+    for i in range(3):
+        a = hp(k[i], 250)
+        q = max(0.09 - np.argmax(env(a)) / SR, 0)
+        out.append(mix((a, 0, q), (hp(w[i], 250), -2, 0.07), (hp(s[i], 1500), -8, 0.09), (light("fastAsc1", 0.2, 0.9, 0.004, 0.7, 4500), -13, 0.09)))
     return out
 
 
-@sound("moon_answer", "skills", "Fight", -12.5, vary=0.0, near=7, reach=70, rank=3)
-def _():        # and the water strikes back
-    w = best(src("40-wet-towel-clubpoundhitattack-sounds", r"-(0[1-9]|1[0-9])$"), 2, most=0.3)
-    return [outside(mix((rush(0.40, 0.10, 500, 5200, 8 + i, 2.2), 0), (hp(w[i], 700), -5, 0.09), (blade(1174.7 * (1 + .125 * i), 2.2, 80 + i, 2.2), -7, 0.08), (shimmer(1.6, 587.3, 21 + i, 10, 0.08), -9, 0.08), (thump(58, 0.35, 1.8, i, 0.25), -4, 0.08)), -18) for i in range(2)]
+@sound("crescent", "skills", "Fight", -18, vary=0.4, near=6, reach=65, rank=3)
+def _():        # thin as a cut: a real blade through air, and glints behind it
+    s = [hp(y, 500) for y in best(src("swish-bamboo-stick-weapon-swhoshes", r"swosh-(02|05|08|11|14|17|20)$"), 3, on=-22, most=0.40)]
+    return [mix((s[i], 0), (light(("fastAsc1", "asc1", "desc1")[i], (0.2, 1.3, 2.2)[i], 0.85, 0.01, 0.65, 4500), -6, 0.02), (hp(steel(9)[i + 5], 3000), -14)) for i in range(3)]
 
 
-@sound("crescent", "skills", "Fight", -16.5, vary=0.3, near=6, reach=65, rank=3)
-def _():        # thin as a cut, and as clean
-    return [outside(mix((rush(0.70, 0.07, 900, 7000, 100 + i, 1.6), 0), (blade(1568 * [1, 1.125, 1.333][i], 1.4, 90 + i, 1.1), -6), (shimmer(0.9, 784, 31 + i, 6, 0.05, 1.0), -10)), -20) for i in range(3)]
+@sound("sliver", "skills", "Fight", -26, vary=0.6, near=5, reach=45, rank=1)
+def _():        # a glint, gone
+    k = [hp(y, 1200) for y in best(src(TEX, r"^Katana Swing$"), 5, on=-20, most=0.22)]
+    return [mix((light("random", 3.2 + 1.9 * i, 0.40, 0.006, 0.32, 5000), 0), (k[i], -5)) for i in range(5)]
 
 
-@sound("sliver", "skills", "Fight", -23, vary=0.5, near=5, reach=45, rank=1)
-def _():
-    return [mix((rush(0.34, 0.04, 1800, 9000, 110 + i, 1.8), 0), (blade(2349 * [1, 1.125, 1.333, 1.5, 0.89][i], 0.6, 100 + i, 0.45), -7)) for i in range(5)]
+@sound("moonlight", "skills", "Fight", -12.5, vary=0.0, near=9, reach=100, rank=3)
+def _():        # Full Moon: a great soft blow, and light runs out along the line. Drum, cloth and chimes, all real
+    d = every("vcsl", r"BDrumNew_hit_v5_rr[12]_Sum", most=1.6)
+    f = every("large-wings-flap", r"", most=0.7)
+    s = [hp(y, 300) for y in best(src(TEX, r"^(Spear|Sabre) Swing$"), 2, on=-22, most=0.45)]
+    return [mix((d[i], 0), (f[0], -6, 0.0), (s[i], -4), (light(("fastAsc1", "asc1")[i], (0.15, 1.1)[i], 2.4, 0.006, 1.9, 3200), -3, 0.01), (light("desc1", 1.8, 1.8, 0.05, 1.4, 5000), -9, 0.10)) for i in range(2)]
 
 
-@sound("moonlight", "skills", "Fight", -10.5, vary=0.0, near=9, reach=100, rank=3)
-def _():        # Full Moon: the light comes straight down the line
-    g = every("vcsl", r"^gong_f$", most=3.0)[0]
-    out = []
-    for i in range(2):
-        y = mix((rush(1.7, 0.10, 240, 7500, 120 + i, 1.1, 0.8), 0), (shimmer(2.6, 392, 41 + i, 26, 0.08, 2.6), -4), (blade(1174.7, 2.8, 110 + i, 2.8), -9), (thump(44, 0.9, 2.4, i, 0.7), 0), (lp(pitch(g, -3), 1200), -7))
-        out.append(outside(y, -15))
-    return out
-
-
-@sound("moon_hit", "skills", "Fight", -15, vary=0.4, near=6, reach=60, rank=2)
-def _():        # light that cuts: glass without shards
-    b = bodies(4, 62)
-    return [outside(mix((hp(steel(8)[i], 2200), -4), (shimmer(0.9, 880 * [1, 1.125, .89, 1.333][i], 51 + i, 9, 0.03, 0.9), -3), (b[i], -2)), -22) for i in range(4)]
+@sound("moon_hit", "skills", "Fight", -16.5, vary=0.4, near=6, reach=60, rank=2)
+def _():        # light that cuts
+    return [mix((body(i), 0), (hp(steel(8)[i], 2200), -7), (light("random", 6.1 + 1.7 * i, 0.55, 0.003, 0.45, 4500), -8)) for i in range(4)]
 
 
 @sound("bell_rope", "skills", "Fight", -24, vary=0.5, rank=2, **B2)
@@ -979,10 +1033,10 @@ def _():
     return [outside(mix((b[i], 0), (bronze([185, 174.6, 207.7][i], 1.1, 17 + i, 0.9, 1300), -3)), -22) for i in range(3)]
 
 
-@sound("mark", "skills", "Fight", -25, vary=0.0, near=8, reach=40, rank=2)
-def _():        # Open, Break, Close: three small strokes, one step higher each
-    c = every("vcsl", r"wood_click3_vl2", most=0.15)[0]
-    return [mix((pitch(c, [-7, -4, 0][i]), 0), (modes([[f, 1, .5 + .25 * i, 1.5], [f * 2.76, .3, .2, 0]], 0.9, 5000, i), -5 + 1.5 * i, 0.004)) for i, f in enumerate((622.3, 740.0, 932.3))]
+@sound("mark", "skills", "Fight", -26, vary=0.0, near=8, reach=40, rank=2)
+def _():        # Open, Break, Close: three strokes on wood, one step higher each
+    c = every("vcsl", r"wood_click3_vl2", on=-14, most=0.20)[0]
+    return [pitch(c, [-7, -4, 0][i]) for i in range(3)]
 
 
 @sound("refuse", "skills", "Menu", -26, vary=0.3)
@@ -992,14 +1046,14 @@ def _():        # not now
 
 
 # =============================================================== the styles of the armors
-@sound("leaf_count", "skills", "Fight", -25, vary=0.0, near=6, reach=35, rank=1)
-def _():        # Red Maple: a leaf more on the blade, five of them, rising
-    return [mix((leafstorm(0.35, lambda u: np.exp(-u * 6), 90 + i, 500), -2), (modes([[f, 1, .45, 2], [f * 2, .3, .3, 0]], 0.6, 5000, i), 0)) for i, f in enumerate((466.2, 554.4, 622.3, 740.0, 932.3))]
+@sound("leaf_count", "skills", "Fight", -27, vary=0.0, near=6, reach=35, rank=1)
+def _():        # Red Maple: a leaf more on the blade, five of them, each a little fuller
+    return [fade(pitch(leaves(0.05 + 0.05 * i, lambda u: 1.0, 90 + i, 0.05)[:int((0.16 + 0.05 * i) * SR)], 0.6 * i), 0.002, 0.08) for i in range(5)]
 
 
-@sound("full_red", "skills", "Fight", -17, vary=0.0, near=7, reach=50, rank=3)
+@sound("full_red", "skills", "Fight", -19, vary=0.0, near=7, reach=50, rank=3)
 def _():
-    return [outside(mix((leafstorm(1.1, lambda u: min(u / 0.1, 1) * np.exp(-u * 3), 99, 600), 0), (bronze(233.1, 1.8, 5, 1.8, 2200), -3), (shimmer(1.2, 932.3, 61, 5, 0.05, 1.0), -11)), -19)]
+    return [leaves(0.9, lambda u: min(0.4 + u * 5, 1) * (1 - 0.7 * u), 99, 0.14)]
 
 
 @sound("blind", "skills", "Fight", -20, vary=0.3, near=6, reach=45, rank=3)
@@ -1054,7 +1108,7 @@ def _():        # it comes back
 @sound("second_wind", "voices", "Voices", -24, vary=0.0, near=4, reach=20, rank=3)
 def _():        # Red Maple remembers: one deep breath, and wind in leaves
     b = breaths(3)
-    return [mix((bp(pitch(b[0], -3), 200, 5500), 0), (leafstorm(1.4, lambda u: np.sin(np.pi * u) ** 1.5, 77, 300), -3, 0.1), (rush(1.3, 0.6, 200, 1200, 160, 1.6), -4, 0.1))]
+    return [mix((bp(b[0], 200, 6500), 0), (leaves(1.0, lambda u: np.sin(np.pi * min(u + 0.1, 1)), 77, 0.08), -5, 0.1))]
 
 
 # ---------------------------------------------------------------
@@ -1067,6 +1121,12 @@ def write(id, xs):
             os.remove(os.path.join(d, f))
     files = []
     for i, x in enumerate(xs):
+        kept = os.path.join(KEPT, "%s.wav" % {("ronin_effort", 0): "ronin_effort_2", ("ronin_effort", 1): "ronin_effort_3"}.get((id, i), "-"))
+        if os.path.exists(kept):
+            f = os.path.join(d, "%s_%d.wav" % (id, i + 1))
+            shutil.copyfile(kept, f)
+            files.append(os.path.relpath(f, OUT))
+            continue
         x = np.nan_to_num(x)
         if b.get("loop"):
             x = x - x.mean(-1, keepdims=x.ndim == 2)
@@ -1106,7 +1166,7 @@ def main(only):
                 continue
             base = -20.0 if b.get("loop") else -14.0
             keys = ['"files": %s' % json.dumps(old[id]["files"]), '"bus": "%s"' % b["bus"], '"level": %.1f' % (b["level"] - base)]
-            keys += ['"%s": %s' % (k, json.dumps(b[k])) for k in ("near", "reach", "vary", "rank", "loop", "far") if k in b]
+            keys += ['"%s": %s' % (k, json.dumps(b[k])) for k in ("near", "reach", "vary", "rank", "loop", "far", "peak") if k in b]
             g.write('\t"%s": {%s},\n' % (id, ", ".join(keys)))
         g.write("}\n")
 

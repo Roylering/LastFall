@@ -33,6 +33,8 @@ var cape: Node3D
 var glint: MeshInstance3D
 var blade: MeshInstance3D
 var painted: Array = []
+var last_glow := Color(-1, 0, 0)
+var glowing := -1               # how many parts know it
 var last_pos := Vector3.ZERO
 var stride := 0.0
 var parry_flash := 0.0
@@ -209,5 +211,8 @@ func _tell(warn: float) -> void:
 		glow = Color(0.25, 0.17, 0.0) * (0.6 + 0.4 * sin(fighter.t * 14.0))
 	elif fighter.state == st.HIT and fighter.t < 0.09:
 		glow = Color(0.5, 0.45, 0.4)
-	for m in painted:
-		m.set_shader_parameter("glow", glow)
+	if glow != last_glow or painted.size() != glowing:
+		last_glow = glow
+		glowing = painted.size()
+		for m in painted:
+			m.set_shader_parameter("glow", glow)

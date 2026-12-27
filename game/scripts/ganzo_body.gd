@@ -19,7 +19,7 @@ func weapon_radius(t: float) -> float:
 	return 0.016 if t < 0.16 else lerpf(0.030, 0.056, clampf((t - 0.16) / 0.8, 0.0, 1.0))
 
 func _build_boxes() -> void:
-	boxes.clear()
+	b_count = 0
 	_box("head", "head", Vector3(0, 0.040, 0.030), Vector3(0, 0.090, 0.008), 0.102, 0.100)
 	_box("neck", "neck", Vector3(0, 0.0, 0.0), Vector3(0, 0.07, 0.02), 0.105, 0.095)
 	_box("chest", "chest", Vector3(-0.095, 0.115, 0.0), Vector3(0.095, 0.115, 0.0), 0.142, 0.142)
@@ -27,12 +27,11 @@ func _build_boxes() -> void:
 	_box("sash", "hips", Vector3(-0.050, 0.105, 0.0), Vector3(0.050, 0.105, 0.0), 0.165, 0.165)
 	_box("hips", "hips", Vector3(-0.065, -0.02, 0.0), Vector3(0.065, -0.02, 0.0), 0.165, 0.165)
 	_box("coat tails", "hips", Vector3(-0.075, -0.12, 0.0), Vector3(0.075, -0.12, 0.0), 0.155, 0.155)
-	for k in ["L", "R"]:
-		var hip: Vector3 = pos[id["thigh" + k]]
-		var knee: Vector3 = pos[id["shin" + k]]
-		var foot: Vector3 = pos[id["foot" + k]]
-		boxes.append([hip, knee, 0.140, 0.125, "thigh" + k])
-		boxes.append([knee, knee.lerp(foot, 0.80), 0.120, 0.085, "trouser" + k])
+	for k: int in [1, 0]:
+		var hip := pos[T[k]]
+		var knee := pos[N[k]]
+		_solid(THIGH_L if k else THIGH_R, "thighL" if k else "thighR", hip, knee - hip, 0.140, 0.125)
+		_solid(TROUSER_L if k else TROUSER_R, "trouserL" if k else "trouserR", knee, (pos[A[k]] - knee) * 0.80, 0.120, 0.085)
 
 func arm_boxes() -> Array:
 	var o: Array = []

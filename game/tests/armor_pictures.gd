@@ -59,6 +59,8 @@ func _ready() -> void:
 				for l in duel.find_children("*", "DirectionalLight3D", true, false):
 					l.rotation_degrees = Vector3(-42, rad_to_deg(p.rotation.y) + 180 + float(v) + 30, 0)
 				await get_tree().process_frame
+				if duel.player.model.whole != null:      # posed before the camera came: choose his version now
+					duel.player.model.whole.look_from(get_viewport().get_camera_3d())
 				await RenderingServer.frame_post_draw
 				var img := get_viewport().get_texture().get_image()
 				var ih := img.get_height()

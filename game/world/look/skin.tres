@@ -10,12 +10,6 @@ shader_parameter/width = 0.0052
 shader_parameter/vary = 1.0
 shader_parameter/shape = null
 shader_parameter/cloth = null
-shader_parameter/arm_from = null
-shader_parameter/arm_to = null
-shader_parameter/body_from = null
-shader_parameter/body_to = null
-shader_parameter/hip_at = null
-shader_parameter/chest_at = null
 shader_parameter/hide_past = null
 
 [resource]
@@ -28,9 +22,3 @@ shader_parameter/hatch = 0.35
 shader_parameter/hide_past = null
 shader_parameter/brush = 0.0
 shader_parameter/cloth = null
-shader_parameter/arm_from = null
-shader_parameter/arm_to = null
-shader_parameter/body_from = null
-shader_parameter/body_to = null
-shader_parameter/hip_at = null
-shader_parameter/chest_at = null

@@ -72,7 +72,7 @@ func go(dt: float) -> void:
 		var to := Vector2(line[j][0], line[j][1]) if best < line.size() - 1 else Vector2.ZERO
 		game.eye.yaw = atan2(-(to.x - game.spot.x), -(to.y - game.spot.z))
 		game.wish = Vector2(0, 1)
-		game.hurry = scene in ["run", "wood"] or (scene == "" and int(time / 8.0) % 2 == 1)
+		game.hurry = scene in ["run", "wood"] or (scene in ["", "mix"] and int(time / 8.0) % 2 == 1)
 	elif game.stage == game.Stage.FACING and time > 5.0:
 		game.strike_up()
 		game.duel.set_physics_process(false)

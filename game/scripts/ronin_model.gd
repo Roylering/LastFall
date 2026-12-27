@@ -10,6 +10,7 @@ const Faces = preload("res://scripts/ronin_faces.gd")
 const Armory = preload("res://scripts/armory.gd")
 const Outfit = preload("res://scripts/ronin_outfit.gd")
 const OUTLINE := 0.006
+const ROOM := 20                 # 5 ends of solids that sleeves and coat give way to, their 5 other ends, 4 and 4 for the hair, hip, chest
 const CLOTH := ["kimono", "collar", "under", "coat", "lining", "hakama", "belt", "wrap", "patchA", "patchB"]
 
 # What differs between characters (see ganzo_model.gd)
@@ -33,13 +34,23 @@ var drawn: Array = []
 var sheathed: Array = []
 var stopper: Array = []
 static var watch := Callable()  # tests listen here
+static var held_clock := -1.0   # tests stop the clock here (milliseconds); below 0 = the real time
 var heft := 0.0                # 0 = road clothes or lighter, 1 = the heaviest armor: he sits lower in his knees
 var outfit_parts: Array = []    # the pieces of the armor he wears (see ronin_outfit.gd)
+var whole: RefCounted           # draws all of that in one piece from a few steps away (whole_body.gd)
 var hair_swing := Vector2.ZERO
 var pace := 0.0
 var step := Vector2.ZERO        # walking direction as he sees it
 var walk := 0.0
 var cloth_mats: Array = []
+var room := PackedFloat32Array()      # where his solid parts are, four numbers each: the shaders of all his cloth read it from one small picture (make_room.gdshaderinc)
+var room_image: Image
+var room_picture: ImageTexture
+var last_plane := Vector4.INF
+var clip_keys: Array = []             # the keys of the current move, ready to be read: [seconds, pose, speed through it]
+var face_kind := {}                   # face shape -> 1: closes an eye, 2: moves an eye, 0: neither
+var face_shown := {}                  # face shape -> what the meshes were told last
+var face_mixes := {}                  # expression -> its shapes, worked out once
 var face_parts := {}            # face shape -> [[mesh, number], ...]
 var face := {}                  # face shape -> how much of it he shows now
 var face_plan: Array = []       # [[seconds, expression], ...] for the current move
@@ -51,6 +62,9 @@ var next_blink := 2.0
 
 func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: bool) -> void:
 	fighter = owner_
+	room.resize(ROOM * 4)
+	room_image = Image.create_empty(ROOM, 1, false, Image.FORMAT_RGBAF)
+	room_picture = ImageTexture.create_from_image(room_image)
 	var scene: Node3D = scene_file.instantiate()
 	root = scene
 	scene.scale = Vector3.ONE * size
@@ -59,12 +73,15 @@ func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: b
 	skeleton = scene.find_children("*", "Skeleton3D", true, false)[0]
 	for m in scene.find_children("*", "MeshInstance3D", true, false):
 		_paint(m)
-	for shape in face_parts:
+	for shape: String in face_parts:
 		face[shape] = 0.0
+		face_kind[shape] = 1 if shape.begins_with("eye_close") else (2 if shape.begins_with("eye_") else 0)
 	body = body_script.new()
 	body.setup(skeleton)
 	if scene_file == SCENE:
 		Outfit.wear(self, Armory.ALL[Armory.worn], Armory.style)
+	else:
+		Outfit.in_one_piece(self, str(scene_file.resource_path.get_file().get_basename()) + "_0")
 	for id in moves.POSE:
 		library[id] = body.pack(moves.POSE[id])
 	now = library.relaxed.duplicate()
@@ -105,6 +122,7 @@ func _paint(m: MeshInstance3D) -> void:
 			if c == null:
 				continue
 			c.set_shader_parameter("cloth", kind)
+			c.set_shader_parameter("room", room_picture)
 			cloth_mats.append(c)
 	painted.append(mat)
 	for i in m.get_blend_shape_count():
@@ -146,6 +164,7 @@ func animate(dt: float) -> void:
 		now[Body.SPIN] = wrapf(now[Body.SPIN], -180.0, 180.0)      # a full turn ends where it began
 		from = now.duplicate()
 		clip = _clip_for(key)
+		_ready_keys()
 		face_plan = _face_plan(key)
 	last_t = fighter.t
 	clip_time += dt
@@ -222,8 +241,11 @@ func _make_face(dt: float) -> void:
 			face_name = k[1]
 	if story_face != "":
 		face_name = story_face
-	var want: Dictionary = book.mix(face_name)
+	if not face_mixes.has(face_name):
+		face_mixes[face_name] = book.mix(face_name)
+	var want: Dictionary = face_mixes[face_name]
 	if face_name in ["dazed", "worn"]:      # his mouth opens and closes with each breath
+		want = want.duplicate()
 		want.mouth_open *= 0.72 + 0.36 * sin(fighter.t * 5.2 - 0.6)
 	var k: float = 1.0 - exp(-book.SPEED.get(face_name, 20.0) * dt)
 	for shape in face:
@@ -238,42 +260,56 @@ func _make_face(dt: float) -> void:
 	var shut := clampf(minf((whole - blink) / (whole * 0.3), blink / (whole * 0.55)), 0.0, 1.0) if blink > 0.0 else 0.0
 	for shape: String in face:
 		var v: float = face[shape]
-		if shape.begins_with("eye_close"):
-			v = maxf(v, shut)
-		elif shape.begins_with("eye_"):
-			v *= 1.0 - shut
+		match face_kind[shape]:
+			1: v = maxf(v, shut)
+			2: v *= 1.0 - shut
+		if absf(v) < 0.0002:
+			v = 0.0
+		var was: float = face_shown.get(shape, -9.0)
+		if v == was or (absf(v - was) < 0.0005 and v != 0.0):      # nothing anybody could see
+			continue
+		face_shown[shape] = v
 		for p in face_parts[shape]:
 			p[0].set_blend_shape_value(p[1], v)
 
 ## A smooth curve through the keys, starting from the pose he was in.
 func _sample(t: float) -> PackedFloat32Array:
-	var keys: Array = [[0.0, from]] + clip
-	for i in range(1, keys.size()):
-		keys[i] = [keys[i][0], Body.align(keys[i - 1][1], keys[i][1])]
-	if t >= keys[-1][0]:
-		return keys[-1][1]
+	var last: Array = clip_keys[-1]
+	if t >= last[0]:
+		return last[1]
 	var i := 0
-	while t > keys[i + 1][0]:
+	while t > clip_keys[i + 1][0]:
 		i += 1
-	var a: PackedFloat32Array = keys[i][1]
-	var b: PackedFloat32Array = keys[i + 1][1]
-	var span: float = keys[i + 1][0] - keys[i][0]
-	var u := clampf((t - keys[i][0]) / span, 0.0, 1.0)
+	var a: PackedFloat32Array = clip_keys[i][1]
+	var b: PackedFloat32Array = clip_keys[i + 1][1]
+	var ma: PackedFloat32Array = clip_keys[i][2]
+	var mb: PackedFloat32Array = clip_keys[i + 1][2]
+	var span: float = clip_keys[i + 1][0] - clip_keys[i][0]
+	var u := clampf((t - clip_keys[i][0]) / span, 0.0, 1.0)
 	var o := a.duplicate()
 	var h00 := (1.0 + 2.0 * u) * (1.0 - u) * (1.0 - u)
-	var h10 := u * (1.0 - u) * (1.0 - u)
+	var h10 := u * (1.0 - u) * (1.0 - u) * span
 	var h01 := u * u * (3.0 - 2.0 * u)
-	var h11 := u * u * (u - 1.0)
+	var h11 := u * u * (u - 1.0) * span
 	for n in Body.SIZE:
-		var ma := _slope(keys, i, n) * span
-		var mb := _slope(keys, i + 1, n) * span
-		o[n] = h00 * a[n] + h10 * ma + h01 * b[n] + h11 * mb
+		o[n] = h00 * a[n] + h10 * ma[n] + h01 * b[n] + h11 * mb[n]
 	return o
+
+## The keys of a move with everything that stays the same while it runs: the short way round for turns, and the speed through each key
+func _ready_keys() -> void:
+	clip_keys = [[0.0, from, null]]
+	for k in clip:
+		clip_keys.append([k[0], Body.align(clip_keys[-1][1], k[1]), null])
+	for i in clip_keys.size():
+		var speed := PackedFloat32Array()
+		speed.resize(Body.SIZE)
+		if i > 0 and i < clip_keys.size() - 1:
+			for n in Body.SIZE:
+				speed[n] = _slope(clip_keys, i, n)
+		clip_keys[i][2] = speed
 
 ## Speed through a key. Zero where the motion stops or turns back, so it never overshoots.
 func _slope(keys: Array, i: int, n: int) -> float:
-	if i == 0 or i == keys.size() - 1:
-		return 0.0
 	var before: float = (keys[i][1][n] - keys[i - 1][1][n]) / (keys[i][0] - keys[i - 1][0])
 	var after: float = (keys[i + 1][1][n] - keys[i][1][n]) / (keys[i + 1][0] - keys[i][0])
 	if before * after <= 0.0:
@@ -298,7 +334,7 @@ func _apply_pose(dt: float) -> void:
 		_walk_cycle(v)
 	if fighter.state == fighter.State.DODGE:
 		_dodge_lean(v)
-	var breath := sin(Time.get_ticks_msec() * 0.0022)
+	var breath := sin((Time.get_ticks_msec() if held_clock < 0.0 else held_clock) * 0.0022)
 	v[Body.HIP + 1] += breath * 0.004 - 0.016 * heft * (1.0 - v[Body.FLIP])
 	if fighter.state == fighter.State.STAGGERED:      # out of breath: shoulders heave, head sways
 		var heave := sin(fighter.t * 5.2) * v[Body.FLIP]
@@ -311,6 +347,10 @@ func _apply_pose(dt: float) -> void:
 	body.solve(v, Basis(Vector3.RIGHT, hair_swing.x * 0.7) * Basis(Vector3.BACK, hair_swing.y * 0.7))
 	_make_room()
 	_tip_glint()
+	if whole != null and is_inside_tree():
+		var eye := get_viewport().get_camera_3d()
+		if eye != null:
+			whole.look_from(eye)
 
 ## The warning flash sits near the end of the weapon.
 func _tip_glint() -> void:
@@ -367,46 +407,42 @@ func _dodge_lean(v: PackedFloat32Array) -> void:
 
 ## Tells the clothing and hair where the solid parts are, so they move out of the way.
 func _make_room() -> void:
-	var a: Array = []
-	var b: Array = []
-	for k in ["L", "R"]:
-		var elbow: Vector3 = body.pos[body.id["forearm" + k]]
-		var wrist: Vector3 = body.pos[body.id["hand" + k]]
-		var knuckles: Vector3 = wrist + body.rot[body.id["hand" + k]] * body.hand_u[k] * (body.fist.x + 0.001)
-		a.append(Vector4(elbow.x, elbow.y, elbow.z, 0.052))
-		b.append(Vector4(wrist.x, wrist.y, wrist.z, 0.038))
-		a.append(Vector4(wrist.x, wrist.y, wrist.z, 0.042))
-		b.append(Vector4(knuckles.x, knuckles.y, knuckles.z, 0.044))
-	var solid := {}
-	for x in body.boxes:
-		solid[x[4]] = x
+	for k in 2:                                  # left, right
+		var j := 1 - k                           # ronin_body.gd counts the right one first
+		var elbow := body.pos[body.F[j]]
+		var wrist := body.pos[body.H[j]]
+		_solid_at(k * 2, 5 + k * 2, elbow, 0.052, wrist, 0.038)
+		_solid_at(k * 2 + 1, 6 + k * 2, wrist, 0.042, wrist + body.rot[body.H[j]] * body.hand_u["R" if k else "L"] * (body.fist.x + 0.001), 0.044)
+		var top := body.pos[body.U[j]]
+		_solid_at(12 + k, 16 + k, top, 0.096 + body.fit.shoulders, top.lerp(elbow, 0.4), 0.096 + body.fit.shoulders)
 	if body.has_scabbard:
-		var s: Array = solid.scabbard
-		a.append(Vector4(s[0].x, s[0].y, s[0].z, 0.027))
-		b.append(Vector4(s[1].x, s[1].y, s[1].z, 0.027))
+		var i: int = body.b_count - 1                     # always the last of his solids
+		_solid_at(4, 9, body.b_from[i], 0.027, body.b_from[i] + body.b_way[i], 0.027)
 	else:
-		a.append(Vector4(0, -9, 0, 0.01))
-		b.append(Vector4(0, -9, 0.1, 0.01))
-	var c: Array = []
-	var d: Array = []
-	for x in ["chest", "ribs"]:
-		c.append(Vector4(solid[x][0].x, solid[x][0].y, solid[x][0].z, solid[x][2] + 0.008))
-		d.append(Vector4(solid[x][1].x, solid[x][1].y, solid[x][1].z, solid[x][3] + 0.008))
-	for k in ["L", "R"]:
-		var top: Vector3 = body.pos[body.id["upperarm" + k]]
-		var low: Vector3 = top.lerp(body.pos[body.id["forearm" + k]], 0.4)
-		c.append(Vector4(top.x, top.y, top.z, 0.096 + body.fit.shoulders))
-		d.append(Vector4(low.x, low.y, low.z, 0.096 + body.fit.shoulders))
-	for m in cloth_mats:
-		m.set_shader_parameter("arm_from", a)
-		m.set_shader_parameter("arm_to", b)
-		m.set_shader_parameter("body_from", c)
-		m.set_shader_parameter("body_to", d)
-		m.set_shader_parameter("hip_at", body.pos[body.id.hips])
-		m.set_shader_parameter("chest_at", body.pos[body.id.chest])
+		_solid_at(4, 9, Vector3(0, -9, 0), 0.01, Vector3(0, -9, 0.1), 0.01)
+	for k in 2:
+		var i: int = Body.CHEST + k                       # chest, ribs
+		_solid_at(10 + k, 14 + k, body.b_from[i], body.b_r0[i] + 0.008, body.b_from[i] + body.b_way[i], body.b_r0[i] + body.b_dr[i] + 0.008)
+	_solid_at(18, 19, body.pos[body.i_hips], 0.0, body.pos[body.i_chest], 0.0)
+	room_image.set_data(ROOM, 1, false, Image.FORMAT_RGBAF, room.to_byte_array())
+	room_picture.update(room_image)
 	var plane := body.scabbard_mouth(now)
-	for m in drawn:
-		m.material_override.set_shader_parameter("hide_past", plane)
-		m.material_override.next_pass.set_shader_parameter("hide_past", plane)
+	if plane != last_plane:
+		last_plane = plane
+		for m in drawn:
+			m.material_override.set_shader_parameter("hide_past", plane)
+			m.material_override.next_pass.set_shader_parameter("hide_past", plane)
 	if watch.is_valid():
 		watch.call(self)
+
+func _solid_at(i: int, j: int, a: Vector3, ra: float, b: Vector3, rb: float) -> void:
+	i *= 4
+	j *= 4
+	room[i] = a.x
+	room[i + 1] = a.y
+	room[i + 2] = a.z
+	room[i + 3] = ra
+	room[j] = b.x
+	room[j + 1] = b.y
+	room[j + 2] = b.z
+	room[j + 3] = rb

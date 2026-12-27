@@ -4,6 +4,7 @@ render_mode cull_disabled, world_vertex_coords;
 // COLOR: colour, alpha = how much the wind moves it.
 #include "res://world/look/world.gdshaderinc"
 #include "res://world/look/wind.gdshaderinc"
+#include "res://world/look/thin.gdshaderinc"
 uniform float fill = 0.16;
 varying vec3 round_normal;
 varying vec3 tint;
@@ -11,6 +12,7 @@ varying float yard;
 
 void vertex() {
 	vec3 root = MODEL_MATRIX[3].xyz;
+	VERTEX = thin(VERTEX, CUSTOM0, MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	VERTEX += wind(VERTEX, root, COLOR.a);
 	round_normal = normalize(NORMAL);
 	yard = smoothstep(47.0, 33.0, length(root.xz));

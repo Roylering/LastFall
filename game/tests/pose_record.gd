@@ -34,13 +34,9 @@ static func _frame(m: Node3D) -> void:
 	for i in s.get_bone_count():
 		var t := s.get_bone_global_pose(i)
 		o.append_array([t.basis.x.x, t.basis.x.y, t.basis.x.z, t.basis.y.x, t.basis.y.y, t.basis.y.z, t.basis.z.x, t.basis.z.y, t.basis.z.z, t.origin.x, t.origin.y, t.origin.z])
-	var c: ShaderMaterial = m.cloth_mats[0]
-	for k in ["arm_from", "arm_to", "body_from", "body_to"]:
-		for q in c.get_shader_parameter(k):
-			o.append_array([q.x, q.y, q.z, q.w])
-	for k in ["hip_at", "chest_at"]:
-		var q: Vector3 = c.get_shader_parameter(k)
-		o.append_array([q.x, q.y, q.z])
+	o.append_array(m.room.slice(0, 72))                    # the solids his clothes give way to, as cut_test.py reads them
+	o.append_array(m.room.slice(72, 75))
+	o.append_array(m.room.slice(76, 79))
 	_write(2, o.to_byte_array())
 
 static func _write(tag: int, raw: PackedByteArray) -> void:

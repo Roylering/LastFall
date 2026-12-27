@@ -54,13 +54,15 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 7. Run 1, 2, 4 and 5 in the newest Godot too; Ömer uses 4.8
 8. After a change to clothes or armor: 2 and 5 with `wear=<armor>`, the cutting test on real surfaces (README, Check the armor), and pictures in the village: `flow_pictures.tscn -- <folder> looks looks=heron:0,red_maple`. Clothes look different there than in the practice arena
 9. For anything visual, use the `duel-reviewer` agent in `.claude/agents/`. Trust eyes over numbers.
+10. After a change to a mesh: `godot --headless --path game -s ../tools/armor_builder/whole.gd -- <outfit or ganzo>` for characters and armor (import first), `-s ../tools/world_builder/lighten.gd` for the world (after `bake.gd`, before `build_map.gd`). They make the versions that are really drawn. Then `speed_census.tscn` for the counts: `docs/Speed_plan.md`
 
 ## Where things are
 
 - `game/last_fall.tscn`: the whole game. It holds `world/world.tscn` and `main.tscn` (the duel, untouched since v3)
 - `game/journey/`: `journey.gd` (walking, stages, hand-over), `wayfarer.gd` (his gait on the road; in the duel he moves as `ronin_model.gd` says), `follow_camera.gd`, `guide.gd`. On the road he is always moved first and posed afterwards, in the same frame. `docs/Movement_plan.md` explains the gait
 - `game/world/world.gd`: `height()` for the feet, `slope()` for body and camera (a straight line over stairs), walls, light per area. `crowd.gd`: draws many copies together. `villager.gd`, `animal.gd`
-- `tools/world_builder/`: `rocks.py` (the 4 master rocks), `village.py`, `props.py`, `forest.py`, `villagers.py`, `animals.py`, `maps.py`, `layout.py` (where everything stands), then `bake.gd` and `build_map.gd` in Godot, not headless. `docs/World_plan.md` explains the method
+- `tools/world_builder/`: `rocks.py` (the 4 master rocks), `village.py`, `props.py`, `forest.py`, `villagers.py`, `animals.py`, `maps.py`, `layout.py` (where everything stands), then in Godot `bake.gd`, `lighten.gd` (headless, light versions) and `build_map.gd`; the first and last not headless. `docs/World_plan.md` explains the method
+- `game/scripts/whole_body.gd`: draws a fighter in one piece; `graphics.gd`: Low, Medium, High. `game/characters/whole/` and `*_t*`, `*_shade` in `world/kit/` are made by tools, never by hand
 - `game/scripts/settings.gd`: every number in the duel
 - `game/scripts/armory.gd`: every number of his armor, hitboxes included. `ronin_outfit.gd` puts it on him
 - `tools/armor_builder/`: one script per armor. `tailor.py` holds the shared cutting, dyeing and lacing; `body.py` and `bare.py` his body and its marks. `python3 heron.py` writes `game/characters/armor/heron.glb`, then import. Part names matter: `soft…` cloth gives way to arms and scabbard, `sleeve…` gives way to his arms, everything else is stiff, `name@helmet` can be taken off

@@ -26,7 +26,7 @@ func _init() -> void:
 	for who in people:
 		pieces[who] = _person(who, people[who])
 	for f in DirAccess.get_files_at("res://world/kit"):
-		if f.ends_with(".res") and not f.begins_with("v_") and not f.contains("_far") and not f.contains("_dot") and not f.contains("_low") and f not in ["land.res", "hills.res"]:
+		if f.ends_with(".res") and not f.begins_with("v_") and not f.contains("_far") and not f.contains("_dot") and not f.contains("_low") and not f.contains("_shade") and not f.contains("_t") and not f.begins_with("land_") and f not in ["land.res", "hills.res"]:
 			pieces[f.get_basename()] = _piece(f.get_basename())
 	var world := Node3D.new()
 	world.name = "World"

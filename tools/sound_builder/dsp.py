@@ -29,7 +29,10 @@ def src(pack, pattern):
 
 
 def load(f, start=0.0, length=None, stereo=False):
-    used.setdefault(now, set()).add(os.path.relpath(f, RAW))
+    if os.sep + "kept" + os.sep in f:            # approved: made of these two takes
+        used.setdefault(now, set()).update("15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-%s.flac" % k for k in ("03", "04"))
+    else:
+        used.setdefault(now, set()).add(os.path.relpath(f, RAW))
     cut = ["-ss", str(start)] if start else []
     cut += ["-t", str(length)] if length else []
     r = subprocess.run(["ffmpeg", "-v", "error", *cut, "-i", f, "-f", "f32le", "-ac", "2" if stereo else "1", "-ar", str(SR), "-"], capture_output=True).stdout
@@ -159,6 +162,32 @@ def voice(x, f0=1.0, size=1.0, slow=1.0):
                 m[i] = np.interp(at, np.arange(n), m[i])
     y = pw.synthesize(f * f0, sp, ap, SR, frame_period=5.0 * slow)
     return y
+
+
+def same_man(x, f0=0.56, size=1.12):
+    """The ronin's throat: the treatment of his two approved grunts, but with the pitch measured by Praat.
+    The old finder lost the pitch of rough voices, and then they sounded like machines."""
+    import parselmouth as pm
+    import pyworld as pw
+    p = pm.Sound(x, SR).to_pitch_ac(time_step=0.005, pitch_floor=180, pitch_ceiling=480, octave_cost=0.03, octave_jump_cost=0.9, voicing_threshold=0.30)
+    v = p.selected_array["frequency"]
+    t = np.arange(0, len(x) / SR, 0.005)
+    f = np.interp(t, p.xs(), v, 0, 0)
+    f[f < 170] = 0
+    sp = pw.cheaptrick(x, f, t, SR)
+    ap = pw.d4c(x, f, t, SR)
+    n = sp.shape[1]
+    at = np.minimum(np.arange(n) * size, n - 1)
+    for m in (sp, ap):
+        for i in range(len(m)):
+            m[i] = np.interp(at, np.arange(n), m[i])
+    return pw.synthesize(f * f0, sp, ap, SR)
+
+
+def plain(f, low=70, high=14000, semis=0.0, most=None, **k):
+    """A recording as it is: cut out, faded, nothing else worth the name."""
+    x = lp(hp(trim(load(f), on=-32, off=-46, most=most, **k), low), high)
+    return pitch(x, semis)
 
 
 def clean(x, amount=12.0, quiet=20):

@@ -79,4 +79,4 @@ The yard of a small mountain fort that Ganzo broke and now lives in.
 ## What the numbers became
 
 - 442 rock copies from the 4 masters, 6 houses from 2 kinds, 12 tree shapes, 1,110 pieces on the map
-- 700 to 2,600 draw calls and 4 to 12 million triangles in one picture. Speed on a real graphics card is not measured yet
+- 700 to 1,700 draw calls and 3 to 5 million triangles in one picture, since every piece has light versions for far away (`tools/world_builder/lighten.gd`, run between `bake.gd` and `build_map.gd`). `docs/Speed_plan.md`

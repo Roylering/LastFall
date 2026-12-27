@@ -22,6 +22,7 @@ var later: Array = []                     # [seconds, what to do]
 var beat := {}                            # person -> where they are in their work
 var ran := {}
 var dressed := ""
+var turned := 0.0
 var next_breath := 0.0
 var was_dry := false
 var last_gift := 0.0
@@ -99,6 +100,10 @@ func _process(dt: float) -> void:
 	_weather(here, p, fight, dt)
 	_people(here, dt)
 	_breath(dt)
+	turned = maxf(turned - dt, 0.0)
+	if turned <= 0.0 and absf(game.player.model.turning) > 3.2 and game.stage == game.Stage.ROAD:
+		turned = randf_range(1.2, 2.5)
+		sounds.rustle(here + Vector3(0, 1.0, 0), 0.8)
 	_wardrobe()
 
 func _hear_beds(p: Array, fight: float, dt: float) -> void:
@@ -232,9 +237,9 @@ func _stage_changes() -> void:
 			game.Stage.ROAD:
 				if last_stage == game.Stage.TITLE:
 					sounds.play("confirm")
-			game.Stage.FACING:            # he draws; the giant is amused
+			game.Stage.FACING:            # he draws; Ganzo breathes out through his nose
 				sounds.play("draw", game.player.position + Vector3(0, 1.1, 0))
-				later.append([1.3, func(): if game.stage == game.Stage.FACING: sounds.play("ganzo_laugh", game.rival.position + Vector3(0, 1.8, 0))])
+				later.append([1.3, func(): if game.stage == game.Stage.FACING: sounds.play("ganzo_scoff", game.rival.position + Vector3(0, 1.8, 0))])
 			game.Stage.DUEL:
 				sounds.play("begin")
 			game.Stage.TITLE:

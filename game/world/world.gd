@@ -174,10 +174,13 @@ func _light() -> void:
 ## Tells the world where he stands and where the camera is, so it draws only what matters. all = decide everything now.
 func look(eye: Vector3, all := false) -> void:
 	crowd.look(eye, all)
-	var far := Vector2(eye.x, eye.z).length()
-	get_node("Arena").visible = far < 72.0
+	get_node("Arena").visible = yard_seen(eye)
 	for g in ["Village", "People"]:
 		get_node(g).visible = eye.z > 40.0
+	get_node("People").process_mode = PROCESS_MODE_INHERIT if eye.z > 40.0 else PROCESS_MODE_DISABLED
+
+func yard_seen(eye: Vector3) -> bool:
+	return Vector2(eye.x, eye.z).length() < 72.0
 
 ## Introduces the ronin to everyone who may look up or run away
 func meet(ronin: Node3D) -> void:

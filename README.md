@@ -24,6 +24,8 @@ Only the duel, in the old practice arena with the columns: open `main.tscn` and 
 | Choose three skills (on the road and before the duel) | T; mouse or A D W S and Space, Enter closes | D-pad down |
 | Pause, list of keys | Esc or H | |
 | Frame counter on or off | F3 | |
+| Speed test, about a minute | F4 | |
+| Graphics: quality, vsync, frame limit | Esc, then Q, V, L or the mouse | |
 | Light blows, in a row | Left click or J | X / Square |
 | Guard (hold), parry (tap just before a hit) | Right click or K | LB / L1 |
 | Dodge | Space | B / Circle |
@@ -72,7 +74,7 @@ Press **C** in the village. For now he may wear everything, so you can try it al
 
 ### Speed on your computer
 
-Press F3 and read the frames per second in three places: where you start, at the signpost in the forest, and during the duel. 60 or more is good. Nobody has measured this on a real graphics card yet.
+Press **F4** and wait about a minute. The game walks through eight places by itself, shows a table, and puts it in the clipboard: paste it to Claude. Plug the laptop in first. Too slow? Esc, then Q: Medium or Low. High is the look you approved. What was done and measured: `docs/Speed_plan.md`.
 
 ## How the duel works
 
@@ -118,6 +120,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/world/villager.gd`, `animal.gd`: what the people and animals do
 - `game/world/look/`: how the world is painted
 - `tools/world_builder/`: builds every piece and the map from code. It overwrites changes made by hand in `world.tscn`
+- **After changing a mesh:** a character or armor: `godot --headless --path game -s ../tools/armor_builder/whole.gd -- red_maple`; a piece of the world: `godot --headless --path game -s ../tools/world_builder/lighten.gd`. They make the light versions that keep the game fast
 - `tools/rebuild.py`: rebuilds a character from code (`tools/ronin_builder/build.py` and `tools/ganzo_builder/build.py` hold their bodies, faces and clothes; the shared tools are in `ronin_builder`)
 - `tools/viewer/`, `tools/viewer_ganzo/`: the pages that show them in a browser. Use the online page for the armors: their models are left out of the zip here, and `tools/viewer/armor.py` puts them back
 
@@ -128,7 +131,8 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/scripts/skills.gd`: **his twelve skills**; `game/scripts/loadout.gd`: the tree where he picks three
 - `game/scripts/brush.gd`: brush strokes, paper and seals for everything on the screen; `skill_sign.gd`: how one skill is drawn
 - `game/characters/armor/`: one 3D model per armor; `tools/armor_builder/` builds them from code, one file each
-- `game/scripts/controls.gd`: key bindings
+- `game/scripts/controls.gd`: key bindings; `graphics.gd`: Low, Medium, High
+- `game/journey/benchmark.gd`: the speed test (F4); `warmup.gd`: shows every effect once under the title, so nothing stutters later
 - `game/scripts/fighter.gd`: rules shared by both fighters
 - `game/scripts/player.gd`: input, skills, the chain, what his armor's style changes. `game/scripts/rival.gd`: the rival's decisions and memory
 - `game/scripts/duel.gd`: match flow, the calm look, everything that flies
@@ -188,4 +192,4 @@ Everything else was made for this game.
 
 ## Sound credits
 
-Every recording in the game is CC0 (public domain): no credit is owed. Ten packs are marked "mirror only" in the credits (16, 17, 19, 29, 30, 31, 42, 46, 47, 49): a mirror calls them CC0, but their own page could not be read by machine. **Open those ten pages once before the game is sold.** We thank the people who gave them all the same, first of all Ben Jaszczak and Brian Nelson of Still North Media (the katana), Versilian Studios (drums, bells, woods), qubodup, OwlishMedia, Kenney, Brandon Morris, artisticdude, Vehicle, rubberduck, AntumDeluge, Thimras, syncopika, isaiah658. The full list with links: `game/audio/CREDITS.md` and `docs/Sound_plan.md`.
+Every recording in the game is CC0 (public domain): no credit is owed. Thirteen packs are marked "mirror only" in the credits (11, 15, 17, 18, 20, 21, 29, 30, 41, 46, 47, 50, 51): a mirror calls them CC0, but their own page could not be read by machine. **Open those thirteen pages once before the game is sold.** We thank the people who gave them all the same, first of all Brandon Song (the voice of Ganzo), Lasse Bührmann (the ronin's groans), Ben Jaszczak and Brian Nelson of Still North Media (the katana), Versilian Studios (drums, bells, woods), qubodup, OwlishMedia, Kenney, Brandon Morris, artisticdude, Vehicle, rubberduck, AntumDeluge, Thimras, syncopika, isaiah658. The full list with links: `game/audio/CREDITS.md` and `docs/Sound_plan.md`.

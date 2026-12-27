@@ -11,6 +11,9 @@ const Skills = preload("res://scripts/skills.gd")
 const Soundscape = preload("res://journey/soundscape.gd")
 const Wayfarer = preload("res://journey/wayfarer.gd")
 const Breath = preload("res://journey/breath.gd")
+const Graphics = preload("res://scripts/graphics.gd")
+const Warmup = preload("res://journey/warmup.gd")
+const Benchmark = preload("res://journey/benchmark.gd")
 
 const START := Vector3(0.0, 0.0, 128.0)
 const WALK := 1.7                # metres per second: a calm, long walk
@@ -94,6 +97,13 @@ func _ready() -> void:
 	add_child(soundscape)
 	soundscape.setup(self)
 	to_village()
+	if use_input:
+		Graphics.remember()
+		Graphics.apply(world)
+	if DisplayServer.get_name() != "headless" and use_input:
+		var warm := Warmup.new()
+		add_child(warm)
+		warm.setup(self)
 
 func to_village() -> void:
 	stage = Stage.TITLE
@@ -155,6 +165,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		wardrobe.show_it(true)
 	elif e.is_action_pressed("tree") and stage in [Stage.ROAD, Stage.FACING]:
 		loadout.show_it(true)
+	elif e.is_action_pressed("measure") and not choosing():
+		get_viewport().set_input_as_handled()
+		var bench := Benchmark.new()
+		add_child(bench)
+		bench.setup(self)
 	elif e.is_action_pressed("counter"):
 		guide.counter = not guide.counter
 	elif e.is_action_pressed("help") and stage != Stage.TITLE:
@@ -207,6 +222,7 @@ func advance(dt: float) -> void:
 					duel.camera.make_current()
 	var from: Camera3D = eye if stage < Stage.FACING or not eye_done else duel.camera
 	world.look(from.global_position)
+	_wake_ganzo(from.global_position)
 	world.mood(player.position, 1.0 - exp(-dt * 0.9))
 
 var eye_done := false
@@ -308,6 +324,13 @@ func _not_up_a_bank(step: Vector3) -> Vector3:
 
 # --- The duel ---
 
+## As long as his yard is not drawn (world.gd, look), Ganzo is not drawn or moved either
+func _wake_ganzo(from: Vector3) -> void:
+	var near: bool = world.yard_seen(from)
+	if rival.visible != near:
+		rival.visible = near
+		rival.model.set_process(near)
+
 ## He sees you coming, and turns to you
 func _watched_by_ganzo(dt: float) -> void:
 	var gap := player.position - rival.position
@@ -316,6 +339,7 @@ func _watched_by_ganzo(dt: float) -> void:
 		rival.rotation.y = rotate_toward(rival.rotation.y, atan2(-gap.x, -gap.z), dt * 1.4)
 
 func _begin_duel() -> void:
+	_wake_ganzo(Vector3.ZERO)
 	stage = Stage.FACING
 	eye_done = false
 	eye.blend = -1.0
@@ -345,7 +369,7 @@ func strike_up() -> void:
 	guide.fight()
 
 func _more_keys() -> void:
-	for k in [["run", [KEY_SHIFT], JOY_BUTTON_LEFT_STICK], ["menu", [KEY_ESCAPE], -1], ["counter", [KEY_F3], -1], ["help", [KEY_H], -1], ["wardrobe", [KEY_C], JOY_BUTTON_DPAD_UP], ["other_style", [KEY_X], JOY_BUTTON_Y], ["tree", [KEY_T], JOY_BUTTON_DPAD_DOWN]]:
+	for k in [["run", [KEY_SHIFT], JOY_BUTTON_LEFT_STICK], ["menu", [KEY_ESCAPE], -1], ["counter", [KEY_F3], -1], ["measure", [KEY_F4], -1], ["help", [KEY_H], -1], ["wardrobe", [KEY_C], JOY_BUTTON_DPAD_UP], ["other_style", [KEY_X], JOY_BUTTON_Y], ["tree", [KEY_T], JOY_BUTTON_DPAD_DOWN]]:
 		if InputMap.has_action(k[0]):
 			continue
 		InputMap.add_action(k[0])

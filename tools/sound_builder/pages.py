@@ -1,8 +1,9 @@
-"""Writes docs/Sound_plan.md (the tables) and the listening page. python3 pages.py [listen.html [scene.wav ...]]"""
+"""Writes docs/Sound_plan.md (the tables) and the listening page.
+python3 pages.py [listen.html <folder with the old game/audio> <folder made by alternatives.py> "Title=scene.wav" ...]"""
 import base64, html, json, os, re, subprocess, sys
 import soundfile
 from build import BANK, OUT
-from words import GROUPS, UNSURE
+from words import GROUPS, ROUND, CHOICES
 here = os.path.dirname(os.path.abspath(__file__))
 USED = json.load(open(os.path.join(here, "sources_used.json")))
 S = json.load(open(os.path.join(here, "sources.json")))
@@ -40,47 +41,64 @@ def mp3(path, most=None, rate="48k", ch="1"):
     return "data:audio/mpeg;base64," + base64.b64encode(r).decode()
 
 
-def page(out, scenes):
+def page(out, before, others, scenes):
     data, rows = {}, []
+    e = html.escape
 
-    def row(id, name, more):
-        b = BANK[id]
-        n = len(USED[id]["files"])
-        if id not in data:
-            data[id] = {"lv": b["level"], "f": [mp3(os.path.join(OUT, f), 12 if b.get("loop") else None, "96k" if b.get("loop") else "64k", "2" if b.get("loop") else "1") for f in USED[id]["files"]]}
-        return '<div class="s"><button class="p" data-id="%s" aria-label="Play %s">&#9654;</button><div class="n"><b>%s</b>%s</div><div class="v">%s</div></div>' % (
-            id, html.escape(name), html.escape(name), "<span>%s</span>" % html.escape(more) if more else "", "".join('<button data-id="%s" data-n="%d">%d</button>' % (id, i, i + 1) for i in range(n)) if n > 1 else "")
-    names = {i[0]: i[1] for g in GROUPS for i in g[2]}
-    if scenes:
-        rows.append('<section><h2>Whole scenes</h2><p>Recorded by the game itself: exactly what the player hears.</p>%s</section>' % "".join('<div class="w"><b>%s</b><audio controls preload="none" src="%s"></audio></div>' % (html.escape(t), mp3(f, None, "80k", "2")) for t, f in scenes))
-    rows.append('<section class="first"><h2>Please listen to these first</h2><p>I cannot hear, I can only measure. These are the ones I am least sure of.</p>%s</section>' % "".join(row(i, names[i], w) for i, w in UNSURE if i in USED))
+    def put(key, files, loop=False):
+        if key not in data:
+            data[key] = [mp3(f, 12 if loop else None, "96k" if loop else "48k", "2" if loop else "1") for f in files]
+        return '<div class="v"><button class="p" data-id="%s" aria-label="Play all">&#9654;</button>%s</div>' % (key, "".join('<button data-id="%s" data-n="%d">%d</button>' % (key, k, k + 1) for k in range(len(files))) if len(files) > 1 else "")
+
+    def there(folder, id):
+        f = [os.path.join(r, x) for r, _, fs in os.walk(folder) for x in fs if re.fullmatch(re.escape(id) + r"_\d+\.(wav|ogg)", x)]
+        return sorted(f, key=lambda x: int(re.search(r"_(\d+)\.", x)[1]))
+
+    rows.append('<section><h2>In the game</h2><p>Recorded by the game itself: exactly what you hear when you play.</p>%s</section>' % "".join('<div class="s"><b class="n">%s</b><audio controls preload="none" src="%s"></audio></div>' % (e(t), mp3(f, None, "80k", "2")) for t, f in scenes))
+    c = []
+    for k, (title, options) in enumerate(CHOICES, 1):
+        c.append('<h3>%d. %s</h3>' % (k, e(title)) + "".join('<div class="s"><div class="n"><b>%s</b> %s%s</div>%s</div>' % (a, e(w), ' <em>in the game now</em>' if now else "", put("c%d%s" % (k, a), there(others, "%d%s" % (k, a)))) for a, w, now in options))
+    rows.append('<section class="first"><h2>Please choose</h2><p>Here I was not sure. A letter is enough as an answer, for example: 1 A, 2 C.</p>%s</section>' % "".join(c))
+    changed = set()
+    for g, note, items in ROUND:
+        t = ""
+        for old, new, name in items:
+            changed.add(new)
+            o = there(before, old)
+            t += '<div class="s"><b class="n">%s</b><div class="c"><i>Old</i>%s</div><div class="c new"><i>New</i>%s</div></div>' % (e(name), put("o_" + old, o) if o else "", put(new, [os.path.join(OUT, f) for f in USED[new]["files"]]))
+        rows.append('<section><h2>%s</h2><p>%s</p>%s</section>' % (e(g), e(note), t))
+    rows.append('<h2 class="rest">Not touched</h2><p>Everything else is as you heard it. What you called good was not opened: parry, birds, the broom, Earthbreaker.</p>')
     for g, note, items in GROUPS:
-        rows.append('<section><h2>%s</h2><p>%s</p>%s</section>' % (html.escape(g), html.escape(note), "".join(row(*i) for i in items if i[0] in USED)))
-    open(out, "w").write(PAGE.replace("@@ROWS", "\n".join(rows)).replace("@@DATA", json.dumps(data)).replace("@@COUNT", "%d sounds, %d files" % (len(USED), sum(len(u["files"]) for u in USED.values()))))
-    print(out, os.path.getsize(out) // 1000, "kB")
+        t = "".join('<div class="s"><div class="n"><b>%s</b>%s</div>%s</div>' % (e(n), "<span>%s</span>" % e(w) if w else "", put(i, [os.path.join(OUT, f) for f in USED[i]["files"]], BANK[i].get("loop"))) for i, n, w in items if i in USED and i not in changed)
+        if t:
+            rows.append('<details><summary>%s</summary>%s</details>' % (e(g), t))
+    open(out, "w").write(PAGE.replace("@@ROWS", "\n".join(rows)).replace("@@DATA", json.dumps(data)))
+    print(out, os.path.getsize(out) // 1000, "kB,", len(changed), "changed")
 
 
-PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Fall: the sounds</title>
+PAGE = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Last Fall: sounds, second round</title>
 <style>
 :root{--paper:#efe6d2;--ink:#221d1a;--soft:#6d6152;--red:#a8322b;--line:#cbbd9f}
 @media(prefers-color-scheme:dark){:root{--paper:#1f1b18;--ink:#eadfca;--soft:#a99c86;--red:#d8685c;--line:#453c33}}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,"Hiragino Mincho ProN",serif}
-main{max-width:860px;margin:0 auto;padding:32px 16px 96px}h1{font-size:34px;font-weight:600;margin:0}h2{font-size:21px;margin:40px 0 4px}p{margin:0 0 12px;color:var(--soft);max-width:66ch}
-.s,.w{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.n{flex:1 1 230px}.n span{display:block;color:var(--soft);font-size:14px}
-button{font:inherit;color:inherit;background:none;border:1px solid var(--line);min-width:36px;height:36px;cursor:pointer}button:hover,button:focus-visible{border-color:var(--red);outline:none}button.on{background:var(--red);border-color:var(--red);color:#fff}
-.p{width:44px;height:44px;font-size:14px}.v{display:flex;gap:4px;flex-wrap:wrap}.first{border:2px solid var(--red);padding:0 16px 8px;margin-top:32px}.first h2{margin-top:16px}
-.bar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:16px;align-items:center;flex-wrap:wrap;z-index:1;margin-top:16px}label{display:flex;gap:8px;align-items:center;min-height:36px}.w audio{flex:1 1 300px}.w b{flex:0 1 220px}
-</style></head><body><main><h1>Last Fall: the sounds</h1><p>@@COUNT. The arrow plays all variations one after another, a number plays one.</p>
-<div class="bar"><button id="stop" style="padding:0 12px">Stop</button><label><input type="checkbox" id="real"> As loud as in the game</label></div>
+main{max-width:940px;margin:0 auto;padding:32px 16px 96px}h1{font-size:34px;font-weight:600;margin:0}h2{font-size:21px;margin:44px 0 4px}h3{font-size:16px;margin:20px 0 4px}p{margin:0 0 12px;color:var(--soft);max-width:68ch}
+.s{display:flex;align-items:center;gap:8px 16px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}.n{flex:1 1 200px}.n span{display:block;color:var(--soft);font-size:14px}em{color:var(--red);font-style:normal;font-size:14px;margin-left:8px}
+.c{display:flex;align-items:center;gap:8px;flex:1 1 300px}.c i{font-style:normal;color:var(--soft);width:32px;font-size:14px}.new i{color:var(--red)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);min-width:36px;height:36px;padding:0;cursor:pointer}button:hover,button:focus-visible{border-color:var(--red);outline:none}button.on{background:var(--red);border-color:var(--red);color:#fff}
+.v{display:flex;gap:4px;flex-wrap:wrap}.p{width:44px;font-size:13px}.first{border:2px solid var(--red);padding:0 16px 12px;margin-top:40px}.first h2{margin-top:16px}
+.bar{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 0;z-index:1;margin-top:8px}.bar button{padding:0 16px}audio{flex:1 1 300px;max-width:100%}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:10px 0;font-weight:600}
+</style></head><body><main><h1>Last Fall: sounds, second round</h1><p>After your verdict. The arrow plays all variations one after another, a number plays one.</p>
+<div class="bar"><button id="stop">Stop</button></div>
 @@ROWS</main><script>
-const D=@@DATA;let a=null,run=0;const real=document.getElementById('real');
+const D=@@DATA;let a=null,run=0;
 function mark(id,n){document.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));if(id)document.querySelectorAll(`button[data-id="${id}"]`).forEach(b=>{if(b.dataset.n===undefined||+b.dataset.n===n)b.classList.add('on')})}
-function one(id,n){return new Promise(ok=>{if(a)a.pause();a=new Audio(D[id].f[n]);a.volume=real.checked?Math.min(1,Math.pow(10,(D[id].lv+8.5)/20)):0.8;a.onended=ok;a.onerror=ok;mark(id,n);a.play().catch(ok)})}
-document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const me=++run;if(b.id==='stop'){if(a)a.pause();mark();return}
-const id=b.dataset.id;if(b.dataset.n!==undefined){await one(id,+b.dataset.n)}else for(let i=0;i<D[id].f.length&&me===run;i++){await one(id,i);if(me===run)await new Promise(r=>setTimeout(r,180))}if(me===run)mark()});
+function one(id,n){return new Promise(ok=>{if(a)a.pause();a=new Audio(D[id][n]);a.volume=.8;a.onended=ok;a.onerror=ok;mark(id,n);a.play().catch(ok)})}
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const me=++run;if(b.id==='stop'){if(a)a.pause();document.querySelectorAll('audio').forEach(x=>x.pause());mark();return}
+const id=b.dataset.id;if(b.dataset.n!==undefined){await one(id,+b.dataset.n)}else for(let i=0;i<D[id].length&&me===run;i++){await one(id,i);if(me===run)await new Promise(r=>setTimeout(r,250))}if(me===run)mark()});
 </script></body></html>"""
 
 if __name__ == "__main__":
     table()
     if len(sys.argv) > 1:
-        page(sys.argv[1], [a.split("=", 1) for a in sys.argv[2:]])
+        page(sys.argv[1], sys.argv[2], sys.argv[3], [a.split("=", 1) for a in sys.argv[4:]])

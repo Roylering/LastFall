@@ -6,12 +6,19 @@ const ALWAYS := ["head", "hands", "saya", "sageo", "gourd"]              # piece
 const HAIR := ["cap", "back", "side", "strands", "knot"]
 const FOLDER := "res://characters/armor/"
 
+const Armory = preload("res://scripts/armory.gd")
+const Whole = preload("res://scripts/whole_body.gd")
+static var whole := true          # draw him in one piece where that looks the same (whole_body.gd); off while those pieces are made
+
 static var ready_files := {}      # file name -> its scene, so changing clothes is quick the second time
 
 ## How an outfit sits on him (slide: how far the belt lets the scabbard give way), in metres. All of it is added to the road clothes' sizes in ronin_body.gd.
 const PLAIN := {"boxes": {}, "arms": 0.0, "belt": Vector3.ZERO, "gourd": Vector3.ZERO, "shoulders": 0.0, "guards": {"sode": "L"}, "skirt": {}, "slide": 0.022}
 
 static func wear(m: Node3D, outfit: Dictionary, style := 0) -> void:
+	if m.whole != null:
+		m.whole.take_off()
+		m.whole = null
 	for n in m.outfit_parts:
 		var mat: ShaderMaterial = n.material_override
 		m.painted.erase(mat)
@@ -55,6 +62,27 @@ static func wear(m: Node3D, outfit: Dictionary, style := 0) -> void:
 			scene.free()
 	m.body.fit = PLAIN.merged(outfit.get("fit", {}), true)
 	m.body.guards = m.body.fit.guards
+	var id = Armory.ALL.find_key(outfit)
+	if id != null:
+		in_one_piece(m, "%s_%d" % [id, style])
+
+static func in_one_piece(m: Node3D, id: String) -> void:
+	var d := Whole.find(id) if whole else null
+	if d != null:
+		m.whole = Whole.new()
+		m.whole.put_on(m, d)
+
+## Everything that is loaded when he puts this on
+static func files_of(id: String, style: int) -> PackedStringArray:
+	var o := PackedStringArray()
+	var files: Array = Armory.ALL[id].get("files", [])
+	if not files.is_empty():
+		for f in [files[style % files.size()]] + Armory.ALL[id].get("with", []):
+			o.append(FOLDER + f + ".glb")
+	var body := Whole.FOLDER + "%s_%d.res" % [id, style]
+	if ResourceLoader.exists(body):
+		o.append(body)
+	return o
 
 static func _load(file: String) -> Node:
 	if file.is_absolute_path() and not file.begins_with("res://"):       # straight from the workshop, for pictures

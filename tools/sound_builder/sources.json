@@ -62,17 +62,8 @@
   "mirror": "zuujis-cc0/opengameart-sound-effect-9",
   "checked": "at the source"
  },
- "33-metal-clang-sounds-cast-iron-pans": {
-  "no": 8,
-  "title": "33 metal clang sounds from cast iron pans",
-  "by": "bart",
-  "url": "https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans",
-  "licence": "CC0 1.0",
-  "mirror": "zuujis-cc0/opengameart-sound-effect-11",
-  "checked": "at the source"
- },
  "35-wooden-crackshitsdestructions": {
-  "no": 9,
+  "no": 8,
   "title": "35 wooden cracks/hits/destructions",
   "by": "Independent.nu, via qubodup",
   "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
@@ -81,7 +72,7 @@
   "checked": "at the source"
  },
  "37-hitspunches": {
-  "no": 10,
+  "no": 9,
   "title": "37 hits/punches",
   "by": "Independent.nu, via qubodup",
   "url": "https://opengameart.org/content/37-hitspunches",
@@ -90,7 +81,7 @@
   "checked": "at the source"
  },
  "40-wet-towel-clubpoundhitattack-sounds": {
-  "no": 11,
+  "no": 10,
   "title": "40 wet towel club/pound/hit/attack sounds",
   "by": "qubodup",
   "url": "https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds",
@@ -99,7 +90,7 @@
   "checked": "at the source"
  },
  "41-snow-shoe-steps": {
-  "no": 12,
+  "no": 11,
   "title": "41 snow shoe steps",
   "by": "qubodup",
   "url": "https://opengameart.org/content/41-snow-shoe-steps",
@@ -108,7 +99,7 @@
   "checked": "mirror only"
  },
  "42-snow-and-gravel-footsteps": {
-  "no": 13,
+  "no": 12,
   "title": "42 Snow and Gravel Footsteps",
   "by": "Corsica_S, via qubodup",
   "url": "https://opengameart.org/content/42-snow-and-gravel-footsteps",
@@ -117,7 +108,7 @@
   "checked": "at the source"
  },
  "50-rpg-sound-effects": {
-  "no": 14,
+  "no": 13,
   "title": "50 RPG sound effects",
   "by": "Kenney",
   "url": "https://opengameart.org/content/50-rpg-sound-effects",
@@ -125,8 +116,26 @@
   "mirror": "zuujis-cc0/opengameart-kenney-sound-effect",
   "checked": "at the source"
  },
+ "6-short-water-splashes": {
+  "title": "6 Short water splashes",
+  "by": "qubodup",
+  "url": "https://opengameart.org/content/6-short-water-splashes",
+  "licence": "CC0 1.0",
+  "mirror": "zuujis-cc0/opengameart-sound-effect-12",
+  "checked": "at the source",
+  "no": 14
+ },
+ "68-workshop-sounds": {
+  "title": "68 Workshop Sounds",
+  "by": "bart",
+  "url": "https://opengameart.org/content/68-workshop-sounds",
+  "licence": "CC0 1.0",
+  "mirror": "zuujis-cc0/opengameart-sound-effect-11",
+  "checked": "mirror only",
+  "no": 15
+ },
  "ambient-bird-sounds": {
-  "no": 15,
+  "no": 16,
   "title": "Ambient Bird Sounds",
   "by": "isaiah658",
   "url": "https://opengameart.org/content/ambient-bird-sounds",
@@ -135,7 +144,7 @@
   "checked": "at the source"
  },
  "bird-chirping-sounds": {
-  "no": 16,
+  "no": 17,
   "title": "Bird chirping sounds",
   "by": "syncopika",
   "url": "https://opengameart.org/content/bird-chirping-sounds",
@@ -144,7 +153,7 @@
   "checked": "mirror only"
  },
  "breaking-rock": {
-  "no": 17,
+  "no": 18,
   "title": "Breaking Rock",
   "by": "themightyglider",
   "url": "https://opengameart.org/content/breaking-rock",
@@ -153,7 +162,7 @@
   "checked": "mirror only"
  },
  "cricket-sounds": {
-  "no": 18,
+  "no": 19,
   "title": "cricket sounds",
   "by": "syncopika",
   "url": "https://opengameart.org/content/cricket-sounds",
@@ -161,35 +170,17 @@
   "mirror": "zuujis-cc0/opengameart-sound-effect-11",
   "checked": "at the source"
  },
- "crow": {
-  "no": 19,
-  "title": "Crow",
-  "by": "fvcalderan",
-  "url": "https://opengameart.org/content/crow",
+ "crows-singing": {
+  "title": "Crows singing",
+  "by": "IgnasD",
+  "url": "https://opengameart.org/content/crows-singing",
   "licence": "CC0 1.0",
-  "mirror": "zuujis-cc0/opengameart-sound-effect",
-  "checked": "mirror only"
- },
- "crow-caw": {
-  "no": 20,
-  "title": "Crow caw",
-  "by": "zeroisnotnull",
-  "url": "https://opengameart.org/content/crow-caw",
-  "licence": "CC0 1.0",
-  "mirror": "zuujis-cc0/opengameart-sound-effect-10",
-  "checked": "at the source"
- },
- "deep-bone-crackbreak-sfx": {
-  "no": 21,
-  "title": "Deep Bone Crack/Break SFX",
-  "by": "Zane Little Music",
-  "url": "https://opengameart.org/content/deep-bone-crackbreak-sfx",
-  "licence": "CC0 1.0",
-  "mirror": "zuujis-cc0/opengameart-sound-effect-8",
-  "checked": "at the source"
+  "mirror": "zuujis-cc0/opengameart-sound-effect-11",
+  "checked": "mirror only",
+  "no": 20
  },
  "digging-underground": {
-  "no": 22,
+  "no": 21,
   "title": "Digging Underground",
   "by": "Almitory",
   "url": "https://opengameart.org/content/digging-underground",
@@ -198,7 +189,7 @@
   "checked": "mirror only"
  },
  "dog-barking-mono": {
-  "no": 23,
+  "no": 22,
   "title": "Dog barking mono",
   "by": "Brandon Morris (HaelDB)",
   "url": "https://opengameart.org/content/dog-barking-mono",
@@ -207,13 +198,22 @@
   "checked": "at the source"
  },
  "dog-grunt": {
-  "no": 24,
+  "no": 23,
   "title": "Dog Grunt",
   "by": "qubodup",
   "url": "https://opengameart.org/content/dog-grunt",
   "licence": "CC0 1.0",
   "mirror": "zuujis-cc0/opengameart-sound-effect-11",
   "checked": "at the source"
+ },
+ "dripping-water-loop": {
+  "title": "Dripping water loop",
+  "by": "Independent.nu, via qubodup",
+  "url": "https://opengameart.org/content/dripping-water-loop",
+  "licence": "CC0 1.0",
+  "mirror": "zuujis-cc0/opengameart-sound-effect-12",
+  "checked": "at the source",
+  "no": 24
  },
  "earthquake-and-open-sesame": {
   "no": 25,
@@ -269,17 +269,8 @@
   "mirror": "zuujis-cc0/opengameart-sound-effect-9",
   "checked": "mirror only"
  },
- "footsteps-leather-cloth-armor": {
-  "no": 31,
-  "title": "Footsteps Leather, Cloth, Armor",
-  "by": "HaelDB",
-  "url": "https://opengameart.org/content/footsteps-leather-cloth-armor",
-  "licence": "CC0 1.0",
-  "mirror": "zuujis-cc0/opengameart-sound-effect-11",
-  "checked": "mirror only"
- },
  "kenney-impact": {
-  "no": 32,
+  "no": 31,
   "title": "Impact Sounds",
   "by": "Kenney",
   "url": "https://kenney.nl/assets/impact-sounds",
@@ -289,7 +280,7 @@
   "checked": "at the source"
  },
  "large-wings-flap": {
-  "no": 33,
+  "no": 32,
   "title": "Large Wings Flap",
   "by": "AntumDeluge",
   "url": "https://opengameart.org/content/large-wings-flap",
@@ -298,7 +289,7 @@
   "checked": "at the source"
  },
  "liquid-bottle-drink-set": {
-  "no": 34,
+  "no": 33,
   "title": "Liquid Bottle Drink Set",
   "by": "qubodup",
   "url": "https://opengameart.org/content/liquid-bottle-drink-set",
@@ -306,17 +297,8 @@
   "mirror": "zuujis-cc0/opengameart-sound-effect-11",
   "checked": "at the source"
  },
- "male-gruntyelling-sounds": {
-  "no": 35,
-  "title": "Male Grunt/Yelling sounds",
-  "by": "Brandon Morris (HaelDB)",
-  "url": "https://opengameart.org/content/male-gruntyelling-sounds",
-  "licence": "CC0 1.0",
-  "mirror": "zuujis-cc0/opengameart-sound-effect-11",
-  "checked": "at the source"
- },
  "medieval-sound-effects-weapon-impacts": {
-  "no": 36,
+  "no": 34,
   "title": "Medieval sound effects - Weapon impacts",
   "by": "Ben Jaszczak, Brian Nelson (Still North Media)",
   "url": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
@@ -325,7 +307,7 @@
   "checked": "at the source"
  },
  "medieval-sound-effects-weapon-textures": {
-  "no": 37,
+  "no": 35,
   "title": "Medieval sound effects - Weapon Textures",
   "by": "Ben Jaszczak, Brian Nelson (Still North Media)",
   "url": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
@@ -334,7 +316,7 @@
   "checked": "at the source"
  },
  "metal-impact-sounds": {
-  "no": 38,
+  "no": 36,
   "title": "Metal Impact Sounds",
   "by": "BMacZero",
   "url": "https://opengameart.org/content/metal-impact-sounds",
@@ -343,7 +325,7 @@
   "checked": "at the source"
  },
  "old-man-cough": {
-  "no": 39,
+  "no": 37,
   "title": "Old Man Cough",
   "by": "AntumDeluge",
   "url": "https://opengameart.org/content/old-man-cough",
@@ -351,8 +333,17 @@
   "mirror": "zuujis-cc0/opengameart-sound-effect-10",
   "checked": "at the source"
  },
+ "pain-sounds-by-emopreben": {
+  "title": "Pain sounds by EmoPreben",
+  "by": "Lasse Buehrmann (EmoPreben)",
+  "url": "https://opengameart.org/content/pain-sounds-by-emopreben",
+  "licence": "CC0 1.0",
+  "mirror": "zuujis-cc0/opengameart-sound-effect-9",
+  "checked": "at the source",
+  "no": 38
+ },
  "park-ambiences": {
-  "no": 40,
+  "no": 39,
   "title": "Park ambiences",
   "by": "Thimras",
   "url": "https://opengameart.org/content/park-ambiences",
@@ -361,7 +352,7 @@
   "checked": "at the source"
  },
  "rpg-sound-pack": {
-  "no": 41,
+  "no": 40,
   "title": "RPG Sound Pack",
   "by": "artisticdude",
   "url": "https://opengameart.org/content/rpg-sound-pack",
@@ -370,7 +361,7 @@
   "checked": "at the source"
  },
  "shovel-sound": {
-  "no": 42,
+  "no": 41,
   "title": "Shovel Sound",
   "by": "themightyglider",
   "url": "https://opengameart.org/content/shovel-sound",
@@ -379,13 +370,22 @@
   "checked": "mirror only"
  },
  "sound-effects-pack": {
-  "no": 43,
+  "no": 42,
   "title": "Sound Effects Pack",
   "by": "OwlishMedia",
   "url": "https://opengameart.org/content/sound-effects-pack",
   "licence": "CC0 1.0",
   "mirror": "zuujis-cc0/opengameart-sound-effect-10",
   "checked": "at the source"
+ },
+ "superpowers-assets-sound-effects": {
+  "title": "Superpowers assets sound effects",
+  "by": "Sparklin Labs, via MedicineStorm",
+  "url": "https://opengameart.org/content/superpowers-assets-sound-effects",
+  "licence": "CC0 1.0",
+  "mirror": "zuujis-cc0/opengameart-sound-effect-10",
+  "checked": "at the source",
+  "no": 43
  },
  "swish-bamboo-stick-weapon-swhoshes": {
   "no": 44,
@@ -437,8 +437,17 @@
   },
   "checked": "at the source"
  },
+ "voice-clip-pack-male-adventurer-rpg": {
+  "title": "Voice Clip Pack - Male Adventurer RPG",
+  "by": "Brandon Song (wolfwoot)",
+  "url": "https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg",
+  "licence": "CC0 1.0",
+  "mirror": "zuujis-cc0/opengameart-sound-effect-9",
+  "checked": "at the source",
+  "no": 49
+ },
  "wood-and-metal-sound-effects-volume-2": {
-  "no": 49,
+  "no": 50,
   "title": "Wood and Metal Sound Effects: Volume 2",
   "by": "Ogrebane",
   "url": "https://opengameart.org/content/wood-and-metal-sound-effects-volume-2",
@@ -447,7 +456,7 @@
   "checked": "mirror only"
  },
  "woodcutting": {
-  "no": 50,
+  "no": 51,
   "title": "Woodcutting",
   "by": "fvcalderan",
   "url": "https://opengameart.org/content/woodcutting",

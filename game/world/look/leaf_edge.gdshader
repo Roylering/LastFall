@@ -4,9 +4,11 @@ render_mode unshaded, cull_disabled, shadows_disabled, world_vertex_coords;
 // only where a clump ends or one bunch lies over another, never round every single leaf.
 #include "res://world/look/world.gdshaderinc"
 #include "res://world/look/wind.gdshaderinc"
+#include "res://world/look/thin.gdshaderinc"
 uniform float behind = 0.22;
 
 void vertex() {
+	VERTEX = thin(VERTEX, CUSTOM0, MODEL_MATRIX, CAMERA_POSITION_WORLD);
 	VERTEX += wind(VERTEX, MODEL_MATRIX[3].xyz, COLOR.a);
 	vec3 dir = normalize(MODEL_NORMAL_MATRIX * unpack_dir(UV2));
 	vec3 view = VERTEX - CAMERA_POSITION_WORLD;

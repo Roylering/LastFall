@@ -193,10 +193,6 @@
    "steps/sole_iron_5.wav"
   ],
   "from": [
-   "footsteps-leather-cloth-armor/footsteps/footsteps/step_metal (2).ogg",
-   "footsteps-leather-cloth-armor/footsteps/footsteps/step_metal (3).ogg",
-   "footsteps-leather-cloth-armor/footsteps/footsteps/step_metal (4).ogg",
-   "footsteps-leather-cloth-armor/footsteps/footsteps/step_metal.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_000.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_001.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_002.ogg",
@@ -254,7 +250,10 @@
    "gear/wear_lacquer_3.wav",
    "gear/wear_lacquer_4.wav",
    "gear/wear_lacquer_5.wav",
-   "gear/wear_lacquer_6.wav"
+   "gear/wear_lacquer_6.wav",
+   "gear/wear_lacquer_7.wav",
+   "gear/wear_lacquer_8.wav",
+   "gear/wear_lacquer_9.wav"
   ],
   "from": [
    "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_hit_05.ogg",
@@ -270,9 +269,7 @@
    "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_misc_06.ogg",
    "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_misc_07.ogg",
    "100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_misc_08.ogg",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/armor-light.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/chainmail1.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/chainmail2.wav"
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav"
   ]
  },
  "wear_bronze": {
@@ -282,14 +279,22 @@
    "gear/wear_bronze_3.wav",
    "gear/wear_bronze_4.wav",
    "gear/wear_bronze_5.wav",
-   "gear/wear_bronze_6.wav"
+   "gear/wear_bronze_6.wav",
+   "gear/wear_bronze_7.wav",
+   "gear/wear_bronze_8.wav",
+   "gear/wear_bronze_9.wav",
+   "gear/wear_bronze_10.wav"
   ],
   "from": [
-   "metal-impact-sounds/bong1.wav",
-   "metal-impact-sounds/clink2.wav",
+   "50-rpg-sound-effects/RPGsounds_Kenney/OGG/dropLeather.ogg",
+   "68-workshop-sounds/workshop/workshop/workshop - clink thud.wav",
+   "68-workshop-sounds/workshop/workshop/workshop - dull ping.wav",
+   "metal-impact-sounds/clink1_0.wav",
    "metal-impact-sounds/clink3.wav",
    "metal-impact-sounds/thud2.wav",
-   "metal-impact-sounds/thud3.wav"
+   "metal-impact-sounds/thud3.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth-heavy.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav"
   ]
  },
  "wear_straw": {
@@ -534,12 +539,9 @@
    "50-rpg-sound-effects/RPGsounds_Kenney/OGG/chop.ogg",
    "50-rpg-sound-effects/RPGsounds_Kenney/OGG/knifeSlice.ogg",
    "50-rpg-sound-effects/RPGsounds_Kenney/OGG/knifeSlice2.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_000.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_001.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_002.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_003.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_004.ogg",
-   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Dagger Sheath Fast.wav"
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Dagger Sheath Fast.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth-heavy.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav"
   ]
  },
  "hit_heavy": {
@@ -583,26 +585,45 @@
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit18.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit19.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit28.mp3.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-30.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-31.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-32.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-33.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-34.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-35.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-36.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-37.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-38.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-39.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-40.flac",
-   "deep-bone-crackbreak-sfx/deep_breaks/Deep Break 2.wav",
-   "deep-bone-crackbreak-sfx/deep_breaks/Deep Break 4.wav",
-   "deep-bone-crackbreak-sfx/deep_breaks/Deep Break 6.wav",
-   "deep-bone-crackbreak-sfx/deep_breaks/Deep Break 9.wav",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-01.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-02.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-03.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-04.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-05.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-06.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-07.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-08.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-09.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-10.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-11.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-12.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-13.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-14.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-15.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-16.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-17.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-18.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-19.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-20.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-21.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-22.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-23.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-24.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-25.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-26.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-27.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-28.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-29.flac",
+   "50-rpg-sound-effects/RPGsounds_Kenney/OGG/knifeSlice.ogg",
+   "50-rpg-sound-effects/RPGsounds_Kenney/OGG/knifeSlice2.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_000.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_001.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_002.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_003.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_004.ogg"
+   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_004.ogg",
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Dagger Sheath Fast.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth-heavy.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav"
   ]
  },
  "crush": {
@@ -614,6 +635,18 @@
    "duel/crush_5.wav"
   ],
   "from": [
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-01.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-02.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-03.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-04.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-05.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-06.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-07.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-08.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-09.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-10.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-11.flac",
+   "12-wet-towel-hittingfallingpunching-floor-sounds/wet_towel_on_floor/wet_towel_on_floor/wet_towel_on_floor-12.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit01.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit02.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit03.mp3.flac",
@@ -633,30 +666,43 @@
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit17.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit18.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit19.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit20.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit21.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit22.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit23.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit24.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit25.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit26.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit27.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit28.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit29.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit30.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit31.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit32.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit33.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit34.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit35.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit36.mp3.flac",
-   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit37.mp3.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-01.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-02.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-03.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-04.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-05.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-06.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-07.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-08.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-09.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-10.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-11.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-12.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-13.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-14.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-15.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-16.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-17.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-18.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-19.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-20.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-21.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-22.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-23.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-24.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-25.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-26.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-27.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-28.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-29.flac",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_000.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_001.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_002.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_003.ogg",
    "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_004.ogg",
-   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Mace Spear Haft.wav"
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth-heavy.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav"
   ]
  },
  "on_lacquer": {
@@ -690,46 +736,69 @@
  },
  "on_bronze": {
   "files": [
-   "duel/on_bronze_1.ogg",
-   "duel/on_bronze_2.ogg",
-   "duel/on_bronze_3.ogg",
-   "duel/on_bronze_4.ogg",
-   "duel/on_bronze_5.ogg"
+   "duel/on_bronze_1.wav",
+   "duel/on_bronze_2.wav",
+   "duel/on_bronze_3.wav",
+   "duel/on_bronze_4.wav",
+   "duel/on_bronze_5.wav"
   ],
   "from": [
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #1.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #10.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #11.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #12.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #13.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #14.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #15.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #16.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #17.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #18.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #19.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #2.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #20.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #21.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #22.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #23.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #24.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #25.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #26.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #27.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #28.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #29.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #3.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #30.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #31.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #32.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #33.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #4.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #5.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #6.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #7.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #8.wav",
-   "33-metal-clang-sounds-cast-iron-pans/cast_iron_clangs/cast iron clangs - Marker #9.wav"
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit01.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit02.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit03.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit04.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit05.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit06.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit07.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit08.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit09.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit10.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit11.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit12.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit13.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit14.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit15.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit16.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit17.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit18.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit19.mp3.flac",
+   "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit28.mp3.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-01.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-02.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-03.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-04.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-05.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-06.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-07.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-08.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-09.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-10.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-11.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-12.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-13.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-14.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-15.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-16.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-17.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-18.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-19.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-20.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-21.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-22.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-23.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-24.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-25.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-26.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-27.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-28.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-29.flac",
+   "68-workshop-sounds/workshop/workshop/workshop - clink thud.wav",
+   "68-workshop-sounds/workshop/workshop/workshop - dull ping.wav",
+   "68-workshop-sounds/workshop/workshop/workshop - low hammering.wav",
+   "metal-impact-sounds/bong1.wav",
+   "metal-impact-sounds/clink3.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth-heavy.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav"
   ]
  },
  "on_straw": {
@@ -1252,31 +1321,22 @@
    "voices/ronin_effort_1.wav",
    "voices/ronin_effort_2.wav",
    "voices/ronin_effort_3.wav",
-   "voices/ronin_effort_4.wav",
-   "voices/ronin_effort_5.wav",
-   "voices/ronin_effort_6.wav"
+   "voices/ronin_effort_4.wav"
   ],
   "from": [
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-01.flac",
    "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-03.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-04.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-06.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-09.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-11.flac"
+   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-04.flac"
   ]
  },
  "ronin_strong": {
   "files": [
    "voices/ronin_strong_1.wav",
    "voices/ronin_strong_2.wav",
-   "voices/ronin_strong_3.wav",
-   "voices/ronin_strong_4.wav"
+   "voices/ronin_strong_3.wav"
   ],
   "from": [
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/1yell14.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/1yell16.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/1yell9.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/3yell4.wav"
+   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-02.flac",
+   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-04.flac"
   ]
  },
  "ronin_hurt": {
@@ -1284,17 +1344,11 @@
    "voices/ronin_hurt_1.wav",
    "voices/ronin_hurt_2.wav",
    "voices/ronin_hurt_3.wav",
-   "voices/ronin_hurt_4.wav",
-   "voices/ronin_hurt_5.wav",
-   "voices/ronin_hurt_6.wav"
+   "voices/ronin_hurt_4.wav"
   ],
   "from": [
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-02.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-05.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-07.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-10.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-13.flac",
-   "15-vocal-male-strainhurtpainjump-sounds/slightscreams/slightscream-15.flac"
+   "pain-sounds-by-emopreben/painsounds/Painsounds v2 - Track 1 - Arrrch.ogg",
+   "pain-sounds-by-emopreben/painsounds/Painsounds v2 - Track 5 - Urggh.ogg"
   ]
  },
  "ronin_down": {
@@ -1303,24 +1357,20 @@
    "voices/ronin_down_2.wav"
   ],
   "from": [
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/2yell2.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/yell3.wav"
+   "pain-sounds-by-emopreben/painsounds/Painsounds v2 - Track 3 - Huuurh.ogg",
+   "pain-sounds-by-emopreben/painsounds/Painsounds v2 - Track 5 - Urggh.ogg"
   ]
  },
  "ganzo_effort": {
   "files": [
    "voices/ganzo_effort_1.wav",
    "voices/ganzo_effort_2.wav",
-   "voices/ganzo_effort_3.wav",
-   "voices/ganzo_effort_4.wav",
-   "voices/ganzo_effort_5.wav"
+   "voices/ganzo_effort_3.wav"
   ],
   "from": [
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/ogre/ogre1.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/ogre/ogre2.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/ogre/ogre3.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/ogre/ogre4.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/ogre/ogre5.wav"
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attack1.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attack5.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attack8.wav"
   ]
  },
  "ganzo_strong": {
@@ -1331,10 +1381,10 @@
    "voices/ganzo_strong_4.wav"
   ],
   "from": [
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/1yell7.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/3yell11.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/3yell2.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/yell7.wav"
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attackbig0.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attackbig1.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attackbig2.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attackbig5.wav"
   ]
  },
  "ganzo_hurt": {
@@ -1342,43 +1392,29 @@
    "voices/ganzo_hurt_1.wav",
    "voices/ganzo_hurt_2.wav",
    "voices/ganzo_hurt_3.wav",
-   "voices/ganzo_hurt_4.wav",
-   "voices/ganzo_hurt_5.wav"
+   "voices/ganzo_hurt_4.wav"
   ],
   "from": [
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/giant/giant1.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/giant/giant2.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/giant/giant3.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/giant/giant4.wav",
-   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/giant/giant5.wav"
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/hurt0.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/hurt2.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/hurt6.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/hurt9.wav"
   ]
  },
  "ganzo_roar": {
   "files": [
-   "voices/ganzo_roar_1.ogg",
-   "voices/ganzo_roar_2.ogg"
+   "voices/ganzo_roar_1.wav",
+   "voices/ganzo_roar_2.wav"
   ],
   "from": [
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/yell11.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/yell5.wav"
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attackbig0.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/attackbig1.wav"
   ]
  },
- "ganzo_laugh": {
+ "ganzo_scoff": {
   "files": [
-   "voices/ganzo_laugh_1.ogg",
-   "voices/ganzo_laugh_2.ogg"
-  ],
-  "from": [
-   "sound-effects-pack/Owlish Media Sound Effects/Human/laugh1.wav"
-  ]
- },
- "ganzo_breath": {
-  "files": [
-   "voices/ganzo_breath_1.wav",
-   "voices/ganzo_breath_2.wav",
-   "voices/ganzo_breath_3.wav",
-   "voices/ganzo_breath_4.wav",
-   "voices/ganzo_breath_5.wav"
+   "voices/ganzo_scoff_1.wav",
+   "voices/ganzo_scoff_2.wav"
   ],
   "from": [
    "sound-effects-pack/Owlish Media Sound Effects/Human/breath-male.wav"
@@ -1386,12 +1422,13 @@
  },
  "ganzo_down": {
   "files": [
-   "voices/ganzo_down_1.ogg",
-   "voices/ganzo_down_2.ogg"
+   "voices/ganzo_down_1.wav",
+   "voices/ganzo_down_2.wav"
   ],
   "from": [
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/1yell3.wav",
-   "male-gruntyelling-sounds/yelling sounds/yelling sounds/yell13.wav"
+   "sound-effects-pack/Owlish Media Sound Effects/Human/breath-male.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/hurt5.wav",
+   "voice-clip-pack-male-adventurer-rpg/RPG Male Adventurer/RPG Male Adventurer/hurt9.wav"
   ]
  },
  "step_ganzo": {
@@ -1546,15 +1583,15 @@
  },
  "crow": {
   "files": [
-   "land/crow_1.ogg",
-   "land/crow_2.ogg",
-   "land/crow_3.ogg",
+   "land/crow_1.wav",
+   "land/crow_2.wav",
+   "land/crow_3.wav",
    "land/crow_4.ogg",
    "land/crow_5.ogg"
   ],
   "from": [
-   "crow-caw/crow_caw.wav",
-   "crow/crow_0.ogg"
+   "crows-singing/Crows.ogg",
+   "superpowers-assets-sound-effects/superpowers-asset-packs-soundeffects_2/sound effects/western-fps-2d/raven-2.ogg"
   ]
  },
  "bamboo": {
@@ -1718,15 +1755,25 @@
    "skills/leaf_gather_3.wav"
   ],
   "from": [
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
  },
@@ -1735,21 +1782,30 @@
    "skills/leaf_cut_1.wav",
    "skills/leaf_cut_2.wav",
    "skills/leaf_cut_3.wav",
-   "skills/leaf_cut_4.wav"
+   "skills/leaf_cut_4.wav",
+   "skills/leaf_cut_5.wav"
   ],
   "from": [
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
-   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac"
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
  },
  "leaf_gust": {
@@ -1761,15 +1817,23 @@
   "from": [
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
  },
@@ -1779,12 +1843,25 @@
    "skills/leaf_storm_2.ogg"
   ],
   "from": [
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
  },
@@ -1804,6 +1881,7 @@
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
@@ -1814,61 +1892,79 @@
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
-   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac",
-   "50-rpg-sound-effects/RPGsounds_Kenney/OGG/chop.ogg",
-   "50-rpg-sound-effects/RPGsounds_Kenney/OGG/knifeSlice.ogg",
-   "50-rpg-sound-effects/RPGsounds_Kenney/OGG/knifeSlice2.ogg"
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
  },
  "moon_draw": {
   "files": [
-   "skills/moon_draw_1.wav",
-   "skills/moon_draw_2.wav"
+   "skills/moon_draw_1.ogg",
+   "skills/moon_draw_2.ogg"
   ],
-  "from": []
+  "from": [
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Katana Draw Slow.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_asc1.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_desc1.wav"
+  ]
  },
  "moon_still": {
   "files": [
-   "skills/moon_still_1.ogg",
-   "skills/moon_still_2.ogg"
+   "skills/moon_still_1.wav",
+   "skills/moon_still_2.wav",
+   "skills/moon_still_3.wav"
   ],
-  "from": []
+  "from": [
+   "dripping-water-loop/atmosbasement.mp3_.flac",
+   "vcsl/Friction Idiophones/Wine Glasses/Releases/Slow/glass1_D#4_Slow_1_Decay.wav",
+   "vcsl/Friction Idiophones/Wine Glasses/Releases/Slow/glass2_F#4_Slow_1_Decay.wav"
+  ]
  },
  "moon_answer": {
   "files": [
-   "skills/moon_answer_1.ogg",
-   "skills/moon_answer_2.ogg"
+   "skills/moon_answer_1.wav",
+   "skills/moon_answer_2.wav",
+   "skills/moon_answer_3.wav"
   ],
   "from": [
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-01.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-02.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-03.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-04.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-05.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-06.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-07.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-08.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-09.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-10.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-11.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-12.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-13.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-14.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-15.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-16.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-17.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-18.flac",
-   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-19.flac"
+   "6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-01.flac",
+   "6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-02.flac",
+   "6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-03.flac",
+   "6-short-water-splashes/ezwa-water_splash/ezwa-water_splash/water_splash-04.flac",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Dagger Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Norse Sword Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Sabre Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Seax Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Katana Swing.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav"
   ]
  },
  "crescent": {
   "files": [
-   "skills/crescent_1.ogg",
-   "skills/crescent_2.ogg",
-   "skills/crescent_3.ogg"
+   "skills/crescent_1.wav",
+   "skills/crescent_2.wav",
+   "skills/crescent_3.wav"
   ],
-  "from": []
+  "from": [
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Dagger Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Norse Sword Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Sabre Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Seax Katana Blade on Blade.wav",
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Katana Blade on Blade.wav",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-02.flac",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-05.flac",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-08.flac",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-11.flac",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-14.flac",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-17.flac",
+   "swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-20.flac",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_asc1.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_desc1.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav"
+  ]
  },
  "sliver": {
   "files": [
@@ -1878,7 +1974,10 @@
    "skills/sliver_4.wav",
    "skills/sliver_5.wav"
   ],
-  "from": []
+  "from": [
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Katana Swing.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_random.wav"
+  ]
  },
  "moonlight": {
   "files": [
@@ -1886,15 +1985,22 @@
    "skills/moonlight_2.ogg"
   ],
   "from": [
-   "vcsl/Struck Idiophones/Gong 1/gong_f.wav"
+   "large-wings-flap/wings_flap_large/wings_flap_large.flac",
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Sabre Swing.wav",
+   "medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Spear Swing.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_asc1.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_desc1.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_fastAsc1.wav",
+   "vcsl/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav",
+   "vcsl/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr2_Sum.wav"
   ]
  },
  "moon_hit": {
   "files": [
-   "skills/moon_hit_1.ogg",
-   "skills/moon_hit_2.ogg",
-   "skills/moon_hit_3.ogg",
-   "skills/moon_hit_4.ogg"
+   "skills/moon_hit_1.wav",
+   "skills/moon_hit_2.wav",
+   "skills/moon_hit_3.wav",
+   "skills/moon_hit_4.wav"
   ],
   "from": [
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit01.mp3.flac",
@@ -1917,17 +2023,44 @@
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit18.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit19.mp3.flac",
    "37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit28.mp3.flac",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_000.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_001.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_002.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_003.ogg",
-   "kenney-impact/addons/kenney impact sounds/impact_soft_heavy_004.ogg",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-01.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-02.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-03.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-04.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-05.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-06.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-07.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-08.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-09.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-10.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-11.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-12.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-13.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-14.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-15.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-16.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-17.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-18.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-19.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-20.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-21.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-22.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-23.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-24.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-25.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-26.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-27.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-28.flac",
+   "40-wet-towel-clubpoundhitattack-sounds/wet_towel_on_body/wet_towel_on_body/wet_towel_on_body-29.flac",
    "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Katana Blade on Blade.wav",
    "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Dagger Katana Blade on Blade.wav",
    "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Norse Sword Katana Blade on Blade.wav",
    "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Sabre Katana Blade on Blade.wav",
    "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Seax Katana Blade on Blade.wav",
-   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Katana Blade on Blade.wav"
+   "medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Katana Blade on Blade.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth-heavy.wav",
+   "rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/inventory/cloth.wav",
+   "vcsl/Struck Idiophones/Mark Trees/Legacy/windchimes_random.wav"
   ]
  },
  "bell_rope": {
@@ -2076,27 +2209,50 @@
   ],
   "from": [
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
  },
  "full_red": {
   "files": [
-   "skills/full_red_1.ogg"
+   "skills/full_red_1.wav"
   ],
   "from": [
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac"
   ]
@@ -2174,13 +2330,28 @@
  },
  "second_wind": {
   "files": [
-   "voices/second_wind_1.wav"
+   "voices/second_wind_1.ogg"
   ],
   "from": [
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle03.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle04.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle05.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle06.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle07.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle08.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle13.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle14.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle15.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle16.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle18.flac",
+   "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle19.flac",
    "20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac",
    "sound-effects-pack/Owlish Media Sound Effects/Human/breath-male.wav"
   ]
