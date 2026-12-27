@@ -27,35 +27,36 @@ All of them are CC0 (public domain): free for a paid game, no credit needed. We 
 | 17 | Bird chirping sounds | syncopika | https://opengameart.org/content/bird-chirping-sounds | CC0 1.0 | mirror only | 1 |
 | 18 | Breaking Rock | themightyglider | https://opengameart.org/content/breaking-rock | CC0 1.0 | mirror only | 1 |
 | 19 | cricket sounds | syncopika | https://opengameart.org/content/cricket-sounds | CC0 1.0 | at the source | 1 |
-| 20 | Crows singing | IgnasD | https://opengameart.org/content/crows-singing | CC0 1.0 | mirror only | 1 |
-| 21 | Digging Underground | Almitory | https://opengameart.org/content/digging-underground | CC0 1.0 | mirror only | 1 |
-| 22 | Dog barking mono | Brandon Morris (HaelDB) | https://opengameart.org/content/dog-barking-mono | CC0 1.0 | at the source | 1 |
-| 23 | Dog Grunt | qubodup | https://opengameart.org/content/dog-grunt | CC0 1.0 | at the source | 1 |
-| 24 | Dripping water loop | Independent.nu, via qubodup | https://opengameart.org/content/dripping-water-loop | CC0 1.0 | at the source | 1 |
-| 25 | Earthquake and Open sesame | mieki256 | https://opengameart.org/content/earthquake-and-open-sesame | CC0 1.0 | at the source | 1 |
-| 26 | Fantasy Accessory SFX Library | Vehicle | https://opengameart.org/content/fantasy-accessory-sfx-library | CC0 1.0 | at the source | 3 |
-| 27 | Fantasy Weapons and Apparel SFX Library | Vehicle | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library | CC0 1.0 | at the source | 23 |
-| 28 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi, via qubodup | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | at the source | 12 |
-| 29 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 | mirror only | 1 |
-| 30 | Fireplace Sound loop | PagDev | https://opengameart.org/content/fireplace-sound-loop | CC0 1.0 | mirror only | 1 |
-| 31 | Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | at the source | 30 |
-| 32 | Large Wings Flap | AntumDeluge | https://opengameart.org/content/large-wings-flap | CC0 1.0 | at the source | 1 |
-| 33 | Liquid Bottle Drink Set | qubodup | https://opengameart.org/content/liquid-bottle-drink-set | CC0 1.0 | at the source | 8 |
-| 34 | Medieval sound effects - Weapon impacts | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-impacts | CC0 1.0 | at the source | 10 |
-| 35 | Medieval sound effects - Weapon Textures | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | at the source | 8 |
-| 36 | Metal Impact Sounds | BMacZero | https://opengameart.org/content/metal-impact-sounds | CC0 1.0 | at the source | 5 |
-| 37 | Old Man Cough | AntumDeluge | https://opengameart.org/content/old-man-cough | CC0 1.0 | at the source | 1 |
-| 38 | Pain sounds by EmoPreben | Lasse Buehrmann (EmoPreben) | https://opengameart.org/content/pain-sounds-by-emopreben | CC0 1.0 | at the source | 3 |
-| 39 | Park ambiences | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 | at the source | 2 |
-| 40 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | at the source | 4 |
-| 41 | Shovel Sound | themightyglider | https://opengameart.org/content/shovel-sound | CC0 1.0 | mirror only | 1 |
-| 42 | Sound Effects Pack | OwlishMedia | https://opengameart.org/content/sound-effects-pack | CC0 1.0 | at the source | 22 |
-| 43 | Superpowers assets sound effects | Sparklin Labs, via MedicineStorm | https://opengameart.org/content/superpowers-assets-sound-effects | CC0 1.0 | at the source | 1 |
-| 44 | Swish - bamboo stick weapon swhoshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | at the source | 12 |
-| 45 | Swishes Sound Pack | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | at the source | 6 |
-| 46 | Tree Creaking | AntumDeluge | https://opengameart.org/content/tree-creaking | CC0 1.0 | mirror only | 1 |
-| 47 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 | mirror only | 10 |
-| 48 | Versilian Community Sample Library | Versilian Studios and contributors | https://github.com/sgossner/VCSL | CC0 1.0 | at the source | 38 |
-| 49 | Voice Clip Pack - Male Adventurer RPG | Brandon Song (wolfwoot) | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | CC0 1.0 | at the source | 12 |
-| 50 | Wood and Metal Sound Effects: Volume 2 | Ogrebane | https://opengameart.org/content/wood-and-metal-sound-effects-volume-2 | CC0 1.0 | mirror only | 6 |
-| 51 | Woodcutting | fvcalderan | https://opengameart.org/content/woodcutting | CC0 1.0 | mirror only | 1 |
+| 20 | Crow | fvcalderan | https://opengameart.org/content/crow | CC0 1.0 | mirror only | 1 |
+| 21 | Crow caw | zeroisnotnull | https://opengameart.org/content/crow-caw | CC0 1.0 | at the source | 1 |
+| 22 | Digging Underground | Almitory | https://opengameart.org/content/digging-underground | CC0 1.0 | mirror only | 1 |
+| 23 | Dog barking mono | Brandon Morris (HaelDB) | https://opengameart.org/content/dog-barking-mono | CC0 1.0 | at the source | 1 |
+| 24 | Dog Grunt | qubodup | https://opengameart.org/content/dog-grunt | CC0 1.0 | at the source | 1 |
+| 25 | Dripping water loop | Independent.nu, via qubodup | https://opengameart.org/content/dripping-water-loop | CC0 1.0 | at the source | 1 |
+| 26 | Earthquake and Open sesame | mieki256 | https://opengameart.org/content/earthquake-and-open-sesame | CC0 1.0 | at the source | 1 |
+| 27 | Fantasy Accessory SFX Library | Vehicle | https://opengameart.org/content/fantasy-accessory-sfx-library | CC0 1.0 | at the source | 3 |
+| 28 | Fantasy Weapons and Apparel SFX Library | Vehicle | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library | CC0 1.0 | at the source | 23 |
+| 29 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi, via qubodup | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | at the source | 12 |
+| 30 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 | mirror only | 1 |
+| 31 | Fireplace Sound loop | PagDev | https://opengameart.org/content/fireplace-sound-loop | CC0 1.0 | mirror only | 1 |
+| 32 | Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | at the source | 30 |
+| 33 | Large Wings Flap | AntumDeluge | https://opengameart.org/content/large-wings-flap | CC0 1.0 | at the source | 1 |
+| 34 | Liquid Bottle Drink Set | qubodup | https://opengameart.org/content/liquid-bottle-drink-set | CC0 1.0 | at the source | 8 |
+| 35 | Medieval sound effects - Weapon impacts | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-impacts | CC0 1.0 | at the source | 10 |
+| 36 | Medieval sound effects - Weapon Textures | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | at the source | 8 |
+| 37 | Metal Impact Sounds | BMacZero | https://opengameart.org/content/metal-impact-sounds | CC0 1.0 | at the source | 5 |
+| 38 | Old Man Cough | AntumDeluge | https://opengameart.org/content/old-man-cough | CC0 1.0 | at the source | 1 |
+| 39 | Pain sounds by EmoPreben | Lasse Buehrmann (EmoPreben) | https://opengameart.org/content/pain-sounds-by-emopreben | CC0 1.0 | at the source | 3 |
+| 40 | Park ambiences | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 | at the source | 2 |
+| 41 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | at the source | 4 |
+| 42 | Shop Owner Voice | HappiiGamer | https://opengameart.org/content/shop-owner-voice | CC0 1.0 | at the source | 1 |
+| 43 | Shovel Sound | themightyglider | https://opengameart.org/content/shovel-sound | CC0 1.0 | mirror only | 1 |
+| 44 | Sound Effects Pack | OwlishMedia | https://opengameart.org/content/sound-effects-pack | CC0 1.0 | at the source | 22 |
+| 45 | Swish - bamboo stick weapon swhoshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | at the source | 12 |
+| 46 | Swishes Sound Pack | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | at the source | 6 |
+| 47 | Tree Creaking | AntumDeluge | https://opengameart.org/content/tree-creaking | CC0 1.0 | mirror only | 1 |
+| 48 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 | mirror only | 10 |
+| 49 | Versilian Community Sample Library | Versilian Studios and contributors | https://github.com/sgossner/VCSL | CC0 1.0 | at the source | 38 |
+| 50 | Voice Clip Pack - Male Adventurer RPG | Brandon Song (wolfwoot) | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | CC0 1.0 | at the source | 12 |
+| 51 | Wood and Metal Sound Effects: Volume 2 | Ogrebane | https://opengameart.org/content/wood-and-metal-sound-effects-volume-2 | CC0 1.0 | mirror only | 6 |
+| 52 | Woodcutting | fvcalderan | https://opengameart.org/content/woodcutting | CC0 1.0 | mirror only | 1 |

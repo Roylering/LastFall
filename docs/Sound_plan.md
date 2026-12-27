@@ -9,16 +9,16 @@ No beeps any more. Every sound starts from real recordings, all free for a paid 
 | He said | What it was | What it is now |
 |---|---|---|
 | Ganzo sounds like a giant | several voices, most of them pushed down by about an octave, with a longer throat | one actor, only cut: `ADV` in `build.py` |
-| his laugh is creepy | a laugh slowed and lowered | no laugh, a short breath out |
+| his laugh is creepy | a laugh slowed and lowered | no laugh, a low hmm (his choice, December 27) |
 | the ronin's other efforts, and the hit | the converter lost the pitch of rough voices | efforts only from 2 and 3; pain is a real groan, only cut |
 | light is a synthesizer | tones in a chord (35 dB above their neighbours) | tiny real chimes (15 dB; raw chimes 13) and air on a real katana. The whole Still Moon family |
 | so much more than leaves | wind noise, a gong, ticks | only leaves, as grainy as real ones |
-| a crow like a cow | one clear-voiced crow, lowered, echoed | two ravens and a flock; no clear pitch allowed |
+| a crow like a cow | the first of five old calls | two ravens and a flock were tried; he liked the old crows better. They are back since December 27, without number 1 |
 | bronze bothers | a ringing plate at each step | dark, soft, 9 dB quieter, every two to seven steps |
 
 **What we learned:** the less a recording is worked on, the better he likes it. No pitching of voices, no built tone in a new sound without a very good reason. Compare with raw recordings of the real thing, not only with limits.
 
-**Open:** his choice between A, B and C on the listening page (`CHOICES` in `words.py`, made by `alternatives.py`).
+**Decided (December 27):** ronin is hit A, Ganzo's laugh B (low hmm), light on the blade A, bronze plates A. The other choices stay in `alternatives.py`. Change no sound that he has approved without asking.
 
 ## How it hangs together
 
@@ -70,31 +70,31 @@ Level: dB in the game, loudest tenth of a second (what never stops: loudest thre
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
-| `parry` | Parry: real katana blows, an anvil and a small gong; the singing blade is built | 4 | Fight | -8.5 | 34, 48 |
-| `deflect` | Deflect: he turned the blow, but Ganzo keeps coming | 4 | Fight | -12 | 27, 34 |
-| `guard` | Guard: the club lands on the flat of his blade | 6 | Fight | -15.5 | 9, 31, 34 |
-| `guard_iron` | Ganzo guards: the blade glances off iron | 5 | Fight | -16 | 34, 48 |
-| `swing_light` | Light swing | 6 | Fight | -23 | 35, 45 |
-| `swing_heavy` | Heavy swing | 5 | Fight | -20 | 35 |
-| `swing_club` | Ganzo's club through the air | 5 | Fight | -17.5 | 44 |
-| `swing_foot` | Kick, ram | 3 | Fight | -22 | 40 |
-| `hit` | Blade hits | 6 | Fight | -17 | 9, 10, 13, 35, 40 |
-| `hit_heavy` | Heavy hit, riposte | 5 | Fight | -13 | 3, 9, 10, 13, 31, 35, 40 |
-| `crush` | The club hits him: all weight, no edge | 5 | Fight | -14 | 3, 9, 10, 31, 40 |
-| `club_ground` | The club misses and hits the earth | 4 | Fight | -13 | 2, 9, 18, 31, 34 |
-| `quake` | Earthbreaker | 2 | Fight | -9.5 | 8, 9, 25, 31, 34, 48 |
-| `quake_run` | The shock running along the ground | 2 | Fight | -17 | 25 |
-| `red_warning` | A red blow is coming: iron scraped once | 2 | Fight | -21 | 48 |
-| `ready` | Grip before a heavy cut | 4 | Fight | -27 | 27 |
-| `dodge` | Dodge | 4 | Fight | -24 | 13, 28 |
-| `clean_dodge` | Clean dodge: the air closes, one soft bell | 3 | Fight | -17 | 48 |
-| `stagger` | Stance broken | 3 | Fight | -12 | 7, 8, 48 |
-| `fall` | Fall | 3 | Fight | -16 | 3, 9, 31, 40 |
-| `ko` | The end: one drum, one far bell | 1 | Fight | -10 | 48 |
-| `draw` | Draw: a real katana | 3 | Fight | -18 | 35 |
-| `sheathe` | Sheathe: a real katana | 3 | Fight | -20 | 35, 48 |
-| `begin` | The duel begins: clappers and a drum | 1 | Fight | -13 | 48 |
-| `heal` | The gourd: cork, two swallows, breath | 3 | Fight | -21 | 26, 33, 42 |
+| `parry` | Parry: real katana blows, an anvil and a small gong; the singing blade is built | 4 | Fight | -8.5 | 35, 49 |
+| `deflect` | Deflect: he turned the blow, but Ganzo keeps coming | 4 | Fight | -12 | 28, 35 |
+| `guard` | Guard: the club lands on the flat of his blade | 6 | Fight | -15.5 | 9, 32, 35 |
+| `guard_iron` | Ganzo guards: the blade glances off iron | 5 | Fight | -16 | 35, 49 |
+| `swing_light` | Light swing | 6 | Fight | -23 | 36, 46 |
+| `swing_heavy` | Heavy swing | 5 | Fight | -20 | 36 |
+| `swing_club` | Ganzo's club through the air | 5 | Fight | -17.5 | 45 |
+| `swing_foot` | Kick, ram | 3 | Fight | -22 | 41 |
+| `hit` | Blade hits | 6 | Fight | -17 | 9, 10, 13, 36, 41 |
+| `hit_heavy` | Heavy hit, riposte | 5 | Fight | -13 | 3, 9, 10, 13, 32, 36, 41 |
+| `crush` | The club hits him: all weight, no edge | 5 | Fight | -14 | 3, 9, 10, 32, 41 |
+| `club_ground` | The club misses and hits the earth | 4 | Fight | -13 | 2, 9, 18, 32, 35 |
+| `quake` | Earthbreaker | 2 | Fight | -9.5 | 8, 9, 26, 32, 35, 49 |
+| `quake_run` | The shock running along the ground | 2 | Fight | -17 | 26 |
+| `red_warning` | A red blow is coming: iron scraped once | 2 | Fight | -21 | 49 |
+| `ready` | Grip before a heavy cut | 4 | Fight | -27 | 28 |
+| `dodge` | Dodge | 4 | Fight | -24 | 13, 29 |
+| `clean_dodge` | Clean dodge: the air closes, one soft bell | 3 | Fight | -17 | 49 |
+| `stagger` | Stance broken | 3 | Fight | -12 | 7, 8, 49 |
+| `fall` | Fall | 3 | Fight | -16 | 3, 9, 32, 41 |
+| `ko` | The end: one drum, one far bell | 1 | Fight | -10 | 49 |
+| `draw` | Draw: a real katana | 3 | Fight | -18 | 36 |
+| `sheathe` | Sheathe: a real katana | 3 | Fight | -20 | 36, 49 |
+| `begin` | The duel begins: clappers and a drum | 1 | Fight | -13 | 49 |
+| `heal` | The gourd: cork, two swallows, breath | 3 | Fight | -21 | 27, 34, 44 |
 
 ### The twelve skills
 
@@ -104,22 +104,22 @@ Level: dB in the game, loudest tenth of a second (what never stops: loudest thre
 | `leaf_cut` | A cut that takes leaves along: First Leaf, Scattering Wind | 5 | Fight | -22 | 5 |
 | `leaf_gust` | Red Gust | 3 | Fight | -15.5 | 5 |
 | `leaf_storm` | Last Fall: every leaf comes down | 2 | Fight | -15.5 | 5 |
-| `leaf_touch` | Small leaf cuts | 6 | Fight | -21 | 5, 9, 10, 40 |
-| `moon_draw` | Light gathers on the blade: Moonlit Edge, Full Moon | 2 | Fight | -25 | 35, 48 |
-| `moon_still` | Moon in Water: he waits | 3 | Fight | -23 | 24, 48 |
-| `moon_answer` | Moon in Water: he answers | 3 | Fight | -14 | 14, 34, 35, 48 |
-| `crescent` | Crescent | 3 | Fight | -18 | 34, 44, 48 |
-| `sliver` | A sliver of light: each light blow of Moonlit Edge | 5 | Fight | -26 | 35, 48 |
-| `moonlight` | Full Moon: the light comes down the line | 2 | Fight | -12.5 | 32, 35, 48 |
-| `moon_hit` | Light meets him | 4 | Fight | -16.5 | 9, 10, 34, 40, 48 |
-| `bell_rope` | The beam is drawn back: before every bell skill | 3 | Fight | -24 | 27 |
-| `toll` | First Toll | 3 | Fight | -14.5 | 48 |
-| `bell_fall` | Falling Bell | 2 | Fight | -11.5 | 9, 31, 34, 48 |
-| `ground_echo` | Long Echo: runs along the ground | 2 | Fight | -14 | 25 |
-| `bell_ring` | The 108th Bell: three strokes, each larger | 3 | Fight | -11.5 | 48 |
-| `bell_hit` | The ring meets him | 3 | Fight | -14.5 | 9, 31 |
-| `mark` | Open, Break, Close: three strokes on wood, one step higher each | 3 | Fight | -26 | 48 |
-| `refuse` | Not enough gauge | 2 | Menu | -26 | 48 |
+| `leaf_touch` | Small leaf cuts | 6 | Fight | -21 | 5 |
+| `moon_draw` | Light gathers on the blade: Moonlit Edge, Full Moon | 2 | Fight | -25 | 36, 49 |
+| `moon_still` | Moon in Water: he waits | 3 | Fight | -23 | 25, 49 |
+| `moon_answer` | Moon in Water: he answers | 3 | Fight | -14 | 14, 35, 36, 49 |
+| `crescent` | Crescent | 3 | Fight | -18 | 35, 45, 49 |
+| `sliver` | A sliver of light: each light blow of Moonlit Edge | 5 | Fight | -26 | 36, 49 |
+| `moonlight` | Full Moon: the light comes down the line | 2 | Fight | -12.5 | 33, 36, 49 |
+| `moon_hit` | Light meets him | 4 | Fight | -16.5 | 9, 10, 35, 41, 49 |
+| `bell_rope` | The beam is drawn back: before every bell skill | 3 | Fight | -24 | 28 |
+| `toll` | First Toll | 3 | Fight | -14.5 | 49 |
+| `bell_fall` | Falling Bell | 2 | Fight | -11.5 | 9, 32, 35, 49 |
+| `ground_echo` | Long Echo: runs along the ground | 2 | Fight | -14 | 26 |
+| `bell_ring` | The 108th Bell: three strokes, each larger | 3 | Fight | -11.5 | 49 |
+| `bell_hit` | The ring meets him | 3 | Fight | -14.5 | 9, 32 |
+| `mark` | Open, Break, Close: three strokes on wood, one step higher each | 3 | Fight | -26 | 49 |
+| `refuse` | Not enough gauge | 2 | Menu | -26 | 49 |
 
 ### The fighting styles
 
@@ -127,46 +127,46 @@ Level: dB in the game, loudest tenth of a second (what never stops: loudest thre
 |---|---|---|---|---|---|
 | `leaf_count` | Red Maple: one leaf more: five, rising | 5 | Fight | -27 | 5 |
 | `full_red` | Red Maple: full red | 1 | Fight | -19 | 5 |
-| `blind` | Heron: gone from sight | 2 | Fight | -20 | 32 |
-| `grudge` | Moon Bear: wins back what is his | 3 | Fight | -21 | 42 |
-| `blood` | Bare: pays with himself | 2 | Fight | -18 | 35 |
-| `tide` | Night Tide: draws back | 2 | Fight | -20 | 48 |
+| `blind` | Heron: gone from sight | 2 | Fight | -20 | 33 |
+| `grudge` | Moon Bear: wins back what is his | 3 | Fight | -21 | 44 |
+| `blood` | Bare: pays with himself | 2 | Fight | -18 | 36 |
+| `tide` | Night Tide: draws back | 2 | Fight | -20 | 49 |
 
 ### What the blow meets on him
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
-| `on_lacquer` | Lacquered plates: Red Maple; quietly also his one shoulder guard | 5 | Fight | -17 | 6, 31, 40, 50 |
-| `on_bronze` | Bronze: Temple Bell | 5 | Fight | -19 | 9, 10, 15, 36, 40 |
-| `on_straw` | Straw and fur: Moon Bear | 4 | Fight | -19 | 5, 31 |
-| `on_paper` | Paper: Paper Names | 4 | Fight | -18 | 47 |
+| `on_lacquer` | Lacquered plates: Red Maple; quietly also his one shoulder guard | 5 | Fight | -17 | 6, 32, 41, 51 |
+| `on_bronze` | Bronze: Temple Bell | 5 | Fight | -19 | 9, 10, 15, 37, 41 |
+| `on_straw` | Straw and fur: Moon Bear | 4 | Fight | -19 | 5, 32 |
+| `on_paper` | Paper: Paper Names | 4 | Fight | -18 | 48 |
 
 ### His steps
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
-| `step_earth` | Earth: village, path | 7 | Steps | -25 | 28, 31, 42 |
+| `step_earth` | Earth: village, path | 7 | Steps | -25 | 29, 32, 44 |
 | `step_leaves` | Leaves: over the earth | 8 | Steps | -28 | 5 |
-| `step_stone` | Stone: stairs, paving | 6 | Steps | -24 | 28, 42 |
-| `step_yard` | Ash and gravel: the yard | 7 | Steps | -24.5 | 12, 28, 42 |
-| `step_wood` | Wood: not used on this map yet | 5 | Steps | -24 | 2, 31 |
-| `sole_straw` | Straw sandals | 8 | Steps | -31 | 42 |
-| `sole_boot` | Straw boots: Moon Bear | 5 | Steps | -29 | 11, 31 |
-| `sole_iron` | Heavy armor: the ground takes the weight | 5 | Steps | -28 | 31 |
-| `sole_bare` | Bare, soft socks | 5 | Steps | -31 | 9, 31 |
-| `step_ganzo` | Ganzo's step | 5 | Steps | -20 | 12, 31 |
+| `step_stone` | Stone: stairs, paving | 6 | Steps | -24 | 29, 44 |
+| `step_yard` | Ash and gravel: the yard | 7 | Steps | -24.5 | 12, 29, 44 |
+| `step_wood` | Wood: not used on this map yet | 5 | Steps | -24 | 2, 32 |
+| `sole_straw` | Straw sandals | 8 | Steps | -31 | 44 |
+| `sole_boot` | Straw boots: Moon Bear | 5 | Steps | -29 | 11, 32 |
+| `sole_iron` | Heavy armor: the ground takes the weight | 5 | Steps | -28 | 32 |
+| `sole_bare` | Bare, soft socks | 5 | Steps | -31 | 9, 32 |
+| `step_ganzo` | Ganzo's step | 5 | Steps | -20 | 12, 32 |
 
 ### What he wears
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
-| `wear_cloth` | Cloth | 9 | Steps | -36 | 13, 40, 42 |
-| `wear_lacquer` | Lacquered plates: Red Maple | 9 | Steps | -36 | 1, 40 |
-| `wear_bronze` | Bronze plates: Temple Bell | 10 | Steps | -38 | 13, 15, 36, 40 |
+| `wear_cloth` | Cloth | 9 | Steps | -36 | 13, 41, 44 |
+| `wear_lacquer` | Lacquered plates: Red Maple | 9 | Steps | -36 | 1, 41 |
+| `wear_bronze` | Bronze plates: Temple Bell | 10 | Steps | -38 | 13, 15, 37, 41 |
 | `wear_straw` | Straw and fur: Moon Bear | 6 | Steps | -36 | 5 |
-| `wear_paper` | Paper coat: Paper Names | 7 | Steps | -36 | 42, 47 |
-| `rattle` | Sword in its scabbard | 5 | Steps | -40 | 27, 48 |
-| `gourd` | The gourd | 5 | Steps | -35 | 33 |
+| `wear_paper` | Paper coat: Paper Names | 7 | Steps | -36 | 44, 48 |
+| `rattle` | Sword in its scabbard | 5 | Steps | -40 | 28, 49 |
+| `gourd` | The gourd | 5 | Steps | -35 | 34 |
 
 ### Voices
 
@@ -174,70 +174,70 @@ Level: dB in the game, loudest tenth of a second (what never stops: loudest thre
 |---|---|---|---|---|---|
 | `ronin_effort` | Ronin, light effort: through closed teeth | 4 | Voices | -25 | 4 |
 | `ronin_strong` | Ronin, heavy effort | 3 | Voices | -22 | 4 |
-| `ronin_hurt` | Ronin is hit | 4 | Voices | -21 | 38 |
-| `ronin_down` | Ronin falls | 2 | Voices | -21 | 38 |
-| `breath_run` | Breath, sprinting: quicker and louder the emptier he is | 7 | Voices | -31 | 42 |
-| `breath_dry` | Out of breath | 3 | Voices | -26 | 42 |
-| `breath_back` | It comes back | 3 | Voices | -31 | 42 |
-| `second_wind` | Second wind: Red Maple | 1 | Voices | -24 | 5, 42 |
-| `ganzo_effort` | Ganzo, effort | 3 | Voices | -21 | 49 |
-| `ganzo_strong` | Ganzo, great effort | 4 | Voices | -18.5 | 49 |
-| `ganzo_hurt` | Ganzo is hit | 4 | Voices | -20.5 | 49 |
-| `ganzo_roar` | Ganzo before Earthbreaker | 2 | Voices | -16 | 49 |
-| `ganzo_scoff` | Ganzo breathes out: instead of a laugh, when they stand opposite each other | 2 | Voices | -25 | 42 |
-| `ganzo_down` | Ganzo falls | 2 | Voices | -17 | 42, 49 |
+| `ronin_hurt` | Ronin is hit | 4 | Voices | -21 | 39 |
+| `ronin_down` | Ronin falls | 2 | Voices | -21 | 39 |
+| `breath_run` | Breath, sprinting: quicker and louder the emptier he is | 7 | Voices | -31 | 44 |
+| `breath_dry` | Out of breath | 3 | Voices | -26 | 44 |
+| `breath_back` | It comes back | 3 | Voices | -31 | 44 |
+| `second_wind` | Second wind: Red Maple | 1 | Voices | -24 | 5, 44 |
+| `ganzo_effort` | Ganzo, effort | 3 | Voices | -21 | 50 |
+| `ganzo_strong` | Ganzo, great effort | 4 | Voices | -18.5 | 50 |
+| `ganzo_hurt` | Ganzo is hit | 4 | Voices | -20.5 | 50 |
+| `ganzo_roar` | Ganzo before Earthbreaker | 2 | Voices | -16 | 50 |
+| `ganzo_scoff` | Ganzo, a low hmm: instead of a laugh, when they stand opposite each other | 1 | Voices | -25 | 42 |
+| `ganzo_down` | Ganzo falls | 2 | Voices | -17 | 44, 50 |
 
 ### The villagers and the animals
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
 | `broom` | The woman sweeps | 5 | Voices | -27 | 5 |
-| `hoe` | The farmer's hoe | 4 | Voices | -23 | 21, 31, 41 |
-| `pipe` | The old man draws on his pipe | 3 | Voices | -34 | 42 |
-| `old_cough` | The old man coughs | 4 | Voices | -27 | 37 |
-| `dog` | A dog, far off | 4 | Voices | -27 | 22 |
-| `dog_snuffle` | The shiba snuffles | 3 | Voices | -33 | 23 |
-| `deer_run` | A deer flees | 2 | Voices | -23 | 5, 31 |
+| `hoe` | The farmer's hoe | 4 | Voices | -23 | 22, 32, 43 |
+| `pipe` | The old man draws on his pipe | 3 | Voices | -34 | 44 |
+| `old_cough` | The old man coughs | 4 | Voices | -27 | 38 |
+| `dog` | A dog, far off | 4 | Voices | -27 | 23 |
+| `dog_snuffle` | The shiba snuffles | 3 | Voices | -33 | 24 |
+| `deer_run` | A deer flees | 2 | Voices | -23 | 5, 32 |
 
 ### The land
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
 | `bird` | Birds | 10 | World | -28 | 16, 17 |
-| `crow` | Crows | 5 | World | -30 | 20, 43 |
-| `bamboo` | Bamboo knocks: first bend of the path | 6 | World | -28 | 48 |
-| `tree` | A cedar leans | 4 | World | -31 | 46 |
+| `crow` | Crows | 4 | World | -28 | 20, 21 |
+| `bamboo` | Bamboo knocks: first bend of the path | 6 | World | -28 | 49 |
+| `tree` | A cedar leans | 4 | World | -31 | 47 |
 | `gust` | A gust through leaves | 5 | World | -29 | 5 |
-| `flap` | Washing, door cloths, banners | 6 | World | -27 | 32, 40, 42 |
+| `flap` | Washing, door cloths, banners | 6 | World | -27 | 33, 41, 44 |
 | `house` | Old timber | 6 | World | -31 | 1, 13 |
-| `life` | Somebody works behind the houses | 5 | World | -29 | 1, 13, 51 |
+| `life` | Somebody works behind the houses | 5 | World | -29 | 1, 13, 52 |
 | `far_bell` | A temple beyond the mountains: every two or three minutes | 1 | World | -33 | built |
 
 ### What never stops
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
-| `air_village` | Village | 1 | World | -40 | 39 |
-| `air_forest` | Forest | 1 | World | -36 | 39 |
+| `air_village` | Village | 1 | World | -40 | 40 |
+| `air_forest` | Forest | 1 | World | -36 | 40 |
 | `air_yard` | The ruined yard: something sings in the broken wall | 1 | World | -35 | built |
 | `insects` | Crickets | 1 | World | -38 | 19 |
-| `fire` | Ganzo's fire | 1 | World | -27 | 29, 30 |
-| `calm` | The calm look: a held breath | 1 | Menu | -31 | 48 |
+| `fire` | Ganzo's fire | 1 | World | -27 | 30, 31 |
+| `calm` | The calm look: a held breath | 1 | Menu | -31 | 49 |
 
 ### Menus
 
 | Id | What | Files | Bus | Level | Made from |
 |---|---|---|---|---|---|
-| `select` | Move | 4 | Menu | -27 | 48 |
-| `confirm` | Confirm | 2 | Menu | -23 | 48 |
-| `back` | Back | 2 | Menu | -28 | 48 |
+| `select` | Move | 4 | Menu | -27 | 49 |
+| `confirm` | Confirm | 2 | Menu | -23 | 49 |
+| `back` | Back | 2 | Menu | -28 | 49 |
 | `open` | Open | 3 | Menu | -25 | 13 |
 | `close` | Close | 3 | Menu | -26 | 13 |
-| `page` | Turn a page | 5 | Menu | -27 | 42 |
-| `brush` | Brush stroke | 4 | Menu | -27 | 42 |
-| `dress` | He changes clothes | 3 | Menu | -24 | 27, 42 |
-| `pause` | The calm look opens | 1 | Menu | -20 | 48 |
-| `release` | Time returns | 1 | Menu | -20 | 48 |
+| `page` | Turn a page | 5 | Menu | -27 | 44 |
+| `brush` | Brush stroke | 4 | Menu | -27 | 44 |
+| `dress` | He changes clothes | 3 | Menu | -24 | 28, 44 |
+| `pause` | The calm look opens | 1 | Menu | -20 | 49 |
+| `release` | Time returns | 1 | Menu | -20 | 49 |
 
 ## Sources and licences
 
@@ -264,35 +264,36 @@ All of them are CC0 (public domain): free for a paid game, no credit needed. We 
 | 17 | Bird chirping sounds | syncopika | https://opengameart.org/content/bird-chirping-sounds | CC0 1.0 | mirror only | 1 |
 | 18 | Breaking Rock | themightyglider | https://opengameart.org/content/breaking-rock | CC0 1.0 | mirror only | 1 |
 | 19 | cricket sounds | syncopika | https://opengameart.org/content/cricket-sounds | CC0 1.0 | at the source | 1 |
-| 20 | Crows singing | IgnasD | https://opengameart.org/content/crows-singing | CC0 1.0 | mirror only | 1 |
-| 21 | Digging Underground | Almitory | https://opengameart.org/content/digging-underground | CC0 1.0 | mirror only | 1 |
-| 22 | Dog barking mono | Brandon Morris (HaelDB) | https://opengameart.org/content/dog-barking-mono | CC0 1.0 | at the source | 1 |
-| 23 | Dog Grunt | qubodup | https://opengameart.org/content/dog-grunt | CC0 1.0 | at the source | 1 |
-| 24 | Dripping water loop | Independent.nu, via qubodup | https://opengameart.org/content/dripping-water-loop | CC0 1.0 | at the source | 1 |
-| 25 | Earthquake and Open sesame | mieki256 | https://opengameart.org/content/earthquake-and-open-sesame | CC0 1.0 | at the source | 1 |
-| 26 | Fantasy Accessory SFX Library | Vehicle | https://opengameart.org/content/fantasy-accessory-sfx-library | CC0 1.0 | at the source | 3 |
-| 27 | Fantasy Weapons and Apparel SFX Library | Vehicle | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library | CC0 1.0 | at the source | 23 |
-| 28 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi, via qubodup | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | at the source | 12 |
-| 29 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 | mirror only | 1 |
-| 30 | Fireplace Sound loop | PagDev | https://opengameart.org/content/fireplace-sound-loop | CC0 1.0 | mirror only | 1 |
-| 31 | Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | at the source | 30 |
-| 32 | Large Wings Flap | AntumDeluge | https://opengameart.org/content/large-wings-flap | CC0 1.0 | at the source | 1 |
-| 33 | Liquid Bottle Drink Set | qubodup | https://opengameart.org/content/liquid-bottle-drink-set | CC0 1.0 | at the source | 8 |
-| 34 | Medieval sound effects - Weapon impacts | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-impacts | CC0 1.0 | at the source | 10 |
-| 35 | Medieval sound effects - Weapon Textures | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | at the source | 8 |
-| 36 | Metal Impact Sounds | BMacZero | https://opengameart.org/content/metal-impact-sounds | CC0 1.0 | at the source | 5 |
-| 37 | Old Man Cough | AntumDeluge | https://opengameart.org/content/old-man-cough | CC0 1.0 | at the source | 1 |
-| 38 | Pain sounds by EmoPreben | Lasse Buehrmann (EmoPreben) | https://opengameart.org/content/pain-sounds-by-emopreben | CC0 1.0 | at the source | 3 |
-| 39 | Park ambiences | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 | at the source | 2 |
-| 40 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | at the source | 4 |
-| 41 | Shovel Sound | themightyglider | https://opengameart.org/content/shovel-sound | CC0 1.0 | mirror only | 1 |
-| 42 | Sound Effects Pack | OwlishMedia | https://opengameart.org/content/sound-effects-pack | CC0 1.0 | at the source | 22 |
-| 43 | Superpowers assets sound effects | Sparklin Labs, via MedicineStorm | https://opengameart.org/content/superpowers-assets-sound-effects | CC0 1.0 | at the source | 1 |
-| 44 | Swish - bamboo stick weapon swhoshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | at the source | 12 |
-| 45 | Swishes Sound Pack | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | at the source | 6 |
-| 46 | Tree Creaking | AntumDeluge | https://opengameart.org/content/tree-creaking | CC0 1.0 | mirror only | 1 |
-| 47 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 | mirror only | 10 |
-| 48 | Versilian Community Sample Library | Versilian Studios and contributors | https://github.com/sgossner/VCSL | CC0 1.0 | at the source | 38 |
-| 49 | Voice Clip Pack - Male Adventurer RPG | Brandon Song (wolfwoot) | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | CC0 1.0 | at the source | 12 |
-| 50 | Wood and Metal Sound Effects: Volume 2 | Ogrebane | https://opengameart.org/content/wood-and-metal-sound-effects-volume-2 | CC0 1.0 | mirror only | 6 |
-| 51 | Woodcutting | fvcalderan | https://opengameart.org/content/woodcutting | CC0 1.0 | mirror only | 1 |
+| 20 | Crow | fvcalderan | https://opengameart.org/content/crow | CC0 1.0 | mirror only | 1 |
+| 21 | Crow caw | zeroisnotnull | https://opengameart.org/content/crow-caw | CC0 1.0 | at the source | 1 |
+| 22 | Digging Underground | Almitory | https://opengameart.org/content/digging-underground | CC0 1.0 | mirror only | 1 |
+| 23 | Dog barking mono | Brandon Morris (HaelDB) | https://opengameart.org/content/dog-barking-mono | CC0 1.0 | at the source | 1 |
+| 24 | Dog Grunt | qubodup | https://opengameart.org/content/dog-grunt | CC0 1.0 | at the source | 1 |
+| 25 | Dripping water loop | Independent.nu, via qubodup | https://opengameart.org/content/dripping-water-loop | CC0 1.0 | at the source | 1 |
+| 26 | Earthquake and Open sesame | mieki256 | https://opengameart.org/content/earthquake-and-open-sesame | CC0 1.0 | at the source | 1 |
+| 27 | Fantasy Accessory SFX Library | Vehicle | https://opengameart.org/content/fantasy-accessory-sfx-library | CC0 1.0 | at the source | 3 |
+| 28 | Fantasy Weapons and Apparel SFX Library | Vehicle | https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library | CC0 1.0 | at the source | 23 |
+| 29 | Fantozzi's Footsteps (Grass/Sand & Stone) | Fantozzi, via qubodup | https://opengameart.org/content/fantozzis-footsteps-grasssand-stone | CC0 1.0 | at the source | 12 |
+| 30 | Fire Crackling | AntumDeluge | https://opengameart.org/content/fire-crackling | CC0 1.0 | mirror only | 1 |
+| 31 | Fireplace Sound loop | PagDev | https://opengameart.org/content/fireplace-sound-loop | CC0 1.0 | mirror only | 1 |
+| 32 | Impact Sounds | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | at the source | 30 |
+| 33 | Large Wings Flap | AntumDeluge | https://opengameart.org/content/large-wings-flap | CC0 1.0 | at the source | 1 |
+| 34 | Liquid Bottle Drink Set | qubodup | https://opengameart.org/content/liquid-bottle-drink-set | CC0 1.0 | at the source | 8 |
+| 35 | Medieval sound effects - Weapon impacts | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-impacts | CC0 1.0 | at the source | 10 |
+| 36 | Medieval sound effects - Weapon Textures | Ben Jaszczak, Brian Nelson (Still North Media) | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | at the source | 8 |
+| 37 | Metal Impact Sounds | BMacZero | https://opengameart.org/content/metal-impact-sounds | CC0 1.0 | at the source | 5 |
+| 38 | Old Man Cough | AntumDeluge | https://opengameart.org/content/old-man-cough | CC0 1.0 | at the source | 1 |
+| 39 | Pain sounds by EmoPreben | Lasse Buehrmann (EmoPreben) | https://opengameart.org/content/pain-sounds-by-emopreben | CC0 1.0 | at the source | 3 |
+| 40 | Park ambiences | Thimras | https://opengameart.org/content/park-ambiences | CC0 1.0 | at the source | 2 |
+| 41 | RPG Sound Pack | artisticdude | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | at the source | 4 |
+| 42 | Shop Owner Voice | HappiiGamer | https://opengameart.org/content/shop-owner-voice | CC0 1.0 | at the source | 1 |
+| 43 | Shovel Sound | themightyglider | https://opengameart.org/content/shovel-sound | CC0 1.0 | mirror only | 1 |
+| 44 | Sound Effects Pack | OwlishMedia | https://opengameart.org/content/sound-effects-pack | CC0 1.0 | at the source | 22 |
+| 45 | Swish - bamboo stick weapon swhoshes | qubodup | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | at the source | 12 |
+| 46 | Swishes Sound Pack | artisticdude | https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | at the source | 6 |
+| 47 | Tree Creaking | AntumDeluge | https://opengameart.org/content/tree-creaking | CC0 1.0 | mirror only | 1 |
+| 48 | Various Paper Sound Effects | Luckius | https://opengameart.org/content/various-paper-sound-effects | CC0 1.0 | mirror only | 10 |
+| 49 | Versilian Community Sample Library | Versilian Studios and contributors | https://github.com/sgossner/VCSL | CC0 1.0 | at the source | 38 |
+| 50 | Voice Clip Pack - Male Adventurer RPG | Brandon Song (wolfwoot) | https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg | CC0 1.0 | at the source | 12 |
+| 51 | Wood and Metal Sound Effects: Volume 2 | Ogrebane | https://opengameart.org/content/wood-and-metal-sound-effects-volume-2 | CC0 1.0 | mirror only | 6 |
+| 52 | Woodcutting | fvcalderan | https://opengameart.org/content/woodcutting | CC0 1.0 | mirror only | 1 |

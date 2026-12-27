@@ -506,7 +506,8 @@ func test_duel() -> void:
 	game.duel.phase = game.duel.Phase.FIGHT
 	game.player.move_dir = Vector2(0, -1)
 	for i in 600:
-		game.player.position += Vector3(0.2, 0, 0.2)
+		if game.duel.hitstop <= 0.0:        # while a blow stops time nobody moves, so nobody is pushed either
+			game.player.position += Vector3(0.2, 0, 0.2)
 		game.duel.step(DT)
 	say(Vector2(game.player.position.x, game.player.position.z).length() <= 11.01, "he cannot walk out during the fight (%.1f m from the middle)" % Vector2(game.player.position.x, game.player.position.z).length())
 	game.duel.restart()

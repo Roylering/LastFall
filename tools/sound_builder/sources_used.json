@@ -1413,11 +1413,10 @@
  },
  "ganzo_scoff": {
   "files": [
-   "voices/ganzo_scoff_1.wav",
-   "voices/ganzo_scoff_2.wav"
+   "voices/ganzo_scoff_1.wav"
   ],
   "from": [
-   "sound-effects-pack/Owlish Media Sound Effects/Human/breath-male.wav"
+   "shop-owner-voice/shop_owner_rpg/hmm.ogg"
   ]
  },
  "ganzo_down": {
@@ -1583,15 +1582,14 @@
  },
  "crow": {
   "files": [
-   "land/crow_1.wav",
-   "land/crow_2.wav",
-   "land/crow_3.wav",
-   "land/crow_4.ogg",
-   "land/crow_5.ogg"
+   "land/crow_1.ogg",
+   "land/crow_2.ogg",
+   "land/crow_3.ogg",
+   "land/crow_4.ogg"
   ],
   "from": [
-   "crows-singing/Crows.ogg",
-   "superpowers-assets-sound-effects/superpowers-asset-packs-soundeffects_2/sound effects/western-fps-2d/raven-2.ogg"
+   "crow-caw/crow_caw.wav",
+   "crow/crow_0.ogg"
   ]
  },
  "bamboo": {

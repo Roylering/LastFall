@@ -28,7 +28,7 @@ GROUPS = [
     ("Voices", "Real men. Ganzo is one actor, only cut. The ronin's groans are only cut too, his efforts are lowered.", [
         ("ronin_effort", "Ronin, light effort", "through closed teeth"), ("ronin_strong", "Ronin, heavy effort", ""), ("ronin_hurt", "Ronin is hit", ""), ("ronin_down", "Ronin falls", ""),
         ("breath_run", "Breath, sprinting", "quicker and louder the emptier he is"), ("breath_dry", "Out of breath", ""), ("breath_back", "It comes back", ""), ("second_wind", "Second wind", "Red Maple"),
-        ("ganzo_effort", "Ganzo, effort", ""), ("ganzo_strong", "Ganzo, great effort", ""), ("ganzo_hurt", "Ganzo is hit", ""), ("ganzo_roar", "Ganzo before Earthbreaker", ""), ("ganzo_scoff", "Ganzo breathes out", "instead of a laugh, when they stand opposite each other"), ("ganzo_down", "Ganzo falls", "")]),
+        ("ganzo_effort", "Ganzo, effort", ""), ("ganzo_strong", "Ganzo, great effort", ""), ("ganzo_hurt", "Ganzo is hit", ""), ("ganzo_roar", "Ganzo before Earthbreaker", ""), ("ganzo_scoff", "Ganzo, a low hmm", "instead of a laugh, when they stand opposite each other"), ("ganzo_down", "Ganzo falls", "")]),
     ("The villagers and the animals", "They keep to their work, and each stroke falls exactly when you see it.", [
         ("broom", "The woman sweeps", ""), ("hoe", "The farmer's hoe", ""), ("pipe", "The old man draws on his pipe", ""), ("old_cough", "The old man coughs", ""), ("dog", "A dog, far off", ""), ("dog_snuffle", "The shiba snuffles", ""), ("deer_run", "A deer flees", "")]),
     ("The land", "Single sounds, placed around him. The wind rises and falls for the whole map, and then leaves, cloth and bamboo answer.", [
@@ -41,7 +41,7 @@ GROUPS = [
 # What he judged on December 26: changed sounds first on the page, old beside new, with his words
 ROUND = [
     ("Ganzo", "You said: a giant, not a human. Now one real actor with a deep voice, only cut, no pitch change at all. Before, several different voices were pushed down.", [
-        ("ganzo_effort", "ganzo_effort", "Effort"), ("ganzo_strong", "ganzo_strong", "Great effort"), ("ganzo_hurt", "ganzo_hurt", "He is hit"), ("ganzo_roar", "ganzo_roar", "Before Earthbreaker"), ("ganzo_down", "ganzo_down", "He falls"), ("ganzo_laugh", "ganzo_scoff", "Laugh: gone. He only breathes out")]),
+        ("ganzo_effort", "ganzo_effort", "Effort"), ("ganzo_strong", "ganzo_strong", "Great effort"), ("ganzo_hurt", "ganzo_hurt", "He is hit"), ("ganzo_roar", "ganzo_roar", "Before Earthbreaker"), ("ganzo_down", "ganzo_down", "He falls"), ("ganzo_laugh", "ganzo_scoff", "Laugh: gone. A low hmm")]),
     ("The ronin", "Your 2 and 3 are untouched: they are now 1 and 2. 3 and 4 are the same two, a hair lower. All others are gone. His pain is a real hoarse groan: 1 and 2 only cut, 3 and 4 the same two half a tone step away.", [
         ("ronin_effort", "ronin_effort", "Light effort"), ("ronin_strong", "ronin_strong", "Heavy effort"), ("ronin_hurt", "ronin_hurt", "He is hit"), ("ronin_down", "ronin_down", "He falls"),
         ("hit", "hit", "Blade on a body: only recordings now"), ("crush", "crush", "Club on a body"), ("hit_heavy", "hit_heavy", "Heavy blow on a body")]),
@@ -49,14 +49,15 @@ ROUND = [
         ("moon_draw", "moon_draw", "Light gathers on the blade"), ("crescent", "crescent", "Crescent"), ("sliver", "sliver", "Sliver of light"), ("moonlight", "moonlight", "Full Moon"), ("moon_still", "moon_still", "Moon in Water, he waits"), ("moon_answer", "moon_answer", "Moon in Water, he answers"), ("moon_hit", "moon_hit", "Light meets him"), ("mark", "mark", "Open, Break, Close")]),
     ("Leaves", "You said: so much more than leaves. Now only leaves: no wind noise, no rumble, no tones.", [
         ("leaf_storm", "leaf_storm", "Last Fall"), ("leaf_gust", "leaf_gust", "Red Gust"), ("leaf_gather", "leaf_gather", "Leaves gather"), ("leaf_cut", "leaf_cut", "Leaves go with the blade"), ("leaf_touch", "leaf_touch", "Leaves strike him"), ("leaf_count", "leaf_count", "Red Maple: one leaf more"), ("full_red", "full_red", "Red Maple: full red"), ("second_wind", "second_wind", "Red Maple: second wind on the road")]),
-    ("Crows", "You said: a cow. It was one crow, made lower and full of echo. All of it is out, and so is the one that was a man imitating a crow. Now two real ravens and a real flock.", [("crow", "crow", "Crows")]),
+    ("Crows", "You liked the first ones better. They are back, without number 1, the one that sounded like a cow.", [("crow", "crow", "Crows")]),
     ("Bronze, and everything that is heard all the time", "You said: it bothers from the first second. Now dark, soft, quieter, and only every few steps. Judge it in the 40 second walk above, not one by one.", [
         ("wear_bronze", "wear_bronze", "Bronze plates"), ("on_bronze", "on_bronze", "A blow on bronze"), ("wear_lacquer", "wear_lacquer", "Lacquered plates"), ("sole_iron", "sole_iron", "Heavy step"), ("wear_cloth", "wear_cloth", "Cloth"), ("wear_straw", "wear_straw", "Straw and fur"), ("wear_paper", "wear_paper", "Paper"), ("rattle", "rattle", "Sword in its scabbard"), ("step_leaves", "step_leaves", "Step in leaves")]),
 ]
+# Decided on December 27: 1 A, 2 B, 3 A, 4 A. Kept as an example of how to ask.
 # Where I was unsure: [title, [[letter and words, in the game now?], ...]]; the files are made by alternatives.py
 CHOICES = [
     ("Ronin is hit", [("A", "a real hoarse groan of another man, not processed", True), ("B", "the very man of your 2 and 3, slightly lowered like them", False)]),
-    ("Instead of Ganzo's laugh", [("A", "a short breath out", True), ("B", "a low hmm", False), ("C", "a real short laugh, untouched", False)]),
+    ("Instead of Ganzo's laugh", [("A", "a short breath out", False), ("B", "a low hmm", True), ("C", "a real short laugh, untouched", False)]),
     ("Light gathers on the blade", [("A", "tiny chimes and air on steel", True), ("B", "only steel and air", False), ("C", "only chimes, slower and further away", False)]),
     ("Bronze plates", [("A", "soft, a little metal", True), ("B", "darker, almost only a knock", False), ("C", "rings a little longer", False)]),
 ]

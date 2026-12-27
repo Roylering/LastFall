@@ -606,9 +606,8 @@ def _():        # before the earth breaks: he lifts with his whole body
 
 
 @sound("ganzo_scoff", "voices", "Voices", -25, vary=0.3, near=6, reach=45, rank=2)
-def _():        # no laugh: a short breath out through the nose. He is not impressed
-    b = best(src(OWL, r"^breath-male$"), 6, most=0.42)
-    return [hp(fade(b[i], 0.01, 0.15), 200) for i in (1, 3)]
+def _():        # no laugh: a low hmm. His choice of December 27 (2 B)
+    return [plain(src("shop-owner-voice", r"^hmm$")[0], high=7000)]
 
 
 @sound("ganzo_down", "voices", "Voices", -17, vary=0.0, near=8, reach=70, rank=3)
@@ -703,12 +702,13 @@ def _():
     return [outside(fade(clean(hp(trim(z, most=1.8), 1300), 14), 0.01, 0.1), -15, "forest", 3) for z in birds()[:10]]
 
 
-@sound("crow", "land", "World", -30, vary=0.5, near=14, reach=110, rank=0, far=True)
-def _():        # real ravens and a real flock, a long way off. Rough, between 1 and 3 kHz, never a clear pitch
-    r = clean(hp(load(src("superpowers-assets-sound-effects", r"^raven-2$")[0]), 700), 10, 15)
-    a, b = r[int(0.27 * SR):int(0.90 * SR)], r[int(1.12 * SR):int(1.80 * SR)]
-    f = clean(hp(load(src("crows-singing", r"^Crows$")[0]), 900), 8, 20)
-    return [fade(r[int(0.27 * SR):int(1.80 * SR)], 0.02, 0.10), fade(a, 0.02, 0.12), fade(b, 0.02, 0.12), fade(f[int(4.1 * SR):int(6.6 * SR)], 0.35, 0.8), fade(f[int(6.9 * SR):int(9.1 * SR)], 0.35, 0.8)]
+@sound("crow", "land", "World", -28, vary=0.8, near=14, reach=110, rank=0, far=True)
+def _():        # his choice of December 27: the first crows again. Without their number 1, which sounded like a cow to him
+    a = clean(hp(load(src("crow-caw", r"")[0]), 350), 14, 10)
+    b = takes(clean(hp(load(src("crow", r"")[0]), 300), 14, 10), 0.03, -20)
+    a, b = fade(trim(a), 0.01, 0.1), [fade(trim(z), 0.01, 0.08) for z in b[:2]]
+    r = [mix((b[0], 0), (b[-1], -1, 0.62)), pitch(a, -1.5), mix((pitch(b[-1], -1), 0), (pitch(b[0], -1.3), -1, 0.70), (pitch(b[-1], -1.6), -3, 1.45)), mix((pitch(a, 0.6), 0), (pitch(a, 0.2), -2, 0.85))]
+    return [outside(lp(z, 6500), -9, "forest", 4) for z in r]
 
 
 @sound("bamboo", "land", "World", -28, vary=1.5, near=6, reach=40, rank=0)

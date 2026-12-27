@@ -18,7 +18,7 @@ def same(k):
 
 ALL = {
     "1A": taken("ronin_hurt"), "1B": [same("05"), same("07"), same("02"), same("15")],
-    "2A": taken("ganzo_scoff"), "2B": [plain(src("shop-owner-voice", r"^hmm$")[0], high=7000)], "2C": [plain(src(OWL, r"^laugh1$")[0])],
+    "2A": [hp(fade(best(src(OWL, r"^breath-male$"), 6, most=0.42)[i], 0.01, 0.15), 200) for i in (1, 3)], "2B": taken("ganzo_scoff"), "2C": [plain(src(OWL, r"^laugh1$")[0])],
     "3A": taken("moon_draw"),
     "3B": [mix((fade(edge(i, 1.35), 0.8, 0.30), 0), (hp(fade(best(src("swish-bamboo-stick-weapon-swhoshes", r"swosh-(02|05|08)$"), 2, on=-22, most=0.4)[i], 0.05, 0.2), 900), -9, 1.0)) for i in (0, 1)],
     "3C": [light("slowAsc1", 3.2, 2.0, 0.9, 0.7, 4500), light("slowDesc1", 1.4, 2.0, 0.9, 0.7, 4500)],
