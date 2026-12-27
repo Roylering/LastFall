@@ -1,8 +1,8 @@
 extends SceneTree
 ## Makes whole bodies: everything he wears that never changes its face, in one mesh with one skin, so a man is two draw calls instead of a hundred.
 ## Run it after every change to a model in characters/ (after Godot has imported it):
-##   godot --headless --path game -s ../tools/armor_builder/whole.gd [-- red_maple,ganzo]
-## For each outfit (and look) it writes characters/whole/<id>_<look>.res with versions for three distances, and a light one that only casts the shadow.
+##   python tools/bodies.py --godot <godot> [red_maple ganzo]        (it runs this script with the strongest packing)
+## For each outfit it writes characters/whole/<id>.res: all its looks, with versions for three distances, and a light one that only casts the shadow.
 ## Closer than the first distance the single parts are drawn, exactly as they were made (scripts/whole_body.gd).
 ## A version keeps every corner that matters within so many metres; a change of colour counts as a corner too.
 
@@ -11,6 +11,7 @@ const VERSIONS := [[0.0011, 0.002], [0.0024, 0.004], [0.006, 0.008]]      # metr
 const SHADE := 0.0022
 const TURN := [0.007, 0.007, 0.012]              # share of a part's surface that may face another way than before (tools/lighter.gd)
 const DRAWN := 0.0009                           # crests, stitches and creases lie in layers a millimetre apart: never coarser than this
+const INLAID := ["glass"]                      # thin fields of a pattern with an outline of their own (the Heron's window, the Thorn's): as fine as drawn lines, or the coat shows through
 const PAINT := 0.010                            # a full change of colour is worth a bump this high
 const FOLDER := "res://characters/whole/"
 const APART := ["drawn", "sheathed", "stopper", "gourd_"]      # these come and go while he moves
@@ -29,6 +30,7 @@ func _run() -> void:
 	for id: String in Armory.ALL:
 		if not only.is_empty() and not id in only:
 			continue
+		var looks: Array = []
 		for look in maxi(Armory.ALL[id].get("styles", []).size(), 1):
 			Armory.worn = id
 			Armory.style = look
@@ -41,23 +43,29 @@ func _run() -> void:
 			if not files.is_empty():
 				for f in [files[look % files.size()]] + outfit.get("with", []):
 					from.append("res://characters/armor/%s.glb" % f)
-			_make(m, "%s_%d" % [id, look], from)
+			looks.append(_make(m, "%s_%d" % [id, look], from))
 			m.free()
+		_save(id, looks)
 	if only.is_empty() or "ganzo" in only:
 		var g: Node3D = load("res://scripts/ganzo_model.gd").new()
 		root.add_child(g)
 		g.setup(Node3D.new(), Color.WHITE, Color.WHITE, Color.WHITE, false)
-		_make(g, "ganzo_0", ["res://characters/ganzo.glb"])
+		_save("ganzo", [_make(g, "ganzo_0", ["res://characters/ganzo.glb"])])
 		g.free()
 	quit()
 
-func _make(m: Node3D, id: String, from: Array) -> void:
+func _save(id: String, looks: Array) -> void:
+	var o: Resource = load("res://scripts/whole_set.gd").pack(looks)
+	ResourceSaver.save(o, FOLDER + id + ".res")
+	print("%-16s %d looks, %.1f MB, packed %.1f MB" % [id, looks.size(), o.size / 1e6, o.data.size() / 1e6])
+
+func _make(m: Node3D, id: String, from: Array) -> Dictionary:
 	var s: Skeleton3D = m.skeleton
 	var skin := Skin.new()
 	for b in s.get_bone_count():
 		skin.add_named_bind(s.get_bone_name(b), s.get_bone_global_rest(b).affine_inverse())
 	var palette := Image.create_empty(64, 2, false, Image.FORMAT_RGBAF)
-	var parts: Array = []                         # [arrays, has an ink outline, casts a shadow]
+	var parts: Array = []                         # [arrays, has an ink outline, is a drawing or a pattern]
 	var names := PackedStringArray()
 	var faces: Array = []                         # his face stays a part of its own, but its shadow does not
 	for n in s.get_children():
@@ -81,7 +89,7 @@ func _make(m: Node3D, id: String, from: Array) -> void:
 		w = w if w != null else Color.BLACK
 		palette.set_pixel(i, 0, Color(c.r, c.g, c.b, mat.get_shader_parameter("hatch")))
 		palette.set_pixel(i, 1, Color(w.r, w.g, w.b, mat.get_shader_parameter("brush")))
-		parts.append([a, mat.next_pass != null])
+		parts.append([a, mat.next_pass != null, mat.next_pass == null or INLAID.any(func(x): return x in str(n.name))])
 		names.append(str(n.name))
 	var dyes := ImageTexture.create_from_image(palette)
 	var ink := ShaderMaterial.new()
@@ -98,7 +106,7 @@ func _make(m: Node3D, id: String, from: Array) -> void:
 	for e: Array in VERSIONS:
 		Lighter.turn = TURN[out.versions.size()]
 		var mesh := ArrayMesh.new()
-		_surface(mesh, _one(parts.map(func(p): return Lighter.simple(p[0], e[0], PAINT) if p[1] else _lifted(Lighter.simple(p[0], minf(e[0] * 0.5, DRAWN), PAINT), e[0] * 0.7))), coat)
+		_surface(mesh, _one(parts.map(func(p): return Lighter.simple(p[0], e[0], PAINT) if not p[2] else _lifted(Lighter.simple(p[0], minf(e[0] * 0.5, DRAWN), PAINT), e[0] * 0.7))), coat)
 		Lighter.turn = 1.0                       # the ink may
 		_surface(mesh, _one(parts.filter(func(p): return p[1]).map(func(p): return _bare(Lighter.simple(p[0], e[1])))), ink)
 		out.versions.append(mesh)
@@ -115,11 +123,8 @@ func _make(m: Node3D, id: String, from: Array) -> void:
 	black.next_pass = ink                      # his ink stands six millimetres off him and has always cast a shadow too: folds and layers get their dark edges from it
 	_surface(shade, _one(dark), black)
 	out.shade = shade
-	var keep: Resource = load("res://scripts/whole_mesh.gd").new()
-	for k in out:
-		keep.set(k, out[k])
-	ResourceSaver.save(keep, FOLDER + id + ".res", ResourceSaver.FLAG_COMPRESS)
 	print("%-16s %2d parts, %7d triangles; versions %s, shadow %d" % [id, parts.size(), parts.reduce(func(t, p): return t + p[0][Mesh.ARRAY_INDEX].size() / 3, 0), said, shade.surface_get_array_index_len(0) / 3])
+	return out
 
 ## The bones of a part are numbers in its own skin; here they become the numbers of the skeleton
 func _onto(a: Array, skin: Skin, s: Skeleton3D) -> void:

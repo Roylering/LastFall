@@ -20,3 +20,13 @@ renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
 driver/depth_prepass/enable=false
+
+[debug]
+
+gdscript/warnings/integer_division=0
+gdscript/warnings/shadowed_variable=0
+gdscript/warnings/shadowed_variable_base_class=0
+gdscript/warnings/shadowed_global_identifier=0
+gdscript/warnings/incompatible_ternary=0
+gdscript/warnings/confusable_local_declaration=0
+gdscript/warnings/unused_parameter=0

@@ -1,5 +1,5 @@
 extends RefCounted
-## Draws a fighter as one whole body instead of up to sixty single parts (tools/armor_builder/whole.gd makes them).
+## Draws a fighter as one whole body instead of up to sixty single parts (tools/bodies.py makes them).
 ## In the wardrobe and very close up the single parts are drawn, exactly as they were made; further away a version that differs by less than a pixel.
 
 const FOLDER := "res://characters/whole/"
@@ -11,7 +11,7 @@ static var single := false                    # the wardrobe is open: single par
 static var sooner := 1.0                      # more than 1: simpler versions begin that much nearer (graphics.gd)
 
 var model: Node3D
-var data: Resource
+var data: Dictionary
 var nodes: Array = []                         # one for each version
 var shade: MeshInstance3D
 var coats: Array = []                         # its materials
@@ -19,20 +19,51 @@ var parts: Array = []                         # the single parts it stands for
 var others: Array = []                        # his face: always a part of its own, but its shadow is in the whole one
 var now := -9                                 # -1 = single parts
 
-static func find(id: String) -> Resource:
-	var path := FOLDER + id + ".res"
-	if not ResourceLoader.exists(path):
-		return null
-	var d: Resource = load(path)
-	for f: String in d.from:                   # was a model changed since? Then its parts are drawn as before, only slower
+static var raws := {}                         # outfit -> its unpacked corners, while the wardrobe is open
+static var jobs := {}                         # outfit -> the thread that unpacks them
+static var lock := Mutex.new()
+
+static func file_of(id: String) -> String:
+	return FOLDER + id + ".res"
+
+## Unpacks an outfit beside the game, so that putting it on does not stop the picture
+static func ahead(id: String) -> void:
+	if not raws.has(id) and not jobs.has(id) and ResourceLoader.exists(file_of(id)):
+		jobs[id] = WorkerThreadPool.add_task(func():
+			var bytes: PackedByteArray = load(file_of(id)).unpack()
+			lock.lock()
+			raws[id] = bytes
+			lock.unlock())
+
+static func forget() -> void:
+	for id: String in jobs:
+		WorkerThreadPool.wait_for_task_completion(jobs[id])
+	jobs.clear()
+	raws.clear()
+
+static func _raw(id: String, d: Resource) -> PackedByteArray:
+	if jobs.has(id):
+		WorkerThreadPool.wait_for_task_completion(jobs[id])
+		jobs.erase(id)
+	return raws[id] if raws.has(id) else d.unpack()
+
+## One look of an outfit, or an empty dictionary
+static func find(id: String, look: int) -> Dictionary:
+	if not ResourceLoader.exists(file_of(id)):
+		return {}
+	var d: Resource = load(file_of(id))
+	if look >= d.looks.size():
+		return {}
+	var from: Dictionary = d.looks[look].from
+	for f: String in from:                     # was a model changed since? Then its parts are drawn as before, only slower
 		if not prints.has(f):
 			prints[f] = FileAccess.get_md5(f) if FileAccess.file_exists(f) else ""      # the finished game does not carry the source files
-		if prints[f] != "" and prints[f] != d.from[f]:
-			push_warning("%s was changed. Run tools/armor_builder/whole.gd, or the game stays slower than it need be." % f)
-			return null
-	return d
+		if prints[f] != "" and prints[f] != from[f]:
+			push_warning("%s was changed. Run tools/bodies.py, or the game stays slower than it need be." % f)
+			return {}
+	return d.look(look, _raw(id, d))
 
-func put_on(m: Node3D, d: Resource) -> void:
+func put_on(m: Node3D, d: Dictionary) -> void:
 	model = m
 	data = d
 	for n in m.skeleton.get_children():

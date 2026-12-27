@@ -64,11 +64,11 @@ static func wear(m: Node3D, outfit: Dictionary, style := 0) -> void:
 	m.body.guards = m.body.fit.guards
 	var id = Armory.ALL.find_key(outfit)
 	if id != null:
-		in_one_piece(m, "%s_%d" % [id, style])
+		in_one_piece(m, id, style)
 
-static func in_one_piece(m: Node3D, id: String) -> void:
-	var d := Whole.find(id) if whole else null
-	if d != null:
+static func in_one_piece(m: Node3D, id: String, style := 0) -> void:
+	var d: Dictionary = Whole.find(id, style) if whole else {}
+	if not d.is_empty():
 		m.whole = Whole.new()
 		m.whole.put_on(m, d)
 
@@ -79,7 +79,7 @@ static func files_of(id: String, style: int) -> PackedStringArray:
 	if not files.is_empty():
 		for f in [files[style % files.size()]] + Armory.ALL[id].get("with", []):
 			o.append(FOLDER + f + ".glb")
-	var body := Whole.FOLDER + "%s_%d.res" % [id, style]
+	var body := Whole.file_of(id)
 	if ResourceLoader.exists(body):
 		o.append(body)
 	return o

@@ -10,7 +10,7 @@ const BRUSH := preload("res://journey/font/yuji_boku.woff2")      # Yuji Boku, f
 const PAPER := Color("f3ead5")
 const RED := Color("a8322b")
 const ROAD_KEYS := [["W A S D", "Walk"], ["Shift", "Run"], ["Mouse", "Look around"], ["C", "Armor"], ["T", "Skills"]]
-const FIGHT_KEYS := [["Left click", "Light blows, in a row"], ["Right click", "Hold to guard. Tap just before a hit to parry"], ["Space", "Dodge"], ["1  2  3", "Your skills. They cost gauge. Gold: follows well now"], ["4", "Drink from the gourd"], ["Tab", "A calm look: time crawls"], ["Gold flash", "Parry it"], ["Red flash", "Cannot be guarded, so dodge"]]
+const FIGHT_KEYS := [["Left click", "Light blows, in a row"], ["Right click", "Hold to guard. Tap just before a hit to parry"], ["Space", "Dodge"], ["1  2  3", "Your skills. Gold: follows well now"], ["4", "Drink from the gourd"], ["Tab", "A calm look: time crawls"], ["Gold flash", "Parry it"], ["Red flash", "Cannot be guarded, so dodge"]]
 
 var journey: Node3D
 var canvas: Control

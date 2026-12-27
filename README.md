@@ -120,7 +120,7 @@ Every number is in `game/scripts/settings.gd`. Good ones to try first:
 - `game/world/villager.gd`, `animal.gd`: what the people and animals do
 - `game/world/look/`: how the world is painted
 - `tools/world_builder/`: builds every piece and the map from code. It overwrites changes made by hand in `world.tscn`
-- **After changing a mesh:** a character or armor: `godot --headless --path game -s ../tools/armor_builder/whole.gd -- red_maple`; a piece of the world: `godot --headless --path game -s ../tools/world_builder/lighten.gd`. They make the light versions that keep the game fast
+- **After changing a mesh:** a character or armor: `python tools/bodies.py --godot <godot> red_maple`; a piece of the world: `godot --headless --path game -s ../tools/world_builder/lighten.gd`. They make the light versions that keep the game fast
 - `tools/rebuild.py`: rebuilds a character from code (`tools/ronin_builder/build.py` and `tools/ganzo_builder/build.py` hold their bodies, faces and clothes; the shared tools are in `ronin_builder`)
 - `tools/viewer/`, `tools/viewer_ganzo/`: the pages that show them in a browser. Use the online page for the armors: their models are left out of the zip here, and `tools/viewer/armor.py` puts them back
 

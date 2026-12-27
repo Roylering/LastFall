@@ -81,7 +81,7 @@ func setup(owner_: Node3D, _cloth: Color, _armor: Color, _trim: Color, _crest: b
 	if scene_file == SCENE:
 		Outfit.wear(self, Armory.ALL[Armory.worn], Armory.style)
 	else:
-		Outfit.in_one_piece(self, str(scene_file.resource_path.get_file().get_basename()) + "_0")
+		Outfit.in_one_piece(self, str(scene_file.resource_path.get_file().get_basename()))
 	for id in moves.POSE:
 		library[id] = body.pack(moves.POSE[id])
 	now = library.relaxed.duplicate()

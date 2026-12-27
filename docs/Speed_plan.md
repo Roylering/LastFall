@@ -54,8 +54,8 @@ Expected on his laptop: 120 to 200 frames per second at 1920 x 1080, a guess wit
 
 | | Before | After |
 | --- | --- | --- |
-| Folder `game` | 121 MB | 251 MB |
-| The same, zipped | 80 MB | about 207 MB |
+| Folder `game` | 121 MB | 251 MB, since version 9 about 190 MB |
+| The same, zipped | 80 MB | about 207 MB, since version 9 about 139 MB |
 | Video memory | 122 MB | about 230 MB |
 | Getting the world ready, test machine | 0.37 s | 0.65 s |
 | First time an armor is put on without a warning | 16 to 25 ms | 55 to 83 ms |
@@ -84,7 +84,7 @@ Expected on his laptop: 120 to 200 frames per second at 1920 x 1080, a guess wit
 
 ## Keep it fast
 
-- Changed a character or armor model, after Godot has imported it: `godot --headless --path game -s ../tools/armor_builder/whole.gd -- red_maple` (without a name: all of them, about ten minutes). Forgotten? The game says so and draws the single parts: right, but slower.
+- Changed a character or armor model, after Godot has imported it: `python tools/bodies.py --godot <godot> red_maple` (without a name: all of them, about ten minutes). Forgotten? The game says so and draws the single parts: right, but slower.
 - Changed a piece of the world: `bake.gd`, then `godot --headless --path game -s ../tools/world_builder/lighten.gd`, then `build_map.gd`.
 - Count: `godot --path game res://tests/speed_census.tscn -- table` shows who draws what. `parts`: single parts instead of whole bodies. `outfits shots=<folder>`: every armor both ways, side by side
 - Scripts: `res://tests/speed_cpu.tscn`. Same poses: `same_pose.tscn -- out=<file>` before and after, then `compare=<a>,<b>`. Nothing jumps: `speed_pops.tscn`. The F4 test without a player: `benchmark.tscn`
@@ -105,3 +105,15 @@ Expected on his laptop: 120 to 200 frames per second at 1920 x 1080, a guess wit
 4. Villagers: 243 draw calls. The same step as for his body.
 5. The size on disk: the versions of the bodies are 91 MB, those of the world 53 MB with the originals.
 6. An exported game instead of the editor: a little quicker, and it starts without importing.
+
+## Measured by Ömer (December 27, version 8, RTX 4060 laptop, inside the editor, while recording)
+
+Red Maple duel: 102 to 154 frames per second, 127 on average (version 7: 42). Village and forest: 97 to 147. Wardrobe: 83 to 93.
+
+## Smaller files (version 9)
+
+- All looks of an outfit are packed together in one file (`game/scripts/whole_set.gd`): 95 MB became 36 MB. Compared corner by corner: at most 0.013 mm apart, everything else the same.
+- The character models are rounded to 0.008 mm (`tools/round_glb.py`): 40 MB zipped became 30.
+- Godot's own compact mesh format was tried and thrown away: it turned some surface directions by up to 75 degrees, which shows in flat light.
+- The pieces of the world stay as they are: the same steps would save only 8 percent there.
+- The Heron's window and the Thorn's dark fields now keep their full detail in the whole bodies (`INLAID` in `whole.gd`); in version 8 the coat covered some petals.

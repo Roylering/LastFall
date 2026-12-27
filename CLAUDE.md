@@ -54,7 +54,7 @@ Full design: "Last Fall: game design document" in Claude Docs, https://claude.ai
 7. Run 1, 2, 4 and 5 in the newest Godot too; Ömer uses 4.8
 8. After a change to clothes or armor: 2 and 5 with `wear=<armor>`, the cutting test on real surfaces (README, Check the armor), and pictures in the village: `flow_pictures.tscn -- <folder> looks looks=heron:0,red_maple`. Clothes look different there than in the practice arena
 9. For anything visual, use the `duel-reviewer` agent in `.claude/agents/`. Trust eyes over numbers.
-10. After a change to a mesh: `godot --headless --path game -s ../tools/armor_builder/whole.gd -- <outfit or ganzo>` for characters and armor (import first), `-s ../tools/world_builder/lighten.gd` for the world (after `bake.gd`, before `build_map.gd`). They make the versions that are really drawn. Then `speed_census.tscn` for the counts: `docs/Speed_plan.md`
+10. After a change to a mesh: `python tools/bodies.py --godot <godot> <outfit or ganzo>` for characters and armor (it rounds, imports and builds), `-s ../tools/world_builder/lighten.gd` for the world (after `bake.gd`, before `build_map.gd`). They make the versions that are really drawn. Then `speed_census.tscn` for the counts: `docs/Speed_plan.md`
 
 ## Where things are
 

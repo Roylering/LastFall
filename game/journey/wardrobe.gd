@@ -70,6 +70,7 @@ func show_it(on: bool) -> void:
 		_fetch()
 	else:
 		visible = false
+		Whole.forget()
 		closed = Engine.get_process_frames()
 		if before:
 			before.make_current()
@@ -80,11 +81,13 @@ func _fetch() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var all := choices()
+	Whole.ahead(all[at])
 	for k: int in [1, -1]:
 		var id: String = all[posmod(at + k, all.size())]
 		for path in Outfit.files_of(id, 0):
 			if not ResourceLoader.has_cached(path):
 				ResourceLoader.load_threaded_request(path)
+		Whole.ahead(id)
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not open or get_tree().paused:
